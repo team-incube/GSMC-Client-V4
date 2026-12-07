@@ -17,7 +17,7 @@ export function LogoutButton({ appearance = "text", onClick }: LogoutButtonProps
         title="로그아웃"
         className="flex size-9 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
       >
-        <LogoutIcon className="size-5" />
+        <LogoutIcon className="size-[18px]" />
       </button>
     );
   }
