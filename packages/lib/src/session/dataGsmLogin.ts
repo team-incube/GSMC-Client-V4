@@ -6,8 +6,12 @@ import type { UserRole } from "./types";
 const OAUTH_STATE_KEY = "datagsm_oauth_state";
 const CALLBACK_PATH = "/callback";
 
-// role: 역할 제한으로 거부된 계정의 역할. 어떻게 안내할지는 각 앱이 정한다.
-export type DataGsmLoginResult = { ok: true } | { ok: false; message: string; role?: UserRole };
+// role: 역할 제한으로 거부된 계정의 역할(서버가 토큰을 발급한 경우).
+// forbidden: 서버가 계정 역할과 도메인이 맞지 않아 403으로 거절했다.
+// 어떻게 안내할지는 각 앱이 정한다.
+export type DataGsmLoginResult =
+  | { ok: true }
+  | { ok: false; message: string; role?: UserRole; forbidden?: boolean };
 
 function getRedirectUri(): string {
   return `${window.location.origin}${CALLBACK_PATH}`;
@@ -60,7 +64,9 @@ export async function completeDataGsmLogin(
     saveAuthTokens(tokens);
     return { ok: true };
   } catch (error) {
-    return { ok: false, message: getErrorMessage(error, "로그인에 실패했습니다. 잠시 후 다시 시도해주세요.") };
+    // 서버는 계정 역할이 도메인과 맞지 않을 때만 signin에 403을 쓴다.
+    const forbidden = isAxiosError(error) && error.response?.status === 403;
+    return { ok: false, message: getErrorMessage(error, "로그인에 실패했습니다. 잠시 후 다시 시도해주세요."), forbidden };
   }
 }
 
