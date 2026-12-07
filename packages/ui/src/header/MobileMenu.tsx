@@ -15,7 +15,8 @@ const FOCUSABLE_SELECTOR =
 
 type MobileMenuProps = {
   items: { label: string; href: string }[];
-  onLogout?: () => void;
+  // 로그아웃 확인 모달이 닫힐 때 포커스를 돌려받을 요소(메뉴 열기 버튼)를 함께 넘긴다.
+  onLogout: (returnFocusTo: HTMLElement | null) => void;
 };
 
 export function MobileMenu({ items, onLogout }: MobileMenuProps) {
@@ -91,7 +92,7 @@ export function MobileMenu({ items, onLogout }: MobileMenuProps) {
         aria-label="메뉴 열기"
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="flex size-10 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
+        className="flex size-9 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
       >
         <MenuIcon className="size-5" />
       </button>
@@ -121,7 +122,7 @@ export function MobileMenu({ items, onLogout }: MobileMenuProps) {
             type="button"
             onClick={() => setIsOpen(false)}
             aria-label="메뉴 닫기"
-            className="flex size-10 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
+            className="flex size-9 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
           >
             <CloseIcon className="size-5" />
           </button>
@@ -132,7 +133,12 @@ export function MobileMenu({ items, onLogout }: MobileMenuProps) {
           ))}
         </nav>
         <div className="mx-4 mt-3 border-t border-line pt-3">
-          <LogoutButton onClick={onLogout} />
+          <LogoutButton
+            onClick={() => {
+              setIsOpen(false);
+              onLogout(openButtonRef.current);
+            }}
+          />
         </div>
       </div>
     </div>

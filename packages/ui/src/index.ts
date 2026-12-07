@@ -13,10 +13,12 @@ export type { NotificationItem, NotificationMenuProps } from "./header/Notificat
 export { ThemeToggle } from "./header/ThemeToggle";
 export { LogoutButton } from "./header/LogoutButton";
 export { MobileMenu } from "./header/MobileMenu";
+export { LogoutConfirmModal } from "./header/LogoutConfirmModal";
 
 export { ProjectLogo } from "./project/ProjectLogo";
 
 export { BellIcon } from "./icons/BellIcon";
+export { LogoutIcon } from "./icons/LogoutIcon";
 export { CloseIcon } from "./icons/CloseIcon";
 export { MoonIcon } from "./icons/MoonIcon";
 export { SunIcon } from "./icons/SunIcon";
