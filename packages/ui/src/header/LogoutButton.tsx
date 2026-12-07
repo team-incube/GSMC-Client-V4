@@ -15,7 +15,7 @@ export function LogoutButton({ appearance = "text", onClick }: LogoutButtonProps
         onClick={onClick}
         aria-label="로그아웃"
         title="로그아웃"
-        className="flex size-9 shrink-0 items-center justify-center rounded-full text-strong transition-colors duration-200 hover:bg-line"
+        className="flex size-9 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
       >
         <LogoutIcon className="size-5" />
       </button>
