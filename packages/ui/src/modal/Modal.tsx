@@ -10,6 +10,8 @@ type ModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   size?: ModalSize;
+  // Trigger 없이 상태로 여닫는 모달은 닫힐 때 포커스가 body로 빠진다. 되돌릴 곳이 있으면 여기서 직접 옮긴다.
+  onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 };
 
@@ -18,13 +20,14 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   md: "w-[448px]",
 };
 
-export function Modal({ open, onOpenChange, size = "md", children }: ModalProps) {
+export function Modal({ open, onOpenChange, size = "md", onCloseAutoFocus, children }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim" />
         <Dialog.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={`fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-4rem)] ${SIZE_CLASSES[size]} max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xl`}
         >
           {children}
@@ -35,8 +38,8 @@ export function Modal({ open, onOpenChange, size = "md", children }: ModalProps)
 }
 
 type ModalHeaderProps = {
-  // false면 아래 구분선과 하단 패딩을 없앤 간결한 헤더가 된다.
-  divider?: boolean;
+  // true면 아래 구분선과 하단 패딩을 없앤 간결한 헤더가 된다.
+  compact?: boolean;
   title: ReactNode;
   eyebrow?: ReactNode;
   subtitle?: ReactNode;
@@ -44,11 +47,11 @@ type ModalHeaderProps = {
   metaSub?: ReactNode;
 };
 
-export function ModalHeader({ divider = true, title, eyebrow, subtitle, meta, metaSub }: ModalHeaderProps) {
+export function ModalHeader({ compact = false, title, eyebrow, subtitle, meta, metaSub }: ModalHeaderProps) {
   return (
     <div
       className={`flex shrink-0 items-center justify-between gap-4 px-6 ${
-        divider ? "border-b border-line py-5" : "pt-5"
+        compact ? "pt-5" : "border-b border-line py-5"
       }`}
     >
       <div className="flex flex-col gap-1">
@@ -90,15 +93,15 @@ export function ModalBody({ children, className, ...props }: ModalBodyProps) {
 }
 
 type ModalFooterProps = {
-  // false면 위 구분선 없이 하단 패딩만 둔 간결한 푸터가 된다.
-  divider?: boolean;
+  // true면 위 구분선 없이 하단 패딩만 둔 간결한 푸터가 된다.
+  compact?: boolean;
   children: ReactNode;
 } & HTMLAttributes<HTMLDivElement>;
 
-export function ModalFooter({ divider = true, children, className, ...props }: ModalFooterProps) {
+export function ModalFooter({ compact = false, children, className, ...props }: ModalFooterProps) {
   return (
     <div
-      className={`flex shrink-0 gap-2 px-6 [&>*]:flex-1 ${divider ? "border-t border-line py-4" : "pb-5"} ${className ?? ""}`}
+      className={`flex shrink-0 gap-2 px-6 [&>*]:flex-1 ${compact ? "pb-5" : "border-t border-line py-4"} ${className ?? ""}`}
       {...props}
     >
       {children}

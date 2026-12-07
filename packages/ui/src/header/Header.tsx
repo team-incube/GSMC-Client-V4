@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Logo } from "./Logo";
 import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import { NavLink } from "./NavLink";
@@ -30,13 +30,17 @@ type HeaderProps = {
   isAdmin?: boolean;
   // 넘기면 알림 메뉴를 열 수 있고, 없으면 알림 버튼만 보인다.
   notification?: NotificationMenuProps;
-  onLogout?: () => void;
+  onLogout: () => void | Promise<void>;
 };
 
 export function Header({ isAdmin = false, notification, onLogout }: HeaderProps) {
   const navItems = isAdmin ? ADMIN_NAV_ITEMS : CLIENT_NAV_ITEMS;
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-  const requestLogout = () => setIsLogoutConfirmOpen(true);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const requestLogout = (opener: HTMLElement | null) => {
+    returnFocusRef.current = opener;
+    setIsLogoutConfirmOpen(true);
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-line bg-page">
@@ -51,7 +55,7 @@ export function Header({ isAdmin = false, notification, onLogout }: HeaderProps)
           {notification ? <NotificationMenu {...notification} /> : <NotificationButton />}
           <ThemeToggle />
           <div className="hidden md:block">
-            <LogoutButton onClick={requestLogout} />
+            <LogoutButton appearance="icon" onClick={(event) => requestLogout(event.currentTarget)} />
           </div>
           <MobileMenu items={navItems} onLogout={requestLogout} />
         </div>
@@ -59,9 +63,10 @@ export function Header({ isAdmin = false, notification, onLogout }: HeaderProps)
       <LogoutConfirmModal
         open={isLogoutConfirmOpen}
         onOpenChange={setIsLogoutConfirmOpen}
-        onConfirm={() => {
+        returnFocusRef={returnFocusRef}
+        onConfirm={async () => {
+          await onLogout();
           setIsLogoutConfirmOpen(false);
-          onLogout?.();
         }}
       />
     </header>

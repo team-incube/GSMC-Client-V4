@@ -15,7 +15,7 @@ export function NotificationButton({ hasUnread = false, className, ...props }: N
     >
       <BellIcon className="size-[18px]" />
       {hasUnread && (
-        <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-danger ring-2 ring-page" />
+        <span aria-hidden className="absolute top-[7px] right-[7px] size-2 rounded-full bg-danger ring-2 ring-page" />
       )}
     </button>
   );
