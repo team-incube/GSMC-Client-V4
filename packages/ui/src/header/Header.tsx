@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import { Logo } from "./Logo";
+import { LogoutConfirmModal } from "./LogoutConfirmModal";
 import { NavLink } from "./NavLink";
 import { NotificationButton } from "./NotificationButton";
 import { NotificationMenu, type NotificationMenuProps } from "./NotificationMenu";
@@ -31,6 +35,8 @@ type HeaderProps = {
 
 export function Header({ isAdmin = false, notification, onLogout }: HeaderProps) {
   const navItems = isAdmin ? ADMIN_NAV_ITEMS : CLIENT_NAV_ITEMS;
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const requestLogout = () => setIsLogoutConfirmOpen(true);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-line bg-page">
@@ -45,11 +51,19 @@ export function Header({ isAdmin = false, notification, onLogout }: HeaderProps)
           {notification ? <NotificationMenu {...notification} /> : <NotificationButton />}
           <ThemeToggle />
           <div className="hidden md:block">
-            <LogoutButton onClick={onLogout} />
+            <LogoutButton onClick={requestLogout} />
           </div>
-          <MobileMenu items={navItems} onLogout={onLogout} />
+          <MobileMenu items={navItems} onLogout={requestLogout} />
         </div>
       </div>
+      <LogoutConfirmModal
+        open={isLogoutConfirmOpen}
+        onOpenChange={setIsLogoutConfirmOpen}
+        onConfirm={() => {
+          setIsLogoutConfirmOpen(false);
+          onLogout?.();
+        }}
+      />
     </header>
   );
 }

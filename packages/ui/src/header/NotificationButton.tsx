@@ -10,10 +10,10 @@ export function NotificationButton({ hasUnread = false, className, ...props }: N
     <button
       type="button"
       aria-label={hasUnread ? "알림, 읽지 않은 알림 있음" : "알림"}
-      className={`relative flex size-10 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line ${className ?? ""}`}
+      className={`relative flex size-9 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line ${className ?? ""}`}
       {...props}
     >
-      <BellIcon className="size-5" />
+      <BellIcon className="size-[18px]" />
       {hasUnread && (
         <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-danger ring-2 ring-page" />
       )}

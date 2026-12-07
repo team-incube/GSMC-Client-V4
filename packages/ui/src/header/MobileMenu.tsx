@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CloseIcon } from "../icons/CloseIcon";
 import { MenuIcon } from "../icons/MenuIcon";
-import { LogoutButton } from "./LogoutButton";
 import { NavLink } from "./NavLink";
 
 // Tailwind md 브레이크포인트. 이 폭부터는 데스크톱 헤더가 보이고 이 메뉴는 숨겨진다.
@@ -132,7 +131,16 @@ export function MobileMenu({ items, onLogout }: MobileMenuProps) {
           ))}
         </nav>
         <div className="mx-4 mt-3 border-t border-line pt-3">
-          <LogoutButton onClick={onLogout} />
+          <button
+            type="button"
+            onClick={() => {
+              setIsOpen(false);
+              onLogout?.();
+            }}
+            className="text-body-1 flex h-10 shrink-0 items-center justify-center rounded-md px-3 font-semibold text-body transition-colors duration-200 hover:bg-line"
+          >
+            로그아웃
+          </button>
         </div>
       </div>
     </div>

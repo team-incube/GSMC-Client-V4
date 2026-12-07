@@ -1,11 +1,14 @@
+import { LogoutIcon } from "../icons/LogoutIcon";
+
 export function LogoutButton({ onClick }: { onClick?: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="text-body-1 font-semibold flex h-10 shrink-0 items-center justify-center rounded-md px-3 text-body transition-colors duration-200 hover:bg-line"
+      aria-label="로그아웃"
+      className="flex size-9 shrink-0 items-center justify-center rounded-full text-strong transition-colors duration-200 hover:bg-line"
     >
-      로그아웃
+      <LogoutIcon className="size-[19.65px] -scale-x-100" />
     </button>
   );
 }
