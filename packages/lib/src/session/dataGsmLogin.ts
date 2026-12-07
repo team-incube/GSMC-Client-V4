@@ -6,7 +6,7 @@ import type { UserRole } from "./types";
 const OAUTH_STATE_KEY = "datagsm_oauth_state";
 const CALLBACK_PATH = "/callback";
 
-export type DataGsmLoginResult = { ok: true } | { ok: false; message: string };
+export type DataGsmLoginResult = { ok: true } | { ok: false; message: string; roleDenied?: boolean };
 
 function getRedirectUri(): string {
   return `${window.location.origin}${CALLBACK_PATH}`;
@@ -54,7 +54,7 @@ export async function completeDataGsmLogin(
   try {
     const tokens = await signin({ code, state, redirectUri: getRedirectUri() });
     if (allowedRoles && !allowedRoles.includes(tokens.role)) {
-      return { ok: false, message: "접근 권한이 없는 계정입니다." };
+      return { ok: false, message: "접근 권한이 없는 계정입니다.", roleDenied: true };
     }
     saveAuthTokens(tokens);
     return { ok: true };
