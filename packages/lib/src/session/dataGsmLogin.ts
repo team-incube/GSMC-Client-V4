@@ -1,12 +1,13 @@
 import { isAxiosError } from "axios";
 import { fetchAuthorizationUrl, signin, signout } from "./auth";
 import { handleUnauthenticated, saveAuthTokens } from "./tokenStorage";
-import type { UserRole } from "./types";
+import { ADMIN_ROLES, type UserRole } from "./types";
 
 const OAUTH_STATE_KEY = "datagsm_oauth_state";
 const CALLBACK_PATH = "/callback";
 
-export type DataGsmLoginResult = { ok: true } | { ok: false; message: string; roleDenied?: boolean };
+// isAdminAccount: 역할 제한으로 거부된 계정이 교사 계열이다.
+export type DataGsmLoginResult = { ok: true } | { ok: false; message: string; isAdminAccount?: boolean };
 
 function getRedirectUri(): string {
   return `${window.location.origin}${CALLBACK_PATH}`;
@@ -54,7 +55,7 @@ export async function completeDataGsmLogin(
   try {
     const tokens = await signin({ code, state, redirectUri: getRedirectUri() });
     if (allowedRoles && !allowedRoles.includes(tokens.role)) {
-      return { ok: false, message: "접근 권한이 없는 계정입니다.", roleDenied: true };
+      return { ok: false, message: "접근 권한이 없는 계정입니다.", isAdminAccount: ADMIN_ROLES.includes(tokens.role) };
     }
     saveAuthTokens(tokens);
     return { ok: true };

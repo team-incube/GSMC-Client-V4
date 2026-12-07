@@ -3,9 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { completeDataGsmLogin, type UserRole } from "@repo/lib";
-
-const ADMIN_ROLES: UserRole[] = ["TEACHER", "HOMEROOM_TEACHER", "ROOT"];
+import { ADMIN_ROLES, completeDataGsmLogin } from "@repo/lib";
 
 export function LoginCallbackPage() {
   const router = useRouter();
