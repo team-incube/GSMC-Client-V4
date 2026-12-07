@@ -27,7 +27,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label="다크 모드 전환"
-      className="flex size-10 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
+      className="flex size-9 shrink-0 items-center justify-center rounded-md text-strong transition-colors duration-200 hover:bg-line"
     >
       <SunIcon className="size-[22px] dark:hidden" />
       <MoonIcon className="hidden size-[22px] dark:block" />
