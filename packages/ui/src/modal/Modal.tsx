@@ -35,6 +35,8 @@ export function Modal({ open, onOpenChange, size = "md", children }: ModalProps)
 }
 
 type ModalHeaderProps = {
+  // false면 아래 구분선과 하단 패딩을 없앤 간결한 헤더가 된다.
+  divider?: boolean;
   title: ReactNode;
   eyebrow?: ReactNode;
   subtitle?: ReactNode;
@@ -42,9 +44,13 @@ type ModalHeaderProps = {
   metaSub?: ReactNode;
 };
 
-export function ModalHeader({ title, eyebrow, subtitle, meta, metaSub }: ModalHeaderProps) {
+export function ModalHeader({ divider = true, title, eyebrow, subtitle, meta, metaSub }: ModalHeaderProps) {
   return (
-    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-6 py-5">
+    <div
+      className={`flex shrink-0 items-center justify-between gap-4 px-6 ${
+        divider ? "border-b border-line py-5" : "pt-5"
+      }`}
+    >
       <div className="flex flex-col gap-1">
         {eyebrow && <span className="text-[12px] leading-[17px] text-faint">{eyebrow}</span>}
         <Dialog.Title className="text-[16px] leading-6 font-semibold text-strong">
@@ -84,13 +90,15 @@ export function ModalBody({ children, className, ...props }: ModalBodyProps) {
 }
 
 type ModalFooterProps = {
+  // false면 위 구분선 없이 하단 패딩만 둔 간결한 푸터가 된다.
+  divider?: boolean;
   children: ReactNode;
 } & HTMLAttributes<HTMLDivElement>;
 
-export function ModalFooter({ children, className, ...props }: ModalFooterProps) {
+export function ModalFooter({ divider = true, children, className, ...props }: ModalFooterProps) {
   return (
     <div
-      className={`flex shrink-0 gap-2 border-t border-line px-6 py-4 [&>*]:flex-1 ${className ?? ""}`}
+      className={`flex shrink-0 gap-2 px-6 [&>*]:flex-1 ${divider ? "border-t border-line py-4" : "pb-5"} ${className ?? ""}`}
       {...props}
     >
       {children}

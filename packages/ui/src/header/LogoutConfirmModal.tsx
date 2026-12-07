@@ -12,11 +12,11 @@ type LogoutConfirmModalProps = {
 export function LogoutConfirmModal({ open, onOpenChange, onConfirm }: LogoutConfirmModalProps) {
   return (
     <Modal open={open} onOpenChange={onOpenChange} size="sm">
-      <ModalHeader title="로그아웃" />
+      <ModalHeader divider={false} title="로그아웃" />
       <ModalBody>
         <p className="text-[14px] leading-[21px] text-body">정말 로그아웃하시겠어요?</p>
       </ModalBody>
-      <ModalFooter>
+      <ModalFooter divider={false}>
         <Button variant="secondary" onClick={() => onOpenChange(false)}>
           취소
         </Button>
