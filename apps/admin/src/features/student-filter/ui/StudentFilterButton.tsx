@@ -1,4 +1,5 @@
 import { FilterIcon } from "@repo/ui";
+import { toolbarButtonClassName } from "@/shared/ui";
 import type { StudentListFilter } from "../model/filter";
 
 type StudentFilterButtonProps = {
@@ -14,7 +15,7 @@ export function StudentFilterButton({ filter, onClick }: StudentFilterButtonProp
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-[15px] text-[13px] leading-[19.5px] font-medium text-body transition-colors duration-200 hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+      className={toolbarButtonClassName}
     >
       <FilterIcon aria-hidden className="size-3.5" />
       필터
