@@ -34,7 +34,7 @@ export function StudentsPage() {
   const { data: students, isError, isPlaceholderData, refetch } = useStudentsQuery({
     grade: filter.grade,
     classNumber: filter.classNumber,
-  }, !isHomeroomPending);
+  }, { enabled: !isHomeroomPending });
 
   // 이름은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
   const keyword = useDeferredValue(filter.name.trim());

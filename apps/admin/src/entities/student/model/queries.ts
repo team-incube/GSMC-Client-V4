@@ -40,7 +40,7 @@ async function fetchStudentCategoryScores(memberId: string): Promise<StudentCate
   }));
 }
 
-export function useStudentsQuery(filter: StudentFilter, enabled = true) {
+export function useStudentsQuery(filter: StudentFilter, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: studentKeys.list(filter),
     queryFn: () => fetchStudents(filter),
