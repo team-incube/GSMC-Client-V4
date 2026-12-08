@@ -2,7 +2,7 @@
 
 import { Input } from "@repo/ui";
 import type { ReactNode } from "react";
-import { CLASS_GROUPS, SORT_OPTIONS, type StudentListFilter } from "../model/filter";
+import { CLASS_SCOPES, SORT_OPTIONS, type StudentListFilter } from "../model/filter";
 
 type StudentFilterBarProps = {
   filter: StudentListFilter;
@@ -23,14 +23,14 @@ export function StudentFilterBar({ filter, onFilterChange, showSort = true }: St
         >
           전체
         </ChipButton>
-        {CLASS_GROUPS.map(({ grade, classNumber }) => (
+        {CLASS_SCOPES.map(({ grade, classNumber }) => (
           <ChipButton
-            key={`${grade}-${classNumber}`}
-            label={`${grade}학년 ${classNumber}반`}
+            key={`${grade}-${classNumber ?? "all"}`}
+            label={classNumber == null ? `${grade}학년 전체` : `${grade}학년 ${classNumber}반`}
             selected={filter.grade === grade && filter.classNumber === classNumber}
             onClick={() => onFilterChange({ ...filter, grade, classNumber })}
           >
-            {grade}-{classNumber}
+            {classNumber == null ? `${grade}학년` : `${grade}-${classNumber}`}
           </ChipButton>
         ))}
       </div>

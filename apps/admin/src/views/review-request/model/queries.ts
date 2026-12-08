@@ -1,16 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchPendingScoreItems, scoreKeys, toPendingScores } from "@/entities/score";
+import { type PendingScoreItemDto, pendingScoreItemsQueryOptions, toPendingScores } from "@/entities/score";
 
 type Filter = { grade: number | null; classNumber: number | null };
 
-async function fetchPendingScores(filter: Filter) {
-  return { scores: toPendingScores(await fetchPendingScoreItems(filter)) };
-}
+const selectPendingScores = (items: PendingScoreItemDto[]) => ({
+  scores: toPendingScores(items),
+});
 
 export function usePendingScoresQuery(filter: Filter) {
   return useQuery({
-    queryKey: scoreKeys.pending(filter),
-    queryFn: () => fetchPendingScores(filter),
+    ...pendingScoreItemsQueryOptions(filter),
+    select: selectPendingScores,
     placeholderData: (previous) => previous,
   });
 }
