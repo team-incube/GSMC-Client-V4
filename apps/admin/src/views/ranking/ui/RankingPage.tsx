@@ -3,7 +3,7 @@
 import { CERTIFICATION_CATEGORIES } from "@repo/lib";
 import { useState } from "react";
 import { type RankingCriterion, type RankingParams, useRankingQuery } from "@/entities/ranking";
-import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/features/student-filter";
+import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
 import { ChipGroup } from "@/shared/ui";
 import { CriterionSelect } from "./CriterionSelect";
 import { RankingTable } from "./RankingTable";
