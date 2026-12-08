@@ -41,7 +41,14 @@ export function RankingTable({ caption, scoreLabel, entries, isUpdating, isError
           inert={isUpdating}
           className={`transition-opacity duration-200 motion-reduce:transition-none ${isUpdating ? "opacity-40" : ""}`}
         >
-          {entries ? (
+          {isError ? (
+            <MessageRow>
+              순위를 불러오지 못했어요.{" "}
+              <button type="button" onClick={onRetry} className="font-medium text-brand hover:underline">
+                다시 시도
+              </button>
+            </MessageRow>
+          ) : entries ? (
             entries.length > 0 ? (
               entries.map((entry) => (
                 <tr key={entry.memberId} className="border-b border-line text-[13px] leading-[19.5px] last:border-b-0">
@@ -63,13 +70,6 @@ export function RankingTable({ caption, scoreLabel, entries, isUpdating, isError
             ) : (
               <MessageRow>조건에 맞는 학생이 없어요.</MessageRow>
             )
-          ) : isError ? (
-            <MessageRow>
-              순위를 불러오지 못했어요.{" "}
-              <button type="button" onClick={onRetry} className="font-medium text-brand hover:underline">
-                다시 시도
-              </button>
-            </MessageRow>
           ) : (
             Array.from({ length: 8 }, (_, i) => <SkeletonRow key={i} />)
           )}

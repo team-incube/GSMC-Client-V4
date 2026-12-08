@@ -5,6 +5,7 @@ import { useState } from "react";
 import { type RankingCriterion, type RankingParams, useRankingQuery } from "@/entities/ranking";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/features/student-filter";
 import { ChipGroup } from "@/shared/ui";
+import { CriterionSelect } from "./CriterionSelect";
 import { RankingTable } from "./RankingTable";
 
 const CRITERION_LABEL = new Map<RankingCriterion, string>([
@@ -25,8 +26,7 @@ export function RankingPage() {
   const { data: entries, isError, isPlaceholderData, refetch } = useRankingQuery(params);
   const criteria = criteriaOf(params.grade);
 
-  const changeGrade = (grade: number | null) => {
-    if (grade == null) return;
+  const changeGrade = (grade: number) => {
     const criterion = criteriaOf(grade).includes(params.criterion) ? params.criterion : "TOTAL";
     setParams({ ...params, grade, criterion });
   };
@@ -49,6 +49,7 @@ export function RankingPage() {
             label="학년"
             options={GRADE_OPTIONS}
             getLabel={(grade) => `${grade}학년`}
+            allowDeselect={false}
             value={params.grade}
             onChange={changeGrade}
           />
@@ -60,12 +61,11 @@ export function RankingPage() {
             onChange={(classNumber) => setParams({ ...params, classNumber })}
           />
         </div>
-        <ChipGroup
-          label="기준"
+        <CriterionSelect
           options={criteria}
           getLabel={(criterion) => CRITERION_LABEL.get(criterion) ?? criterion}
           value={params.criterion}
-          onChange={(criterion) => criterion && setParams({ ...params, criterion })}
+          onChange={(criterion) => setParams({ ...params, criterion })}
         />
       </div>
 
