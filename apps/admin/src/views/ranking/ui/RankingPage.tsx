@@ -2,9 +2,9 @@
 
 import { CERTIFICATION_CATEGORIES } from "@repo/lib";
 import { useState } from "react";
-import { ChipGroup, CLASS_OPTIONS, GRADE_OPTIONS } from "@/features/student-filter";
-import { useRankingQuery } from "../model/queries";
-import type { RankingCriterion, RankingParams } from "../model/types";
+import { type RankingCriterion, type RankingParams, useRankingQuery } from "@/entities/ranking";
+import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/features/student-filter";
+import { ChipGroup } from "@/shared/ui";
 import { RankingTable } from "./RankingTable";
 
 const CRITERION_LABEL = new Map<RankingCriterion, string>([
@@ -12,24 +12,23 @@ const CRITERION_LABEL = new Map<RankingCriterion, string>([
   ...CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name] as const),
 ]);
 
+// 1학년 전용 항목은 2학년부터 기준에서 뺀다.
+const criteriaOf = (grade: number): RankingCriterion[] => [
+  "TOTAL",
+  ...CERTIFICATION_CATEGORIES.filter((category) => grade === 1 || !category.firstGradeOnly).map(
+    (category) => category.code,
+  ),
+];
+
 export function RankingPage() {
   const [params, setParams] = useState<RankingParams>({ grade: 1, classNumber: null, criterion: "TOTAL" });
   const { data: entries, isError, isPlaceholderData, refetch } = useRankingQuery(params);
-
-  // 1학년 전용 항목은 2학년부터 기준에서 뺀다.
-  const criteria: RankingCriterion[] = [
-    "TOTAL",
-    ...CERTIFICATION_CATEGORIES.filter((category) => params.grade === 1 || !category.firstGradeOnly).map(
-      (category) => category.code,
-    ),
-  ];
+  const criteria = criteriaOf(params.grade);
 
   const changeGrade = (grade: number | null) => {
     if (grade == null) return;
-    const firstGradeOnly = CERTIFICATION_CATEGORIES.some(
-      (category) => category.code === params.criterion && category.firstGradeOnly,
-    );
-    setParams({ ...params, grade, criterion: grade !== 1 && firstGradeOnly ? "TOTAL" : params.criterion });
+    const criterion = criteriaOf(grade).includes(params.criterion) ? params.criterion : "TOTAL";
+    setParams({ ...params, grade, criterion });
   };
 
   const scopeLabel = `${params.grade}학년${params.classNumber == null ? " 전체" : ` ${params.classNumber}반`}`;

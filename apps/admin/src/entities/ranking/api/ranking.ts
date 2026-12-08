@@ -14,7 +14,8 @@ export async function fetchRanking({ grade, classNumber, criterion }: RankingPar
         grade,
         classNumber: cls,
         number: i + 1,
-        score: (cls * 7 + i * 13 + criterion.length) % (maxScore + 1),
+        // 동점이 섞이도록 반·번호로 만든 임의 점수
+        score: (cls * 7 + i * 13) % (maxScore + 1),
       })),
     )
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "ko"))

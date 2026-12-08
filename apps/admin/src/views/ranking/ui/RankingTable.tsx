@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { RankingEntry } from "../model/types";
+import type { RankingEntry } from "@/entities/ranking";
 
 type RankingTableProps = {
   caption: string;
