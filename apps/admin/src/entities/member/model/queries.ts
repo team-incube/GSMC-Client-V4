@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchMyHomeroom, saveMyHomeroom, skipMyHomeroom } from "../api/member";
+import { fetchMyHomeroom, saveMyHomeroom } from "../api/member";
 import type { Homeroom, MyHomeroom } from "./types";
 
 export const memberKeys = {
@@ -15,7 +15,7 @@ export function useMyHomeroomMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: { skip: true } | { homeroom: Homeroom | null }) =>
-      "skip" in input ? skipMyHomeroom() : saveMyHomeroom(input.homeroom),
+      saveMyHomeroom("skip" in input ? null : input.homeroom),
     onSuccess: (data: MyHomeroom) => queryClient.setQueryData(memberKeys.myHomeroom, data),
   });
 }

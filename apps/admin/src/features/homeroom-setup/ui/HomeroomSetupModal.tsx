@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { GraphqlRequestError } from "@repo/lib";
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import { type Homeroom, useMyHomeroomMutation } from "@/entities/member";
 import { ChipGroup } from "./ChipGroup";
@@ -30,7 +31,12 @@ export function HomeroomSetupModal({
   const submit = (input: Parameters<typeof mutate>[0]) =>
     mutate(input, {
       onSuccess: () => onOpenChange(false),
-      onError: () => toast.error("담임 학급을 저장하지 못했어요. 다시 시도해 주세요."),
+      onError: (error) =>
+        toast.error(
+          error instanceof GraphqlRequestError && error.code === "HOMEROOM_ALREADY_ASSIGNED"
+            ? "이미 다른 선생님이 담임으로 등록한 반이에요."
+            : "담임 학급을 저장하지 못했어요. 다시 시도해 주세요.",
+        ),
     });
 
   const handleOpenChange = (next: boolean) => {
