@@ -3,18 +3,12 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import type { PendingScore } from "@/entities/score";
 import { ReviewScoreModal } from "@/features/review-score";
-import {
-  INITIAL_FILTER,
-  StudentFilterButton,
-  StudentFilterModal,
-  type StudentListFilter,
-} from "@/features/student-filter";
+import { INITIAL_FILTER, StudentFilterBar, type StudentListFilter } from "@/features/student-filter";
 import { usePendingScoresQuery } from "../model/queries";
 import { ReviewTable } from "./ReviewTable";
 
 export function ReviewRequestPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
-  const [filterOpen, setFilterOpen] = useState(false);
   const [selected, setSelected] = useState<PendingScore | null>(null);
 
   const { data, isError, isPlaceholderData, refetch } = usePendingScoresQuery({
@@ -41,7 +35,7 @@ export function ReviewRequestPage() {
       </div>
 
       <div className="pt-6">
-        <StudentFilterButton filter={filter} onClick={() => setFilterOpen(true)} />
+        <StudentFilterBar filter={filter} onFilterChange={setFilter} showSort={false} />
       </div>
 
       <div className="pt-5">
@@ -53,14 +47,6 @@ export function ReviewRequestPage() {
           onSelect={setSelected}
         />
       </div>
-
-      <StudentFilterModal
-        open={filterOpen}
-        onOpenChange={setFilterOpen}
-        filter={filter}
-        onFilterChange={setFilter}
-        onReset={() => setFilter(INITIAL_FILTER)}
-      />
 
       {selected && (
         <ReviewScoreModal
