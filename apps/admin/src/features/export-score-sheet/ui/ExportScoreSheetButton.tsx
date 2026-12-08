@@ -20,7 +20,7 @@ export function ExportScoreSheetButton({ grade, classNumber }: ExportScoreSheetB
 
   const handleClick = () => {
     if (grade == null) {
-      toast.info("필터에서 내보낼 학년을 먼저 선택해 주세요.");
+      toast.info("내보낼 학급을 먼저 선택해 주세요.");
       return;
     }
     mutate({ grade, classNumber });
