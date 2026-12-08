@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, ModalFooter, ModalHeader, PlusIcon } from "@repo/ui";
 import {
@@ -45,8 +45,6 @@ type Draft = {
 
 const EMPTY_DRAFT: Draft = { awardType: null, name: "", date: EMPTY_DATE, file: null };
 
-const HINT_ID = "multi-entry-hint";
-
 type MultiEntryFormProps = {
   config: MultiEntryConfig;
   category: CertificationCategory;
@@ -57,6 +55,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [dateError, setDateError] = useState(false);
+  const hintId = useId();
   const { mutate, isPending } = useSubmitScoreMutation();
 
   // 반려된 건은 다시 낼 수 있으니 세지 않는다.
@@ -183,14 +182,15 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             type="button"
             disabled={!draftFilled || !canAddMore || isPending}
             onClick={handleAdd}
-            aria-describedby={HINT_ID}
+            aria-describedby={hintId}
             className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-line text-[13px] leading-[19.5px] font-medium text-body transition-colors hover:bg-wash disabled:pointer-events-none disabled:opacity-50"
           >
             <PlusIcon aria-hidden="true" className="size-3.25" />
             추가하기
           </button>
           <p
-            id={HINT_ID}
+            id={hintId}
+            aria-live="polite"
             className={`text-[12px] leading-[18px] break-keep ${hint.urgent ? "text-caution" : "text-soft"}`}
           >
             {hint.text}
