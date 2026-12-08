@@ -1,7 +1,7 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES } from "@repo/lib";
-import { EyeIcon, FileTextIcon } from "@repo/ui";
+import { CERTIFICATION_CATEGORIES, shortCategoryName } from "@repo/lib";
+import { EyeIcon, FileTextIcon, ScoreRadarChart } from "@repo/ui";
 import { useId, useState } from "react";
 import {
   useStudentCategoryScoresQuery,
@@ -35,6 +35,17 @@ export function CategoryScorePanel({ memberId, studentName, enabled }: CategoryS
         </p>
       ) : (
         <>
+          {scores && (
+            <ScoreRadarChart
+              className="mx-auto w-full max-w-[340px]"
+              caption={`${studentName} 학생의 영역별 인정 점수 분포`}
+              items={scores.map((score) => ({
+                label: shortCategoryName(score.code),
+                score: score.score,
+                maxScore: score.maxScore,
+              }))}
+            />
+          )}
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2">
             {scores
               ? scores.map((score) => (

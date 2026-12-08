@@ -3,6 +3,8 @@ export { Input } from "./input/Input";
 export { Modal, ModalHeader, ModalBody, ModalFooter } from "./modal/Modal";
 export { DataGsmLoginButton } from "./login/DataGsmLoginButton";
 export { ScrollLink, ScrollReveal } from "./animation/ScrollReveal";
+export { ScoreRadarChart } from "./chart/ScoreRadarChart";
+export type { ScoreRadarItem } from "./chart/ScoreRadarChart";
 
 export { Header } from "./header/Header";
 export { Logo } from "./header/Logo";
