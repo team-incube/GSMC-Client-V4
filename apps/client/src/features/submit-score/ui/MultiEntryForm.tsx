@@ -45,6 +45,8 @@ type Draft = {
 
 const EMPTY_DRAFT: Draft = { awardType: null, name: "", date: EMPTY_DATE, file: null };
 
+const HINT_ID = "multi-entry-hint";
+
 type MultiEntryFormProps = {
   config: MultiEntryConfig;
   category: CertificationCategory;
@@ -68,6 +70,13 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
     draft.name.trim() !== "" &&
     isDateFilled(draft.date) &&
     draft.file !== null;
+
+  // 입력만 채우고 "추가하기"를 누르지 않아 "제출하기"가 안 눌린다는 문의가 있어, 지금 무엇을 해야 하는지 적어 준다.
+  const hint: { text: string; urgent: boolean } = !canAddMore
+    ? { text: `최대 ${maxCount}${config.countUnit}까지 제출할 수 있습니다.`, urgent: false }
+    : draftFilled
+      ? { text: '입력한 내용은 "추가하기"를 눌러 아래 목록에 넣어야 제출됩니다.', urgent: true }
+      : { text: '모든 칸을 채우면 "추가하기"를 누를 수 있습니다.', urgent: false };
 
   const updateDraft = (patch: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
@@ -174,17 +183,18 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             type="button"
             disabled={!draftFilled || !canAddMore || isPending}
             onClick={handleAdd}
+            aria-describedby={HINT_ID}
             className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-line text-[13px] leading-[19.5px] font-medium text-body transition-colors hover:bg-wash disabled:pointer-events-none disabled:opacity-50"
           >
             <PlusIcon aria-hidden="true" className="size-3.25" />
             추가하기
           </button>
-          {!canAddMore && (
-            <p className="text-[12px] leading-[18px] text-soft">
-              최대 {maxCount}
-              {config.countUnit}까지 제출할 수 있습니다.
-            </p>
-          )}
+          <p
+            id={HINT_ID}
+            className={`text-[12px] leading-[18px] break-keep ${hint.urgent ? "text-caution" : "text-soft"}`}
+          >
+            {hint.text}
+          </p>
         </div>
       </div>
       <ModalFooter>
