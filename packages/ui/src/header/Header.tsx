@@ -24,6 +24,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: "인증제란?", href: "/certification" },
   { label: "FAQ", href: "/faq" },
   { label: "학생", href: "/students" },
+  { label: "순위", href: "/ranking" },
 ];
 
 type HeaderProps = {
