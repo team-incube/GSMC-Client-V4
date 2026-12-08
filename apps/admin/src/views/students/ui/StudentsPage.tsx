@@ -18,10 +18,12 @@ export function StudentsPage() {
   });
 
   // 신청요청순을 고른 동안에만 심사 대기 정보를 받아 온다.
-  const { data: requestTimes, isLoading: isLoadingRequestTimes } = usePendingRequestTimesQuery(
-    { grade: filter.grade, classNumber: filter.classNumber },
-    filter.sort === "request",
-  );
+  const {
+    data: requestTimes,
+    isLoading: isLoadingRequestTimes,
+    isError: isRequestTimesError,
+    refetch: refetchRequestTimes,
+  } = usePendingRequestTimesQuery({ grade: filter.grade, classNumber: filter.classNumber }, filter.sort === "request");
 
   // 이름은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
   const keyword = useDeferredValue(filter.name.trim());
@@ -48,6 +50,19 @@ export function StudentsPage() {
       <div className="pt-6">
         <StudentFilterBar filter={filter} onFilterChange={setFilter} />
       </div>
+
+      {isRequestTimesError && (
+        <p role="status" className="pt-5 text-[13px] leading-[19.5px] break-keep text-caution">
+          심사 신청 정보를 불러오지 못해 신청요청순으로 정렬하지 못했어요.{" "}
+          <button
+            type="button"
+            onClick={() => refetchRequestTimes()}
+            className="font-medium text-brand hover:underline"
+          >
+            다시 시도
+          </button>
+        </p>
+      )}
 
       {hasMissingScore && (
         <p role="status" className="pt-5 text-[13px] leading-[19.5px] break-keep text-caution">
