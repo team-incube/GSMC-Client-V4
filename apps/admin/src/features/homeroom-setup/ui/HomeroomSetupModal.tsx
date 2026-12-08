@@ -32,7 +32,9 @@ export function HomeroomSetupModal({
     });
 
   const handleOpenChange = (next: boolean) => {
-    if (next || isPending) return onOpenChange(next);
+    // 저장 중에는 닫지 않는다. 결과가 오면 onSuccess에서 닫는다.
+    if (isPending) return;
+    if (next) return onOpenChange(true);
     if (isFirstPrompt) submit({ skip: true });
     else onOpenChange(false);
   };
