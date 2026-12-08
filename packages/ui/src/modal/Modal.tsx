@@ -12,6 +12,8 @@ type ModalProps = {
   size?: ModalSize;
   // Trigger 없이 상태로 여닫는 모달은 닫힐 때 포커스가 body로 빠진다. 되돌릴 곳이 있으면 여기서 직접 옮긴다.
   onCloseAutoFocus?: (event: Event) => void;
+  // 바깥을 눌러 닫히지 않게 하려면 event.preventDefault()를 부른다.
+  onInteractOutside?: (event: Event) => void;
   children: ReactNode;
 };
 
@@ -20,7 +22,7 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   md: "w-[448px]",
 };
 
-export function Modal({ open, onOpenChange, size = "md", onCloseAutoFocus, children }: ModalProps) {
+export function Modal({ open, onOpenChange, size = "md", onCloseAutoFocus, onInteractOutside, children }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -28,6 +30,7 @@ export function Modal({ open, onOpenChange, size = "md", onCloseAutoFocus, child
         <Dialog.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
+          onInteractOutside={onInteractOutside}
           className={`fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-4rem)] ${SIZE_CLASSES[size]} max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xl`}
         >
           {children}
