@@ -95,8 +95,8 @@ function CategoryScoreRow({ score, selected, detailId, onSelect }: CategoryScore
         aria-pressed={selected}
         aria-controls={detailId}
         aria-label={`${score.name} ${score.score}/${score.maxScore}점, 승인 내역 ${score.approvedScores.length}건 ${selected ? "닫기" : "보기"}`}
-        className={`flex w-full flex-col gap-1.5 border-b border-linesoft py-2.5 text-left transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
-          selected ? "border-brand" : ""
+        className={`flex w-full flex-col gap-1.5 border-b px-1.5 py-2.5 text-left transition-colors duration-200 hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+          selected ? "border-brand" : "border-linesoft"
         }`}
       >
         <span className="flex items-baseline justify-between gap-2">
@@ -191,7 +191,7 @@ function ApprovedScoreItem({ item }: { item: StudentApprovedScore }) {
 
 function CategoryScoreRowSkeleton() {
   return (
-    <li aria-hidden className="flex flex-col gap-1.5 border-b border-linesoft py-2.5">
+    <li aria-hidden className="flex flex-col gap-1.5 border-b border-linesoft px-1.5 py-2.5">
       <span className="h-3 w-2/5 animate-pulse rounded bg-wash" />
       <span className="h-1 w-full animate-pulse rounded-full bg-wash" />
     </li>
