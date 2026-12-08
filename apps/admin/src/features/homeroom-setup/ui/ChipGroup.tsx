@@ -4,17 +4,13 @@ type ChipGroupProps = {
   unit: string;
   value: number | null;
   onChange: (value: number | null) => void;
-  // true면 라벨을 화면에서 숨기고 스크린 리더에만 읽힌다.
-  hideLabel?: boolean;
 };
 
 // 한 번 더 누르면 선택이 풀리는 단일 선택 칩 목록
-export function ChipGroup({ label, options, unit, value, onChange, hideLabel = false }: ChipGroupProps) {
+export function ChipGroup({ label, options, unit, value, onChange }: ChipGroupProps) {
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-3">
-      {!hideLabel && (
-        <span className="text-[11px] leading-[16.5px] font-medium tracking-[0.08em] text-soft uppercase">{label}</span>
-      )}
+      <span className="text-[11px] leading-[16.5px] font-medium tracking-[0.08em] text-soft uppercase">{label}</span>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => {
           const selected = value === option;

@@ -4,8 +4,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import { type Homeroom, useMyHomeroomMutation } from "@/entities/member";
-import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
-import { ChipGroup } from "@/shared/ui";
+import { ChipGroup } from "./ChipGroup";
+
+const GRADE_OPTIONS = [1, 2] as const;
+const CLASS_OPTIONS = [1, 2, 3, 4] as const;
 
 type HomeroomSetupModalProps = {
   open: boolean;

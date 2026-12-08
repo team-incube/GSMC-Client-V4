@@ -2,22 +2,16 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { useMyHomeroomQuery } from "@/entities/member";
+import { usePendingRequestTimesQuery } from "@/entities/score";
 import { useStudentsQuery } from "@/entities/student";
 import { ExportScoreSheetButton } from "@/features/export-score-sheet";
 import { HomeroomSettingButton } from "@/features/homeroom-setup";
-import {
-  INITIAL_FILTER,
-  StudentFilterButton,
-  StudentFilterModal,
-  type StudentListFilter,
-} from "@/features/student-filter";
-import { CLASS_OPTIONS } from "@/shared/config";
-import { ChipGroup } from "@/shared/ui";
+import { INITIAL_FILTER, StudentFilterBar, type StudentListFilter } from "@/features/student-filter";
+import { sortStudents } from "../lib/sortStudents";
 import { StudentTable } from "./StudentTable";
 
 export function StudentsPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
-  const [filterOpen, setFilterOpen] = useState(false);
 
   // 담임 학급이 정해지거나 바뀌면 그 반을 기본으로 보여 준다. 조회에 실패해도 전체 학생은 볼 수 있다.
   const { data: myHomeroom, isPending: isHomeroomPending } = useMyHomeroomQuery();
@@ -36,12 +30,21 @@ export function StudentsPage() {
     classNumber: filter.classNumber,
   }, { enabled: !isHomeroomPending });
 
+  // 신청요청순을 고른 동안에만 심사 대기 정보를 받아 온다.
+  const {
+    data: requestTimes,
+    isFetching: isFetchingRequestTimes,
+    isError: isRequestTimesError,
+    refetch: refetchRequestTimes,
+  } = usePendingRequestTimesQuery({ grade: filter.grade, classNumber: filter.classNumber }, filter.sort === "request");
+
   // 이름은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
   const keyword = useDeferredValue(filter.name.trim());
-  const visibleStudents = useMemo(
-    () => (keyword ? students?.filter((student) => student.name.includes(keyword)) : students),
-    [students, keyword],
-  );
+  const visibleStudents = useMemo(() => {
+    if (!students) return undefined;
+    const filtered = keyword ? students.filter((student) => student.name.includes(keyword)) : students;
+    return sortStudents(filtered, filter.sort, requestTimes);
+  }, [students, keyword, filter.sort, requestTimes]);
 
   const hasMissingScore = !isPlaceholderData && (students?.some((student) => student.totalScore == null) ?? false);
 
@@ -54,23 +57,28 @@ export function StudentsPage() {
             <span className="text-[12px] leading-[18px] tracking-[0.08em] text-soft">{visibleStudents.length}명</span>
           )}
         </div>
-        <ExportScoreSheetButton grade={filter.grade} classNumber={filter.classNumber} />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 pt-6">
-        <StudentFilterButton filter={filter} onClick={() => setFilterOpen(true)} />
-        <ChipGroup
-          label="반"
-          hideLabel
-          options={CLASS_OPTIONS}
-          unit="반"
-          value={filter.classNumber}
-          onChange={(classNumber) => setFilter({ ...filter, classNumber })}
-        />
-        <div className="ml-auto">
+        <div className="flex items-center gap-2">
           <HomeroomSettingButton />
+          <ExportScoreSheetButton grade={filter.grade} classNumber={filter.classNumber} />
         </div>
       </div>
+
+      <div className="pt-6">
+        <StudentFilterBar filter={filter} onFilterChange={setFilter} />
+      </div>
+
+      {filter.sort === "request" && isRequestTimesError && !isFetchingRequestTimes && (
+        <p role="status" className="pt-5 text-[13px] leading-[19.5px] break-keep text-caution">
+          심사 신청 정보를 불러오지 못해 신청요청순으로 정렬하지 못했어요.{" "}
+          <button
+            type="button"
+            onClick={() => refetchRequestTimes()}
+            className="font-medium text-brand hover:underline"
+          >
+            다시 시도
+          </button>
+        </p>
+      )}
 
       {hasMissingScore && (
         <p role="status" className="pt-5 text-[13px] leading-[19.5px] break-keep text-caution">
@@ -84,19 +92,11 @@ export function StudentsPage() {
       <div className="pt-5">
         <StudentTable
           students={visibleStudents}
-          isUpdating={isPlaceholderData}
+          isUpdating={isPlaceholderData || isFetchingRequestTimes}
           isError={isError}
           onRetry={() => refetch()}
         />
       </div>
-
-      <StudentFilterModal
-        open={filterOpen}
-        onOpenChange={setFilterOpen}
-        filter={filter}
-        onFilterChange={setFilter}
-        onReset={() => setFilter(INITIAL_FILTER)}
-      />
     </main>
   );
 }
