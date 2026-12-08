@@ -38,7 +38,13 @@ export function HomeroomSetupModal({
   };
 
   return (
-    <Modal open={open} onOpenChange={handleOpenChange} size="sm">
+    <Modal
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      // 처음 뜬 화면은 실수로 바깥을 눌러 건너뛴 것으로 저장되지 않게 막는다.
+      onInteractOutside={isFirstPrompt ? (event) => event.preventDefault() : undefined}
+    >
       <ModalHeader title="담임 학급 설정" subtitle="담임 학급을 설정하면 학생 조회에서 그 반이 먼저 보여요." />
       <ModalBody className="flex flex-col gap-5">
         <ChipGroup label="학년" options={GRADE_OPTIONS} unit="학년" value={grade} onChange={setGrade} />
