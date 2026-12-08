@@ -50,7 +50,7 @@ export function ScoreRadarChart({ items, caption, className }: ScoreRadarChartPr
   const axisPoints = items.map((_, i) => pointAt(i, items.length, RADIUS));
 
   return (
-    <figure className={className}>
+    <figure aria-label={caption} className={className}>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true" className="w-full">
         {/* 배경 그물 */}
         {Array.from({ length: RING_COUNT }, (_, ring) => (
@@ -84,7 +84,7 @@ export function ScoreRadarChart({ items, caption, className }: ScoreRadarChartPr
           const point = pointAt(i, items.length, LABEL_RADIUS);
           return (
             <text
-              key={item.label}
+              key={`${item.label}-${i}`}
               x={point.x}
               y={point.y}
               textAnchor={anchorOf(point.x)}
@@ -98,16 +98,13 @@ export function ScoreRadarChart({ items, caption, className }: ScoreRadarChartPr
       </svg>
 
       {/* 그래프를 읽을 수 없을 때를 위해 같은 내용을 글로 둔다. */}
-      <figcaption className="sr-only">
-        {caption}
-        <ul>
-          {items.map((item) => (
-            <li key={item.label}>
-              {item.label} {item.score}점 / {item.maxScore}점
-            </li>
-          ))}
-        </ul>
-      </figcaption>
+      <ul className="sr-only">
+        {items.map((item, i) => (
+          <li key={`${item.label}-${i}`}>
+            {item.label} {item.score}점 / {item.maxScore}점
+          </li>
+        ))}
+      </ul>
     </figure>
   );
 }
