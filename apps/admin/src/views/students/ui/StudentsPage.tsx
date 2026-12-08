@@ -1,25 +1,38 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import { useMyHomeroomQuery } from "@/entities/member";
 import { useStudentsQuery } from "@/entities/student";
 import { ExportScoreSheetButton } from "@/features/export-score-sheet";
+import { HomeroomSettingButton } from "@/features/homeroom-setup";
 import {
   INITIAL_FILTER,
   StudentFilterButton,
   StudentFilterModal,
   type StudentListFilter,
 } from "@/features/student-filter";
+import { CLASS_OPTIONS } from "@/shared/config";
+import { ChipGroup } from "@/shared/ui";
 import { StudentTable } from "./StudentTable";
 
 export function StudentsPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
   const [filterOpen, setFilterOpen] = useState(false);
 
+  // 담임 학급이 정해지거나 바뀌면 그 반을 기본으로 보여 준다. 조회에 실패해도 전체 학생은 볼 수 있다.
+  const { data: my, isPending: isHomeroomPending } = useMyHomeroomQuery();
+  const homeroomKey = my?.homeroom ? `${my.homeroom.grade}-${my.homeroom.classNumber}` : null;
+  const [appliedHomeroomKey, setAppliedHomeroomKey] = useState<string | null>(null);
+  if (homeroomKey !== appliedHomeroomKey) {
+    setAppliedHomeroomKey(homeroomKey);
+    if (my?.homeroom) setFilter({ ...filter, grade: my.homeroom.grade, classNumber: my.homeroom.classNumber });
+  }
+
   // 필터를 바꾸면 새 결과가 올 때까지 이전 결과를 placeholder로 보여 준다. 그동안은 갱신 중으로 표시한다.
   const { data: students, isError, isPlaceholderData, refetch } = useStudentsQuery({
     grade: filter.grade,
     classNumber: filter.classNumber,
-  });
+  }, !isHomeroomPending);
 
   // 이름은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
   const keyword = useDeferredValue(filter.name.trim());
@@ -42,8 +55,19 @@ export function StudentsPage() {
         <ExportScoreSheetButton grade={filter.grade} classNumber={filter.classNumber} />
       </div>
 
-      <div className="pt-6">
+      <div className="flex flex-wrap items-center gap-2 pt-6">
         <StudentFilterButton filter={filter} onClick={() => setFilterOpen(true)} />
+        <ChipGroup
+          label="반"
+          hideLabel
+          options={CLASS_OPTIONS}
+          unit="반"
+          value={filter.classNumber}
+          onChange={(classNumber) => setFilter({ ...filter, classNumber })}
+        />
+        <div className="ml-auto">
+          <HomeroomSettingButton />
+        </div>
       </div>
 
       {hasMissingScore && (
