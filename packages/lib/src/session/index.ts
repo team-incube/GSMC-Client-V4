@@ -1,5 +1,5 @@
 export { getAccessToken, handleUnauthenticated } from "./tokenStorage";
-export { startDataGsmLogin, completeDataGsmLogin, logout } from "./dataGsmLogin";
+export { startDataGsmLogin, completeDataGsmLogin, getDataGsmOrigin, logout } from "./dataGsmLogin";
 export type { DataGsmLoginResult } from "./dataGsmLogin";
 export { ADMIN_ROLES, STUDENT_ROLES } from "./roles";
 export type { AuthTokens, UserRole } from "./types";
