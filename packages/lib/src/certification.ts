@@ -68,6 +68,22 @@ export const AWARD_COMPETITION_TYPE_LABEL: Record<AwardCompetitionType, string> 
   CHARACTER_RELATED: "교내외 인성관련",
 };
 
+// 증빙 파일의 서류 종류 선택지. 목록 끝의 CUSTOM_DOCUMENT_TYPE을 고르면 직접 입력한다.
+// shortcut: 서버(GSMC-Server-V4#337)가 선택지를 정하기 전의 임시 목록, 서버가 내려주면 응답으로 바꾼다.
+export const DOCUMENT_TYPE_OPTIONS: Partial<Record<CertificationCategoryCode, string[]>> = {
+  READING: ["완주증명서"],
+  VOLUNTEER: ["봉사 확인서"],
+  JOB_SKILL: ["성적 확인서"],
+  LICENSE: ["자격증 사본", "합격 확인서"],
+  TOPCIT: ["성적 확인서"],
+  LANGUAGE_SCORE: ["성적표"],
+  AWARD: ["수상 증명서", "상장 사본"],
+  NEWROW_SCHOOL: ["참여 확인서"],
+  EXTERNAL_ACTIVITY: ["공문", "참여 확인서"],
+};
+
+export const CUSTOM_DOCUMENT_TYPE = "직접 입력";
+
 // 서버 CategoryType별 인정 점수를 화면 항목 단위로 합산한다. 항목 만점을 넘으면 만점으로 자른다.
 export function sumCategoryScore(config: CertificationCategoryConfig, groups: CategoryScoreGroup[]) {
   const recognized = groups
