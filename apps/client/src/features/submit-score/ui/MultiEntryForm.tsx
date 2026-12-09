@@ -201,7 +201,8 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={entries.length === 0 || isPending} onClick={handleSubmit}>
+        {/* 다 채운 입력이 목록에 들어가지 않은 채로 제출돼 조용히 사라지는 걸 막는다. 막힌 이유는 "추가하기" 아래 안내가 알려 준다. */}
+        <Button disabled={entries.length === 0 || (draftFilled && canAddMore) || isPending} onClick={handleSubmit}>
           {isPending
             ? "제출 중…"
             : entries.length > 0
