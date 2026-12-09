@@ -5,11 +5,12 @@ import {
   AWARD_COMPETITION_TYPE_LABEL,
   type AwardCompetitionType,
   type CertificationCategory,
+  type CertificationCategoryCode,
   type ScoreCategoryType,
 } from "@/entities/certification";
 import { EMPTY_DATE, isDateFilled, toActivityDate, type DateParts } from "../lib/format";
 import { SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation, type ScoreEntry } from "../model/submitScore";
+import { useSubmitScoreMutation, type EvidenceFile, type ScoreEntry } from "../model/submitScore";
 import { AwardTypeSelect } from "./AwardTypeSelect";
 import { DateField } from "./DateField";
 import { EntryList, type EntryListItem } from "./EntryList";
@@ -18,6 +19,8 @@ import { FileField } from "./FileField";
 
 // 수상경력과 외부활동은 여러 건을 모아 한 번에 제출하는 같은 흐름이고, 입력 항목과 문구만 다르다.
 export type MultiEntryConfig = {
+  // 서류 종류 선택지를 고르는 화면 항목
+  categoryCode: CertificationCategoryCode;
   categoryType: ScoreCategoryType;
   title: string;
   successMessage: string;
@@ -40,7 +43,7 @@ type Draft = {
   awardType: AwardCompetitionType | null;
   name: string;
   date: DateParts;
-  file: File | null;
+  file: EvidenceFile | null;
 };
 
 const EMPTY_DRAFT: Draft = { awardType: null, name: "", date: EMPTY_DATE, file: null };
@@ -67,7 +70,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
     (!config.withAwardType || draft.awardType !== null) &&
     draft.name.trim() !== "" &&
     isDateFilled(draft.date) &&
-    draft.file !== null;
+    !!draft.file?.documentType;
 
   const updateDraft = (patch: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
@@ -92,7 +95,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
         title: name,
         description: competitionType
           ? `${AWARD_COMPETITION_TYPE_LABEL[competitionType]} · ${date}`
-          : `${date} · ${draft.file!.name}`,
+          : `${date} · ${draft.file!.file.name}`,
         points: config.showEntryPoints ? pointsPerEntry : undefined,
       },
     ]);
@@ -165,6 +168,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             )}
           </div>
           <FileField
+            categoryCode={config.categoryCode}
             placeholder={config.filePlaceholder}
             file={draft.file}
             disabled={isPending}

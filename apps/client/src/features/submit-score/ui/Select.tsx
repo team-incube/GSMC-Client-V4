@@ -1,11 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDownIcon } from "@repo/ui";
-import {
-  AWARD_COMPETITION_TYPES,
-  AWARD_COMPETITION_TYPE_LABEL,
-  type AwardCompetitionType,
-} from "@/entities/certification";
 
 // 목록과 버튼 사이 간격(mt-1)과 목록 최대 높이
 const LIST_GAP = 4;
@@ -25,14 +20,27 @@ function getListStyle(button: HTMLElement): CSSProperties {
   };
 }
 
-type AwardTypeSelectProps = {
+type SelectProps<T extends string> = {
+  label: string;
+  placeholder: string;
+  options: readonly T[];
+  // 값과 보여 줄 이름이 다를 때만 넘긴다.
+  getOptionLabel?: (option: T) => string;
   // 아직 고르지 않았으면 null
-  value: AwardCompetitionType | null;
-  onChange: (value: AwardCompetitionType) => void;
+  value: T | null;
+  onChange: (value: T) => void;
   disabled?: boolean;
 };
 
-export function AwardTypeSelect({ value, onChange, disabled }: AwardTypeSelectProps) {
+export function Select<T extends string>({
+  label,
+  placeholder,
+  options,
+  getOptionLabel = (option) => option,
+  value,
+  onChange,
+  disabled,
+}: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [listStyle, setListStyle] = useState<CSSProperties>();
@@ -76,12 +84,12 @@ export function AwardTypeSelect({ value, onChange, disabled }: AwardTypeSelectPr
   }, [open]);
 
   const openList = () => {
-    setActiveIndex(value ? AWARD_COMPETITION_TYPES.indexOf(value) : 0);
+    setActiveIndex(value ? options.indexOf(value) : 0);
     setOpen(true);
   };
 
   const select = (index: number) => {
-    onChange(AWARD_COMPETITION_TYPES[index]);
+    onChange(options[index]);
     setOpen(false);
   };
 
@@ -95,7 +103,7 @@ export function AwardTypeSelect({ value, onChange, disabled }: AwardTypeSelectPr
     }
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((index) => Math.min(index + 1, AWARD_COMPETITION_TYPES.length - 1));
+      setActiveIndex((index) => Math.min(index + 1, options.length - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActiveIndex((index) => Math.max(index - 1, 0));
@@ -113,7 +121,7 @@ export function AwardTypeSelect({ value, onChange, disabled }: AwardTypeSelectPr
         ref={buttonRef}
         type="button"
         role="combobox"
-        aria-label="대회 종류"
+        aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
@@ -126,7 +134,7 @@ export function AwardTypeSelect({ value, onChange, disabled }: AwardTypeSelectPr
         }`}
       >
         <span className={`truncate ${value ? "" : "text-faint"}`}>
-          {value ? AWARD_COMPETITION_TYPE_LABEL[value] : "대회 종류를 선택해 주세요"}
+          {value ? getOptionLabel(value) : placeholder}
         </span>
         <ChevronDownIcon
           aria-hidden="true"
@@ -141,11 +149,11 @@ export function AwardTypeSelect({ value, onChange, disabled }: AwardTypeSelectPr
             ref={listRef}
             id={listId}
             role="listbox"
-            aria-label="대회 종류"
+            aria-label={label}
             style={listStyle}
             className="pointer-events-auto fixed z-50 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg"
           >
-            {AWARD_COMPETITION_TYPES.map((type, index) => (
+            {options.map((type, index) => (
               <li
                 key={type}
                 id={`${listId}-${index}`}
@@ -159,7 +167,7 @@ export function AwardTypeSelect({ value, onChange, disabled }: AwardTypeSelectPr
                   type === value ? "font-semibold text-strong" : "text-body"
                 } ${index === activeIndex ? "bg-wash" : ""}`}
               >
-                {AWARD_COMPETITION_TYPE_LABEL[type]}
+                {getOptionLabel(type)}
               </li>
             ))}
           </ul>,
