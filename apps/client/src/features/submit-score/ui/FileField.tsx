@@ -17,8 +17,8 @@ type FileFieldProps = {
 };
 
 export function FileField({ categoryCode, placeholder, file, onChange, disabled }: FileFieldProps) {
-  const { data: presets, isPending: isLoadingOptions } = useDocumentTypeOptionsQuery(categoryCode);
-  // 선택지가 없거나 받지 못한 영역은 서류 종류를 묻지 않는다. 빈 직접 입력이 기본값이 되어 제출이 이유 없이 막히지 않게 한다.
+  const { data: presets, isPending: isLoadingOptions, isError, refetch } = useDocumentTypeOptionsQuery(categoryCode);
+  // 서버에 선택지가 없는 영역은 서류 종류를 묻지 않는다. 빈 직접 입력이 기본값이 되어 제출이 이유 없이 막히지 않게 한다.
   const options = presets?.length ? [...presets, CUSTOM_DOCUMENT_TYPE] : ["증빙 서류"];
   // 파일을 지우거나 다시 골라도 고른 서류 종류는 유지한다. 고르기 전에는 첫 선택지가 기본값이다.
   const [picked, setPicked] = useState<string | null>(null);
@@ -83,6 +83,22 @@ export function FileField({ categoryCode, placeholder, file, onChange, disabled 
           />
         )}
       </div>
+    );
+  }
+
+  // 선택지를 받지 못했는데 그대로 올리면 서류 종류가 잘못 정해지므로, 안내하고 다시 받게 한다.
+  if (isError && !presets) {
+    return (
+      <p role="alert" className="flex items-center gap-2 text-[13px] leading-[19.5px] text-danger">
+        서류 종류를 불러오지 못했어요.
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="rounded underline focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+        >
+          다시 시도
+        </button>
+      </p>
     );
   }
 
