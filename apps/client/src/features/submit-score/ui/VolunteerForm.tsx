@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory } from "@/entities/certification";
 import { SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation } from "../model/submitScore";
+import { useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
 import { ScoreSummary } from "./ScoreSummary";
@@ -16,14 +16,14 @@ type VolunteerFormProps = {
 // 시간당 1점이라 반영 시간 상한이 곧 만점이다.
 export function VolunteerForm({ category, onClose }: VolunteerFormProps) {
   const [hoursInput, setHoursInput] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<EvidenceFile | null>(null);
   const { mutate, isPending } = useSubmitScoreMutation();
 
   const hours = Number(hoursInput);
   const score = hours > 0 ? Math.min(hours, category.maxScore) : null;
 
   const handleSubmit = () => {
-    if (score === null || !file) return;
+    if (score === null || !file?.documentType) return;
     mutate(
       { categoryType: "VOLUNTEER", entries: [{ id: crypto.randomUUID(), value: String(score), file }] },
       {
@@ -65,14 +65,20 @@ export function VolunteerForm({ category, onClose }: VolunteerFormProps) {
         </p>
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <FileField placeholder="봉사 확인서 첨부 (1365)" file={file} disabled={isPending} onChange={setFile} />
+          <FileField
+            categoryCode={category.code}
+            placeholder="봉사 확인서 첨부 (1365)"
+            file={file}
+            disabled={isPending}
+            onChange={setFile}
+          />
         </div>
       </ModalBody>
       <ModalFooter>
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={score === null || !file || isPending} onClick={handleSubmit}>
+        <Button disabled={score === null || !file?.documentType || isPending} onClick={handleSubmit}>
           {isPending ? "제출 중…" : score !== null ? `제출하기 (${score}점)` : "제출하기"}
         </Button>
       </ModalFooter>

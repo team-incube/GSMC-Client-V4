@@ -134,7 +134,7 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
               id="rejection-reason"
               autoFocus
               maxLength={MAX_REASON_LENGTH}
-              placeholder="반려 사유를 입력하세요."
+              placeholder="반려 사유와 보완 방법을 함께 적어 주세요."
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               className="block h-[76.5px] w-full resize-none rounded-md border border-line bg-surface px-[13px] py-[9px] text-base text-body outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint focus:border-brand focus:shadow-[inset_0_0_0_1px_var(--brand)] md:text-[13px] md:leading-[19.5px]"
