@@ -107,12 +107,12 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
                     href={file.uri}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${file.originalName} 새 창에서 보기`}
+                    aria-label={`${file.displayName} 새 창에서 보기`}
                     className="flex items-center gap-3 rounded-lg border border-line bg-wash px-[17px] py-[13px] transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
                   >
                     <FileTextIcon aria-hidden className="size-[15px] shrink-0 text-soft" />
                     <span className="min-w-0 flex-1 truncate text-[13px] leading-[19.5px] text-body">
-                      {file.originalName}
+                      {file.displayName}
                     </span>
                     <EyeIcon aria-hidden className="size-[13px] shrink-0 text-faint" />
                   </a>

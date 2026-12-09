@@ -79,7 +79,6 @@ export function DocumentsPage() {
       <div className="pt-6">
         <DocumentTable
           documents={data?.documents}
-          getCategoryName={getCategoryName}
           isUpdating={isPlaceholderData}
           isError={isError}
           onRetry={() => refetch()}

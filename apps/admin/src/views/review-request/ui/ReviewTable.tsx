@@ -101,8 +101,8 @@ function ReviewRow({ score, onSelect }: { score: PendingScore; onSelect: (score:
         {score.files.length === 0
           ? "-"
           : score.files.length === 1
-            ? score.files[0].originalName
-            : `${score.files[0].originalName} 외 ${score.files.length - 1}개`}
+            ? score.files[0].displayName
+            : `${score.files[0].displayName} 외 ${score.files.length - 1}개`}
       </td>
       <td className="px-4 text-[12px] leading-[18px] whitespace-nowrap text-soft">{score.submittedAt}</td>
     </tr>

@@ -16,8 +16,6 @@ import {
 import type { LanguageExamType } from "./constants";
 
 // documentType이 빈 문자열이면 직접 입력을 고르고 아직 쓰지 않은 상태다.
-// shortcut: 서버(GSMC-Server-V4#337)에 받을 필드가 없어 documentType은 아직 보내지 않는다,
-// 필드가 정해지면 uploadFile이나 점수 신청 요청에 넣는다.
 export type EvidenceFile = { file: File; documentType: string };
 
 export type ScoreEntry = {
@@ -44,7 +42,7 @@ export function useSubmitScoreMutation() {
     mutationKey: submitScoreKey,
     mutationFn: async ({ categoryType, entries, onEntrySubmitted }: SubmitScoreVariables) => {
       for (const entry of entries) {
-        const fileId = await uploadFile(entry.file.file);
+        const fileId = await uploadFile(entry.file.file, entry.file.documentType);
         await addScoreWithFile({
           categoryType,
           value: entry.value,
@@ -72,7 +70,7 @@ export function useSubmitLanguageScoreMutation() {
   return useMutation({
     mutationKey: submitScoreKey,
     mutationFn: async ({ examType, examScore, file, joinAcademy }: SubmitLanguageScoreVariables) => {
-      const fileId = await uploadFile(file.file);
+      const fileId = await uploadFile(file.file, file.documentType);
       await addScoreWithFile({
         categoryType: examType,
         value: String(examScore),

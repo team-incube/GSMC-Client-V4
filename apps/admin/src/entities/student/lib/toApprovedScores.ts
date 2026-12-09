@@ -28,7 +28,7 @@ export function toApprovedScores(config: CertificationCategoryConfig, groups: Ca
         valueLabel: toValueLabel(config.code, score.scoreValue),
         content: score.evidence?.content || undefined,
         files: (score.file ? [score.file] : (score.evidence?.files ?? [])).map((file) => ({
-          name: file.originalName,
+          name: file.displayName,
           uri: file.uri,
         })),
       })),

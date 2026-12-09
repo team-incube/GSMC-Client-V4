@@ -28,8 +28,9 @@ type ConfirmFileUploadResponse = {
 // 서버(MAX_FILE_SIZE_BYTES)와 같은 값이다.
 export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
 
+// documentType이 비어 있으면 서버가 `증빙`으로 표시한다.
 // presigned URL로 스토리지에 직접 올린 뒤 서버에 업로드 완료를 알리고, 확정된 파일 ID를 돌려준다.
-export async function uploadFile(file: File) {
+export async function uploadFile(file: File, documentType?: string) {
   const contentType = file.type || "application/octet-stream";
 
   const { createPresignedUploadUrl } = await graphqlRequest<CreatePresignedUploadUrlResponse>(
@@ -47,7 +48,7 @@ export async function uploadFile(file: File) {
   if (!response.ok) throw new Error("파일을 업로드하지 못했습니다.");
 
   const { confirmFileUpload } = await graphqlRequest<ConfirmFileUploadResponse>(CONFIRM_FILE_UPLOAD, {
-    input: { fileKey: createPresignedUploadUrl.fileKey, originalFileName: file.name },
+    input: { fileKey: createPresignedUploadUrl.fileKey, originalFileName: file.name, documentType: documentType || undefined },
   });
   return confirmFileUpload.fileId;
 }

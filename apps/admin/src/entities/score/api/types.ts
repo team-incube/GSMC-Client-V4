@@ -1,6 +1,6 @@
 import type { AwardCompetitionType } from "@repo/lib";
 
-export type FileDto = { originalName: string; uri: string };
+export type FileDto = { displayName: string; uri: string };
 
 export type PendingScoreDto = {
   scoreId: string;
