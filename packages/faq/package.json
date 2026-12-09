@@ -8,6 +8,12 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css"
   },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test src/model/search.test.mjs"
+  },
   "peerDependencies": {
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
