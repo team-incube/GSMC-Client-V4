@@ -20,7 +20,7 @@ export function useEditScoreMutation() {
   return useMutation({
     mutationKey: editScoreKey,
     mutationFn: async ({ file, ...input }: EditScoreVariables) => {
-      const fileId = file ? await uploadFile(file.file) : undefined;
+      const fileId = file ? await uploadFile(file.file, file.documentType) : undefined;
       await patchMyScore({ ...input, fileId });
     },
     // 실패했을 때도 그사이 심사가 끝났을 수 있으니 목록을 새로 받는다.
