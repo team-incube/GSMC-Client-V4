@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, ModalFooter, ModalHeader, PlusIcon } from "@repo/ui";
 import {
@@ -55,6 +55,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [dateError, setDateError] = useState(false);
+  const hintId = useId();
   const { mutate, isPending } = useSubmitScoreMutation();
 
   // 반려된 건은 다시 낼 수 있으니 세지 않는다.
@@ -68,6 +69,13 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
     draft.name.trim() !== "" &&
     isDateFilled(draft.date) &&
     draft.file !== null;
+
+  // 입력만 채우고 "추가하기"를 누르지 않아 "제출하기"가 안 눌린다는 문의가 있어, 지금 무엇을 해야 하는지 적어 준다.
+  const hint: { text: string; urgent: boolean } = !canAddMore
+    ? { text: `최대 ${maxCount}${config.countUnit}까지 제출할 수 있습니다.`, urgent: false }
+    : draftFilled
+      ? { text: '입력한 내용은 "추가하기"를 눌러 아래 목록에 넣어야 제출됩니다.', urgent: true }
+      : { text: '모든 칸을 채우면 "추가하기"를 누를 수 있습니다.', urgent: false };
 
   const updateDraft = (patch: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
@@ -174,24 +182,27 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             type="button"
             disabled={!draftFilled || !canAddMore || isPending}
             onClick={handleAdd}
+            aria-describedby={hintId}
             className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-line text-[13px] leading-[19.5px] font-medium text-body transition-colors hover:bg-wash disabled:pointer-events-none disabled:opacity-50"
           >
             <PlusIcon aria-hidden="true" className="size-3.25" />
             추가하기
           </button>
-          {!canAddMore && (
-            <p className="text-[12px] leading-[18px] text-soft">
-              최대 {maxCount}
-              {config.countUnit}까지 제출할 수 있습니다.
-            </p>
-          )}
+          <p
+            id={hintId}
+            aria-live="polite"
+            className={`text-[12px] leading-[18px] break-keep ${hint.urgent ? "text-caution" : "text-soft"}`}
+          >
+            {hint.text}
+          </p>
         </div>
       </div>
       <ModalFooter>
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={entries.length === 0 || isPending} onClick={handleSubmit}>
+        {/* 다 채운 입력이 목록에 들어가지 않은 채로 제출돼 조용히 사라지는 걸 막는다. 막힌 이유는 "추가하기" 아래 안내가 알려 준다. */}
+        <Button disabled={entries.length === 0 || (draftFilled && canAddMore) || isPending} onClick={handleSubmit}>
           {isPending
             ? "제출 중…"
             : entries.length > 0
