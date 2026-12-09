@@ -1,13 +1,10 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES, type CertificationCategoryCode } from "@repo/lib";
+import { CERTIFICATION_CATEGORIES, type CertificationCategoryCode, toKstDate } from "@repo/lib";
 import { useState } from "react";
 import { type RejectionCaseParams, useRejectionCasesQuery } from "@/entities/rejection-case";
 import { ChipGroup } from "@/shared/ui";
 import { RejectionCaseList } from "./RejectionCaseList";
-
-const THIS_YEAR = new Date().getFullYear();
-const YEAR_OPTIONS = [THIS_YEAR, THIS_YEAR - 1] as const;
 
 const CATEGORY_NAME = new Map<CertificationCategoryCode, string>(
   CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name]),
@@ -15,7 +12,10 @@ const CATEGORY_NAME = new Map<CertificationCategoryCode, string>(
 const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.map((category) => category.code);
 
 export function RejectionCasesPage() {
-  const [params, setParams] = useState<RejectionCaseParams>({ year: THIS_YEAR, category: null });
+  // 서버(UTC)와 브라우저가 같은 연도를 보도록 KST로 계산한다. 모듈 최상단에 두면 서버 시작 시점의 연도로 굳는다.
+  const thisYear = Number(toKstDate(new Date().toISOString()).slice(0, 4));
+  const yearOptions = [thisYear, thisYear - 1];
+  const [params, setParams] = useState<RejectionCaseParams>({ year: thisYear, category: null });
   const { data: cases, isError, isPlaceholderData, refetch } = useRejectionCasesQuery(params);
 
   return (
@@ -33,7 +33,7 @@ export function RejectionCasesPage() {
       <div className="flex flex-wrap gap-x-10 gap-y-5 pt-6">
         <ChipGroup
           label="연도"
-          options={YEAR_OPTIONS}
+          options={yearOptions}
           getLabel={(year) => `${year}년`}
           allowDeselect={false}
           value={params.year}
