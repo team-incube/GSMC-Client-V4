@@ -49,6 +49,15 @@ export const CERTIFICATION_CATEGORIES: CertificationCategoryConfig[] = [
   { code: "EXTERNAL_ACTIVITY", name: "외부활동", maxScore: 10, apiTypes: ["EXTERNAL_ACTIVITY"], shortName: "외부활동" },
 ];
 
+const SHORT_NAME_BY_CODE = new Map(
+  CERTIFICATION_CATEGORIES.map((config) => [config.code, config.shortName ?? config.name] as const),
+);
+
+// 그래프 축처럼 자리가 좁은 곳에서 쓰는 이름
+export function shortCategoryName(code: CertificationCategoryCode): string {
+  return SHORT_NAME_BY_CODE.get(code) ?? code;
+}
+
 type CategoryScoreGroup = { categoryType: string; recognizedScore: number };
 
 // 수상경력의 대회 종류. 심사 참고용이며 점수 계산에는 영향을 주지 않는다.
