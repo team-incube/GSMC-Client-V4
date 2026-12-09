@@ -40,6 +40,7 @@ export function LoginCallbackPage() {
         hereLabel="교사용"
         otherLabel="학생용"
         otherUrl={toLoginUrl(process.env.NEXT_PUBLIC_CLIENT_URL, DEFAULT_CLIENT_URL)}
+        retryUrl="/login"
         dataGsmUrl={getDataGsmOrigin()}
       />
     );
