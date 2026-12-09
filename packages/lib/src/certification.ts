@@ -46,6 +46,10 @@ export const CERTIFICATION_CATEGORIES: CertificationCategoryConfig[] = [
   { code: "EXTERNAL_ACTIVITY", name: "외부활동", maxScore: 10, apiTypes: ["EXTERNAL_ACTIVITY"] },
 ];
 
+const CATEGORY_NAME = new Map(CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name]));
+
+export const getCategoryName = (code: CertificationCategoryCode): string => CATEGORY_NAME.get(code) ?? code;
+
 type CategoryScoreGroup = { categoryType: string; recognizedScore: number };
 
 // 수상경력의 대회 종류. 심사 참고용이며 점수 계산에는 영향을 주지 않는다.

@@ -1,6 +1,6 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES } from "@repo/lib";
+import { CERTIFICATION_CATEGORIES, getCategoryName } from "@repo/lib";
 import { useState } from "react";
 import { type RankingCriterion, type RankingParams, useRankingQuery } from "@/entities/ranking";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
@@ -8,10 +8,8 @@ import { ChipGroup } from "@/shared/ui";
 import { CriterionSelect } from "./CriterionSelect";
 import { RankingTable } from "./RankingTable";
 
-const CRITERION_LABEL = new Map<RankingCriterion, string>([
-  ["TOTAL", "총점"],
-  ...CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name] as const),
-]);
+const criterionLabelOf = (criterion: RankingCriterion) =>
+  criterion === "TOTAL" ? "총점" : getCategoryName(criterion);
 
 // 1학년 전용 항목은 2학년부터 기준에서 뺀다.
 const criteriaOf = (grade: number): RankingCriterion[] => [
@@ -32,7 +30,7 @@ export function RankingPage() {
   };
 
   const scopeLabel = `${params.grade}학년${params.classNumber == null ? " 전체" : ` ${params.classNumber}반`}`;
-  const criterionLabel = CRITERION_LABEL.get(params.criterion) ?? "";
+  const criterionLabel = criterionLabelOf(params.criterion);
 
   return (
     <main className="mx-auto w-full max-w-[1425px] px-4 py-8 sm:px-8">
@@ -63,7 +61,7 @@ export function RankingPage() {
         </div>
         <CriterionSelect
           options={criteria}
-          getLabel={(criterion) => CRITERION_LABEL.get(criterion) ?? criterion}
+          getLabel={criterionLabelOf}
           value={params.criterion}
           onChange={(criterion) => setParams({ ...params, criterion })}
         />
