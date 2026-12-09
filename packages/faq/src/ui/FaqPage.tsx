@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FAQS, FAQ_CATEGORIES, type FaqCategory } from "../model/faqs";
+import { searchFaqs } from "../model/search";
 import { FaqItem } from "./FaqItem";
 
 type CategoryFilter = "전체" | FaqCategory;
@@ -13,13 +14,9 @@ export function FaqPage() {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
 
-  const keyword = query.trim().toLowerCase();
-  const visibleFaqs = FAQS.filter(
-    (faq) =>
-      (category === "전체" || faq.category === category) &&
-      (keyword === "" ||
-        faq.question.toLowerCase().includes(keyword) ||
-        faq.answer.toLowerCase().includes(keyword)),
+  const visibleFaqs = searchFaqs(
+    FAQS.filter((faq) => category === "전체" || faq.category === category),
+    query,
   );
 
   return (
