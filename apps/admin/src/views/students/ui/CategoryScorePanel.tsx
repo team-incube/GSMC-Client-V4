@@ -1,8 +1,10 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES, shortCategoryName } from "@repo/lib";
-import { EyeIcon, FileTextIcon, ScoreRadarChart } from "@repo/ui";
+import { CERTIFICATION_CATEGORIES } from "@repo/lib";
+import { EyeIcon, FileTextIcon } from "@repo/ui";
 import { useId, useState } from "react";
+import { shortCategoryName } from "../lib/shortCategoryName";
+import { ScoreRadarChart } from "./ScoreRadarChart";
 import {
   useStudentCategoryScoresQuery,
   type StudentApprovedScore,
