@@ -1,10 +1,14 @@
 "use client";
 
 import { CERTIFICATION_CATEGORIES, getCategoryName, toKstDate } from "@repo/lib";
+import { Button } from "@repo/ui";
 import { useState } from "react";
 import { type RejectionCaseParams, useRejectionCasesQuery } from "@/entities/rejection-case";
 import { ChipGroup } from "@/shared/ui";
 import { RejectionCaseList } from "./RejectionCaseList";
+
+// 한 번에 그리는 카드 수. 연도 전체를 그리면 수천 건에서 화면이 무거워진다.
+const PAGE_SIZE = 20;
 
 const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.map((category) => category.code);
 
@@ -13,6 +17,7 @@ export function RejectionCasesPage() {
   const thisYear = Number(toKstDate(new Date().toISOString()).slice(0, 4));
   const yearOptions = [thisYear, thisYear - 1];
   const [params, setParams] = useState<RejectionCaseParams>({ year: thisYear, category: null });
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { data: cases, isError, isPlaceholderData, refetch } = useRejectionCasesQuery(params);
 
   return (
@@ -34,26 +39,39 @@ export function RejectionCasesPage() {
           getLabel={(year) => `${year}년`}
           allowDeselect={false}
           value={params.year}
-          onChange={(year) => setParams({ ...params, year })}
+          onChange={(year) => {
+            setParams({ ...params, year });
+            setVisibleCount(PAGE_SIZE);
+          }}
         />
         <ChipGroup
           label="영역 (선택하지 않으면 전체)"
           options={CATEGORY_OPTIONS}
           getLabel={getCategoryName}
           value={params.category}
-          onChange={(category) => setParams({ ...params, category })}
+          onChange={(category) => {
+            setParams({ ...params, category });
+            setVisibleCount(PAGE_SIZE);
+          }}
         />
       </div>
 
       <div className="pt-6">
         <RejectionCaseList
-          cases={cases}
-          getCategoryName={getCategoryName}
+          cases={cases?.slice(0, visibleCount)}
           isUpdating={isPlaceholderData}
           isError={isError}
           onRetry={() => refetch()}
         />
       </div>
+
+      {cases && cases.length > visibleCount && (
+        <div className="flex justify-center pt-6">
+          <Button variant="secondary" size="md" onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}>
+            더 보기 ({visibleCount} / {cases.length})
+          </Button>
+        </div>
+      )}
     </main>
   );
 }

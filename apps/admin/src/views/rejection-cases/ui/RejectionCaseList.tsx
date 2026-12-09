@@ -1,10 +1,9 @@
-import { type CertificationCategoryCode, toKstDate } from "@repo/lib";
+import { toKstDate } from "@repo/lib";
 import type { ReactNode } from "react";
 import type { RejectionCase } from "@/entities/rejection-case";
 
 type RejectionCaseListProps = {
   cases: RejectionCase[] | undefined;
-  getCategoryName: (code: CertificationCategoryCode) => string;
   // 이전 조건의 결과를 보여 주는 중이면 true
   isUpdating: boolean;
   isError: boolean;
@@ -13,7 +12,7 @@ type RejectionCaseListProps = {
 
 const CARD = "rounded-[10px] border border-line bg-surface";
 
-export function RejectionCaseList({ cases, getCategoryName, isUpdating, isError, onRetry }: RejectionCaseListProps) {
+export function RejectionCaseList({ cases, isUpdating, isError, onRetry }: RejectionCaseListProps) {
   if (isError) {
     return (
       <Message>
@@ -51,13 +50,15 @@ export function RejectionCaseList({ cases, getCategoryName, isUpdating, isError,
           <article className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[18px]">
               <span className="rounded-md bg-brandwash px-2 py-0.5 font-medium text-branddark">
-                {getCategoryName(item.category)}
+                {item.categoryName}
               </span>
               <time dateTime={item.rejectedAt} className="tracking-[0.04em] text-soft">
                 {toKstDate(item.rejectedAt)}
               </time>
             </div>
-            <h2 className="text-[15px] leading-[22.5px] font-semibold break-keep text-strong">{item.activityName}</h2>
+            {item.activityName && (
+              <h2 className="text-[15px] leading-[22.5px] font-semibold break-keep text-strong">{item.activityName}</h2>
+            )}
             <p className="text-[13px] leading-[19.5px] break-keep whitespace-pre-line text-body">{item.reason}</p>
           </article>
         </li>
