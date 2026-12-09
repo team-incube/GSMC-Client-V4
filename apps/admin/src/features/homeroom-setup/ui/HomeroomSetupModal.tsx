@@ -43,7 +43,7 @@ export function HomeroomSetupModal({
     // 저장 중에는 닫지 않는다. 결과가 오면 onSuccess에서 닫는다.
     if (isPending) return;
     if (next) return onOpenChange(true);
-    if (isFirstPrompt) submit({ skip: true });
+    if (isFirstPrompt) submit(null);
     else onOpenChange(false);
   };
 
@@ -62,16 +62,16 @@ export function HomeroomSetupModal({
       </ModalBody>
       <ModalFooter>
         {isFirstPrompt && (
-          <Button variant="secondary" disabled={isPending} onClick={() => submit({ skip: true })}>
+          <Button variant="secondary" disabled={isPending} onClick={() => submit(null)}>
             건너뛰기
           </Button>
         )}
-        <Button variant="secondary" disabled={isPending} onClick={() => submit({ homeroom: null })}>
+        <Button variant="secondary" disabled={isPending} onClick={() => submit(null)}>
           해당 없음
         </Button>
         <Button
           disabled={isPending || grade == null || classNumber == null}
-          onClick={() => grade != null && classNumber != null && submit({ homeroom: { grade, classNumber } })}
+          onClick={() => grade != null && classNumber != null && submit({ grade, classNumber })}
         >
           저장
         </Button>
