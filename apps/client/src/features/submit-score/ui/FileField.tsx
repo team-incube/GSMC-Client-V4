@@ -17,7 +17,8 @@ type FileFieldProps = {
 };
 
 export function FileField({ categoryCode, placeholder, file, onChange, disabled }: FileFieldProps) {
-  const { data: presets, isPending: isLoadingOptions, isError, refetch } = useDocumentTypeOptionsQuery(categoryCode);
+  // 비활성 쿼리는 isPending이 계속 true라서 isLoading(받는 중일 때만 true)을 쓴다.
+  const { data: presets, isLoading: isLoadingOptions, isError, refetch } = useDocumentTypeOptionsQuery(categoryCode);
   // 서버에 선택지가 없는 영역은 서류 종류를 묻지 않는다. 빈 직접 입력이 기본값이 되어 제출이 이유 없이 막히지 않게 한다.
   const options = presets?.length ? [...presets, CUSTOM_DOCUMENT_TYPE] : ["증빙 서류"];
   // 파일을 지우거나 다시 골라도 고른 서류 종류는 유지한다. 고르기 전에는 첫 선택지가 기본값이다.
