@@ -17,7 +17,9 @@ type FileFieldProps = {
 };
 
 export function FileField({ categoryCode, placeholder, file, onChange, disabled }: FileFieldProps) {
-  const options = [...(DOCUMENT_TYPE_OPTIONS[categoryCode] ?? []), CUSTOM_DOCUMENT_TYPE];
+  const presets = DOCUMENT_TYPE_OPTIONS[categoryCode];
+  // 선택지가 없는 영역은 서류 종류를 묻지 않는다. 빈 직접 입력이 기본값이 되어 제출이 이유 없이 막히지 않게 한다.
+  const options = presets ? [...presets, CUSTOM_DOCUMENT_TYPE] : ["증빙 서류"];
   // 파일을 지우거나 다시 골라도 고른 서류 종류는 유지한다.
   const [option, setOption] = useState(options[0]);
   const [customType, setCustomType] = useState("");
@@ -53,17 +55,19 @@ export function FileField({ categoryCode, placeholder, file, onChange, disabled 
             <CloseIcon aria-hidden="true" className="size-3.25" />
           </button>
         </div>
-        <Select
-          label="서류 종류"
-          placeholder="서류 종류를 선택해 주세요"
-          options={options}
-          value={option}
-          disabled={disabled}
-          onChange={(nextOption) => {
-            setOption(nextOption);
-            onChange({ ...file, documentType: toDocumentType(nextOption, customType) });
-          }}
-        />
+        {presets && (
+          <Select
+            label="서류 종류"
+            placeholder="서류 종류를 선택해 주세요"
+            options={options}
+            value={option}
+            disabled={disabled}
+            onChange={(nextOption) => {
+              setOption(nextOption);
+              onChange({ ...file, documentType: toDocumentType(nextOption, customType) });
+            }}
+          />
+        )}
         {option === CUSTOM_DOCUMENT_TYPE && (
           <Input
             aria-label="서류 종류 직접 입력"
