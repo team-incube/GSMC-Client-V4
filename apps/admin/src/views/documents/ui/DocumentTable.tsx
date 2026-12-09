@@ -1,5 +1,5 @@
 import { formatStudentNumber, type CertificationCategoryCode } from "@repo/lib";
-import { FileTextIcon } from "@repo/ui";
+import { buttonClassName, FileTextIcon } from "@repo/ui";
 import type { ReactNode } from "react";
 import type { EvidenceDocument } from "@/entities/document";
 
@@ -75,7 +75,11 @@ export function DocumentTable({ documents, getCategoryName, isUpdating, isError,
                         href={document.uri}
                         download={document.displayName}
                         aria-label={`${document.displayName} 내려받기`}
-                        className="inline-flex h-8 items-center rounded-md border border-line px-3 font-medium whitespace-nowrap text-body transition-colors hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+                        className={buttonClassName({
+                          variant: "secondary",
+                          size: "md",
+                          className: "whitespace-nowrap focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none",
+                        })}
                       >
                         내려받기
                       </a>

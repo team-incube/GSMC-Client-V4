@@ -1,6 +1,7 @@
 "use client";
 
 import { CERTIFICATION_CATEGORIES, DOCUMENT_TYPE_OPTIONS, type CertificationCategoryCode } from "@repo/lib";
+import { Button } from "@repo/ui";
 import { useState } from "react";
 import { type EvidenceDocumentFilter, useEvidenceDocumentsQuery } from "@/entities/document";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
@@ -88,33 +89,27 @@ export function DocumentsPage() {
 
       {data && data.totalPages > 1 && (
         <nav aria-label="페이지" className="flex items-center justify-center gap-3 pt-6">
-          <PageButton disabled={filter.page <= 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}>
+          <Button
+            variant="secondary"
+            size="md"
+            disabled={filter.page <= 1}
+            onClick={() => setFilter({ ...filter, page: filter.page - 1 })}
+          >
             이전
-          </PageButton>
+          </Button>
           <span className="text-[13px] leading-[19.5px] text-soft">
             {filter.page} / {data.totalPages}
           </span>
-          <PageButton
+          <Button
+            variant="secondary"
+            size="md"
             disabled={filter.page >= data.totalPages}
             onClick={() => setFilter({ ...filter, page: filter.page + 1 })}
           >
             다음
-          </PageButton>
+          </Button>
         </nav>
       )}
     </main>
-  );
-}
-
-function PageButton({ disabled, onClick, children }: { disabled: boolean; onClick: () => void; children: string }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="h-8 rounded-md border border-line bg-surface px-3.5 text-[13px] leading-[19.5px] font-medium text-body transition-colors hover:bg-wash disabled:pointer-events-none disabled:opacity-50"
-    >
-      {children}
-    </button>
   );
 }
