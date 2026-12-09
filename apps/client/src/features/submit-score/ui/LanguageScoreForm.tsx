@@ -10,7 +10,7 @@ import {
   TOEIC_ACADEMY_BONUS,
   type LanguageExamType,
 } from "../model/constants";
-import { useSubmitLanguageScoreMutation } from "../model/submitScore";
+import { useSubmitLanguageScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { AcademyCheckbox } from "./AcademyCheckbox";
 import { ExamTypeSelect } from "./ExamTypeSelect";
 import { FieldLabel } from "./FieldLabel";
@@ -26,7 +26,7 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
   const [examType, setExamType] = useState<LanguageExamType>("TOEIC");
   const [scoreInput, setScoreInput] = useState("");
   const [joinAcademy, setJoinAcademy] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<EvidenceFile | null>(null);
   const { mutate, isPending } = useSubmitLanguageScoreMutation();
   const errorId = useId();
 
@@ -43,7 +43,7 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
   const invalid = scoreInput !== "" && examScore === null;
 
   const handleSubmit = () => {
-    if (examScore === null || !file) return;
+    if (examScore === null || !file?.documentType) return;
     mutate(
       { examType, examScore, file, joinAcademy: academyApplied },
       {
@@ -100,14 +100,20 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
         )}
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <FileField placeholder="성적표 첨부" file={file} disabled={isPending} onChange={setFile} />
+          <FileField
+            categoryCode={category.code}
+            placeholder="성적표 첨부"
+            file={file}
+            disabled={isPending}
+            onChange={setFile}
+          />
         </div>
       </ModalBody>
       <ModalFooter>
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={score === null || !file || isPending} onClick={handleSubmit}>
+        <Button disabled={score === null || !file?.documentType || isPending} onClick={handleSubmit}>
           {isPending ? "제출 중…" : score !== null ? `제출하기 (${score}점)` : "제출하기"}
         </Button>
       </ModalFooter>

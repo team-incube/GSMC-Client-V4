@@ -1,6 +1,7 @@
 import type { MultiEntryConfig } from "./MultiEntryForm";
 
 export const AWARD_CONFIG: MultiEntryConfig = {
+  categoryCode: "AWARD",
   categoryType: "AWARD",
   title: "수상경력",
   successMessage: "수상경력을 제출했습니다.",
@@ -15,6 +16,7 @@ export const AWARD_CONFIG: MultiEntryConfig = {
 };
 
 export const EXTERNAL_ACTIVITY_CONFIG: MultiEntryConfig = {
+  categoryCode: "EXTERNAL_ACTIVITY",
   categoryType: "EXTERNAL_ACTIVITY",
   title: "외부활동",
   successMessage: "외부활동을 제출했습니다.",
@@ -29,6 +31,7 @@ export const EXTERNAL_ACTIVITY_CONFIG: MultiEntryConfig = {
 };
 
 export const CERTIFICATE_CONFIG: MultiEntryConfig = {
+  categoryCode: "LICENSE",
   categoryType: "CERTIFICATE",
   title: "자격증",
   successMessage: "자격증을 제출했습니다.",
