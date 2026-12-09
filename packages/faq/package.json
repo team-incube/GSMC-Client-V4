@@ -8,6 +8,9 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css"
   },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "test": "node --test src/model/search.test.mjs"
   },
