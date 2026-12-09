@@ -1,6 +1,6 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES, DOCUMENT_TYPE_OPTIONS, type CertificationCategoryCode } from "@repo/lib";
+import { CERTIFICATION_CATEGORIES, DOCUMENT_TYPE_OPTIONS, type CertificationCategoryCode, getCategoryName } from "@repo/lib";
 import { Button } from "@repo/ui";
 import { useState } from "react";
 import { type EvidenceDocumentFilter, useEvidenceDocumentsQuery } from "@/entities/document";
@@ -12,7 +12,6 @@ import { DocumentTable } from "./DocumentTable";
 const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.filter((category) => DOCUMENT_TYPE_OPTIONS[category.code]).map(
   (category) => category.code,
 );
-const CATEGORY_NAME = new Map(CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name]));
 
 const INITIAL_FILTER: EvidenceDocumentFilter = {
   grade: null,
@@ -62,7 +61,7 @@ export function DocumentsPage() {
         <ChipGroup<CertificationCategoryCode>
           label="카테고리"
           options={CATEGORY_OPTIONS}
-          getLabel={(code) => CATEGORY_NAME.get(code) ?? code}
+          getLabel={getCategoryName}
           value={filter.categoryCode}
           onChange={(categoryCode) => updateFilter({ categoryCode, documentType: null })}
         />
@@ -80,7 +79,7 @@ export function DocumentsPage() {
       <div className="pt-6">
         <DocumentTable
           documents={data?.documents}
-          getCategoryName={(code) => CATEGORY_NAME.get(code) ?? code}
+          getCategoryName={getCategoryName}
           isUpdating={isPlaceholderData}
           isError={isError}
           onRetry={() => refetch()}

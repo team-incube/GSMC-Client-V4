@@ -1,14 +1,11 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES, type CertificationCategoryCode, toKstDate } from "@repo/lib";
+import { CERTIFICATION_CATEGORIES, getCategoryName, toKstDate } from "@repo/lib";
 import { useState } from "react";
 import { type RejectionCaseParams, useRejectionCasesQuery } from "@/entities/rejection-case";
 import { ChipGroup } from "@/shared/ui";
 import { RejectionCaseList } from "./RejectionCaseList";
 
-const CATEGORY_NAME = new Map<CertificationCategoryCode, string>(
-  CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name]),
-);
 const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.map((category) => category.code);
 
 export function RejectionCasesPage() {
@@ -42,7 +39,7 @@ export function RejectionCasesPage() {
         <ChipGroup
           label="영역 (선택하지 않으면 전체)"
           options={CATEGORY_OPTIONS}
-          getLabel={(code) => CATEGORY_NAME.get(code) ?? code}
+          getLabel={getCategoryName}
           value={params.category}
           onChange={(category) => setParams({ ...params, category })}
         />
@@ -51,7 +48,7 @@ export function RejectionCasesPage() {
       <div className="pt-6">
         <RejectionCaseList
           cases={cases}
-          getCategoryName={(code) => CATEGORY_NAME.get(code) ?? code}
+          getCategoryName={getCategoryName}
           isUpdating={isPlaceholderData}
           isError={isError}
           onRetry={() => refetch()}
