@@ -1,11 +1,10 @@
-import { formatStudentNumber, type CertificationCategoryCode } from "@repo/lib";
+import { formatStudentNumber } from "@repo/lib";
 import { buttonClassName, FileTextIcon } from "@repo/ui";
 import type { ReactNode } from "react";
 import type { EvidenceDocument } from "@/entities/document";
 
 type DocumentTableProps = {
   documents: EvidenceDocument[] | undefined;
-  getCategoryName: (code: CertificationCategoryCode) => string;
   // 이전 조건의 결과를 보여 주는 중이면 true
   isUpdating: boolean;
   isError: boolean;
@@ -15,7 +14,7 @@ type DocumentTableProps = {
 // 모바일에서 숨는 열과 상관없이 colSpan은 넉넉히 잡는다.
 const COLUMN_COUNT = 5;
 
-export function DocumentTable({ documents, getCategoryName, isUpdating, isError, onRetry }: DocumentTableProps) {
+export function DocumentTable({ documents, isUpdating, isError, onRetry }: DocumentTableProps) {
   return (
     <div className="overflow-hidden rounded-[10px] border border-line bg-surface">
       <table aria-busy={isUpdating} className="w-full table-fixed border-collapse text-left">
@@ -53,7 +52,9 @@ export function DocumentTable({ documents, getCategoryName, isUpdating, isError,
           ) : documents ? (
             documents.length > 0 ? (
               documents.map((document) => {
-                const student = `${document.studentName} · ${formatStudentNumber(document.studentNumber)}`;
+                const student = document.studentNumber
+                  ? `${document.studentName} · ${formatStudentNumber(document.studentNumber)}`
+                  : document.studentName;
                 return (
                   <tr key={document.fileId} className="border-b border-line text-[13px] leading-[19.5px] last:border-b-0">
                     <td className="h-[52px] px-4 py-2 sm:px-5">
@@ -67,13 +68,12 @@ export function DocumentTable({ documents, getCategoryName, isUpdating, isError,
                     </td>
                     <td className="hidden truncate px-5 text-body sm:table-cell">{student}</td>
                     <td className="hidden truncate px-5 text-body md:table-cell">
-                      {getCategoryName(document.categoryCode)}
+                      {document.categoryName}
                     </td>
                     <td className="hidden truncate px-5 text-body md:table-cell">{document.documentType}</td>
                     <td className="px-4 text-right sm:px-5">
                       <a
-                        href={document.uri}
-                        download={document.displayName}
+                        href={document.downloadUri}
                         aria-label={`${document.displayName} 내려받기`}
                         className={buttonClassName({
                           variant: "secondary",
