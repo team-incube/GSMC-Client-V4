@@ -35,9 +35,15 @@ type EvidenceDocumentsResponse = {
   };
 };
 
+// 화면 항목을 서버 CategoryType 하나로 바꾼다. 전체면 undefined.
+function toCategoryType(categoryCode: EvidenceDocumentFilter["categoryCode"]) {
+  // shortcut: 서버가 카테고리를 하나만 받아 공인점수는 TOEIC만 거른다(JLPT·JPT 제외), 필요해지면 서버에 목록 필터를 요청한다. 공용 apiTypes 순서에 기대지 않도록 직접 지정한다.
+  if (categoryCode === "LANGUAGE_SCORE") return "TOEIC";
+  return CERTIFICATION_CATEGORIES.find((category) => category.code === categoryCode)?.apiTypes[0];
+}
+
 export async function fetchEvidenceDocuments(filter: EvidenceDocumentFilter): Promise<EvidenceDocumentPage> {
-  // shortcut: 서버가 카테고리를 하나만 받아 공인점수는 TOEIC만 거른다(JLPT·JPT 제외), 필요해지면 서버에 목록 필터를 요청한다.
-  const categoryType = CERTIFICATION_CATEGORIES.find((category) => category.code === filter.categoryCode)?.apiTypes[0];
+  const categoryType = toCategoryType(filter.categoryCode);
   const { evidenceDocuments } = await graphqlRequest<EvidenceDocumentsResponse>(EVIDENCE_DOCUMENTS, {
     input: {
       grade: filter.grade ?? undefined,
