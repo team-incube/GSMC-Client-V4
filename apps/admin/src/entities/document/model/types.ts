@@ -10,6 +10,7 @@ export type EvidenceDocumentFilter = {
   page: number;
 };
 
+// shortcut: 서버 모아보기 응답(GSMC-Server-V4#337)이 정해지기 전의 모양, 응답이 나오면 필드 이름을 맞춘다.
 export type EvidenceDocument = {
   fileId: string;
   // 카테고리_서류종류_학번.확장자
