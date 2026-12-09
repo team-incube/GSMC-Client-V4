@@ -25,6 +25,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: "FAQ", href: "/faq" },
   { label: "학생", href: "/students" },
   { label: "순위", href: "/ranking" },
+  { label: "서류", href: "/documents" },
 ];
 
 type HeaderProps = {
