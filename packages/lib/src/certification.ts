@@ -55,6 +55,11 @@ export function getCategoryName(code: CertificationCategoryCode): string {
   return CATEGORY_NAME.get(code) ?? code;
 }
 
+// 그래프 축처럼 자리가 좁은 곳에서 쓰는 이름. 짧은 이름이 없으면 원래 이름을 쓴다.
+export function shortCategoryName(code: CertificationCategoryCode): string {
+  return CERTIFICATION_CATEGORIES.find((category) => category.code === code)?.shortName ?? getCategoryName(code);
+}
+
 type CategoryScoreGroup = { categoryType: string; recognizedScore: number };
 
 // 수상경력의 대회 종류. 심사 참고용이며 점수 계산에는 영향을 주지 않는다.
