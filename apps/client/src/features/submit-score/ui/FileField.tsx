@@ -112,7 +112,7 @@ export function FileField({ categoryCode, placeholder, file, onChange, disabled 
       }`}
     >
       <UploadIcon aria-hidden="true" className="size-3.25 shrink-0" />
-      {placeholder}
+      {isLoadingOptions ? "서류 종류를 불러오는 중이에요" : placeholder}
       <input type="file" accept="image/*,.pdf" disabled={blocked} onChange={handleChange} className="sr-only" />
     </label>
   );
