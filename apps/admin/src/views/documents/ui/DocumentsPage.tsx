@@ -1,6 +1,11 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES, DOCUMENT_TYPE_OPTIONS, type CertificationCategoryCode, getCategoryName } from "@repo/lib";
+import {
+  CERTIFICATION_CATEGORIES,
+  type CertificationCategoryCode,
+  getCategoryName,
+  useDocumentTypeOptionsQuery,
+} from "@repo/lib";
 import { Button } from "@repo/ui";
 import { useState } from "react";
 import { type EvidenceDocumentFilter, useEvidenceDocumentsQuery } from "@/entities/document";
@@ -9,7 +14,18 @@ import { ChipGroup } from "@/shared/ui";
 import { DocumentTable } from "./DocumentTable";
 
 // 증빙 파일을 내는 카테고리만 고를 수 있다.
-const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.filter((category) => DOCUMENT_TYPE_OPTIONS[category.code]).map(
+const EVIDENCE_CATEGORY_CODES: CertificationCategoryCode[] = [
+  "READING",
+  "VOLUNTEER",
+  "JOB_SKILL",
+  "LICENSE",
+  "TOPCIT",
+  "LANGUAGE_SCORE",
+  "AWARD",
+  "NEWROW_SCHOOL",
+  "EXTERNAL_ACTIVITY",
+];
+const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.filter((category) => EVIDENCE_CATEGORY_CODES.includes(category.code)).map(
   (category) => category.code,
 );
 
@@ -27,7 +43,7 @@ export function DocumentsPage() {
 
   // 조건이 바뀌면 첫 페이지부터 본다.
   const updateFilter = (patch: Partial<EvidenceDocumentFilter>) => setFilter({ ...filter, ...patch, page: 1 });
-  const documentTypes = filter.categoryCode ? (DOCUMENT_TYPE_OPTIONS[filter.categoryCode] ?? []) : [];
+  const { data: documentTypes = [] } = useDocumentTypeOptionsQuery(filter.categoryCode);
 
   return (
     <main className="mx-auto w-full max-w-[1425px] px-4 py-8 sm:px-8">
