@@ -55,6 +55,13 @@ export function getCategoryName(code: CertificationCategoryCode): string {
   return CATEGORY_NAME.get(code) ?? code;
 }
 
+// 화면 항목을 서버 CategoryType 하나로 바꾼다. 서버가 하나만 받는 요청에 쓴다.
+export function getPrimaryCategoryType(code: CertificationCategoryCode): string | undefined {
+  // 공인점수는 TOEIC으로 보낸다. apiTypes 순서에 기대지 않도록 직접 지정한다.
+  if (code === "LANGUAGE_SCORE") return "TOEIC";
+  return CERTIFICATION_CATEGORIES.find((category) => category.code === code)?.apiTypes[0];
+}
+
 // 그래프 축처럼 자리가 좁은 곳에서 쓰는 이름. 짧은 이름이 없으면 원래 이름을 쓴다.
 export function shortCategoryName(code: CertificationCategoryCode): string {
   return CERTIFICATION_CATEGORIES.find((category) => category.code === code)?.shortName ?? getCategoryName(code);

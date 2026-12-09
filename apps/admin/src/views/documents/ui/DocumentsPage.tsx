@@ -3,6 +3,7 @@
 import {
   CERTIFICATION_CATEGORIES,
   type CertificationCategoryCode,
+  EVIDENCE_CATEGORY_CODES,
   getCategoryName,
   useDocumentTypeOptionsQuery,
 } from "@repo/lib";
@@ -14,17 +15,6 @@ import { ChipGroup } from "@/shared/ui";
 import { DocumentTable } from "./DocumentTable";
 
 // 증빙 파일을 내는 카테고리만 고를 수 있다.
-const EVIDENCE_CATEGORY_CODES: CertificationCategoryCode[] = [
-  "READING",
-  "VOLUNTEER",
-  "JOB_SKILL",
-  "LICENSE",
-  "TOPCIT",
-  "LANGUAGE_SCORE",
-  "AWARD",
-  "NEWROW_SCHOOL",
-  "EXTERNAL_ACTIVITY",
-];
 const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.filter((category) => EVIDENCE_CATEGORY_CODES.includes(category.code)).map(
   (category) => category.code,
 );

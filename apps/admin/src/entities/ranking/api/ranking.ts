@@ -1,4 +1,4 @@
-import { CERTIFICATION_CATEGORIES, graphqlRequest } from "@repo/lib";
+import { getPrimaryCategoryType, graphqlRequest } from "@repo/lib";
 import type { RankingEntry, RankingParams } from "../model/types";
 
 type ScoreRankingDto = {
@@ -17,15 +17,13 @@ const SCORE_RANKING = `
   }
 `;
 
-// 화면 항목을 서버 CategoryType 하나로 바꾼다.
+// 총점은 null. 공인점수는 TOEIC 하나로 보내면 서버가 JLPT·JPT까지 합쳐 계산한다.
 function toCategoryType(criterion: RankingParams["criterion"]) {
   if (criterion === "TOTAL") return null;
-  // 공인점수는 TOEIC 하나로 보내면 서버가 JLPT·JPT까지 합쳐 계산한다. 공용 apiTypes 순서에 기대지 않도록 직접 지정한다.
-  if (criterion === "LANGUAGE_SCORE") return "TOEIC";
-  const category = CERTIFICATION_CATEGORIES.find((item) => item.code === criterion);
+  const categoryType = getPrimaryCategoryType(criterion);
   // 못 찾으면 총점 순위가 영역 제목으로 보이지 않게 실패시킨다.
-  if (!category) throw new Error(`알 수 없는 순위 기준: ${criterion}`);
-  return category.apiTypes[0];
+  if (!categoryType) throw new Error(`알 수 없는 순위 기준: ${criterion}`);
+  return categoryType;
 }
 
 export async function fetchRanking({ grade, classNumber, criterion }: RankingParams): Promise<RankingEntry[]> {

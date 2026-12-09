@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CERTIFICATION_CATEGORIES, type CertificationCategoryCode } from "./certification";
+import { getPrimaryCategoryType, type CertificationCategoryCode } from "./certification";
 import { graphqlRequest } from "./graphql";
 
 const DOCUMENT_TYPE_OPTIONS_QUERY = `
@@ -11,10 +11,23 @@ const DOCUMENT_TYPE_OPTIONS_QUERY = `
 // 서류 종류 선택지는 서버가 정한다. 목록 끝에 CUSTOM_DOCUMENT_TYPE을 붙이면 직접 입력할 수 있다.
 export const CUSTOM_DOCUMENT_TYPE = "직접 입력";
 
-// 화면 항목의 서류 종류 선택지를 서버에서 받아 온다. 서버 CategoryType은 apiTypes 첫 값으로 묻는다.
+// 증빙 파일을 내는 화면 항목. 교사 서류 모아보기의 카테고리 필터에 쓴다.
+export const EVIDENCE_CATEGORY_CODES: CertificationCategoryCode[] = [
+  "READING",
+  "VOLUNTEER",
+  "JOB_SKILL",
+  "LICENSE",
+  "TOPCIT",
+  "LANGUAGE_SCORE",
+  "AWARD",
+  "NEWROW_SCHOOL",
+  "EXTERNAL_ACTIVITY",
+];
+
+// 화면 항목의 서류 종류 선택지를 서버에서 받아 온다.
 // 공인점수는 TOEIC으로 묻는다(JLPT·JPT는 같은 선택지, TOEIC_ACADEMY는 서류 종류가 달라 반영되지 않는다).
 export function useDocumentTypeOptionsQuery(categoryCode: CertificationCategoryCode | null) {
-  const categoryType = CERTIFICATION_CATEGORIES.find((category) => category.code === categoryCode)?.apiTypes[0];
+  const categoryType = categoryCode ? getPrimaryCategoryType(categoryCode) : undefined;
   return useQuery({
     queryKey: ["documentTypeOptions", categoryType],
     queryFn: async () => {
