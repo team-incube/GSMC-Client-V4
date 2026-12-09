@@ -4,7 +4,7 @@ import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory } from "@/entities/certification";
 import { parseExamScore, toTopcitScore } from "../lib/format";
 import { SUBMIT_ERROR_MESSAGE, TOPCIT_MAX_EXAM_SCORE, TOPCIT_SCORE_STEP } from "../model/constants";
-import { useSubmitScoreMutation } from "../model/submitScore";
+import { useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
 import { ScoreSummary } from "./ScoreSummary";
@@ -16,7 +16,7 @@ type TopcitFormProps = {
 
 export function TopcitForm({ category, onClose }: TopcitFormProps) {
   const [scoreInput, setScoreInput] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<EvidenceFile | null>(null);
   const { mutate, isPending } = useSubmitScoreMutation();
   const errorId = useId();
 
@@ -25,7 +25,7 @@ export function TopcitForm({ category, onClose }: TopcitFormProps) {
   const invalid = scoreInput !== "" && examScore === null;
 
   const handleSubmit = () => {
-    if (examScore === null || !file) return;
+    if (examScore === null || !file?.documentType) return;
     mutate(
       {
         categoryType: "TOPCIT",
@@ -70,14 +70,20 @@ export function TopcitForm({ category, onClose }: TopcitFormProps) {
         {examScore !== null && score !== null && <ScoreSummary label={`${examScore}점 획득`} score={score} />}
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <FileField placeholder="성적 확인서 첨부" file={file} disabled={isPending} onChange={setFile} />
+          <FileField
+            categoryCode={category.code}
+            placeholder="성적 확인서 첨부"
+            file={file}
+            disabled={isPending}
+            onChange={setFile}
+          />
         </div>
       </ModalBody>
       <ModalFooter>
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={score === null || !file || isPending} onClick={handleSubmit}>
+        <Button disabled={score === null || !file?.documentType || isPending} onClick={handleSubmit}>
           {isPending ? "제출 중…" : score !== null ? `제출하기 (${score}점)` : "제출하기"}
         </Button>
       </ModalFooter>

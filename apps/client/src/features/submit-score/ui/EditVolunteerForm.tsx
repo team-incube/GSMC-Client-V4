@@ -4,6 +4,7 @@ import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory, CertificationSubmission } from "@/entities/certification";
 import { EDIT_ERROR_MESSAGE } from "../model/constants";
 import { useEditScoreMutation } from "../model/editScore";
+import type { EvidenceFile } from "../model/submitScore";
 import { CurrentFile } from "./CurrentFile";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
@@ -17,7 +18,7 @@ type EditVolunteerFormProps = {
 
 export function EditVolunteerForm({ category, submission, onClose }: EditVolunteerFormProps) {
   const [hoursInput, setHoursInput] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<EvidenceFile | null>(null);
   const { mutate, isPending } = useEditScoreMutation();
 
   const hours = Number(hoursInput);
@@ -73,14 +74,20 @@ export function EditVolunteerForm({ category, submission, onClose }: EditVolunte
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
           <CurrentFile fileName={submission.fileName} replaced={file !== null} />
-          <FileField placeholder="새 파일로 교체 (선택)" file={file} disabled={isPending} onChange={setFile} />
+          <FileField
+            categoryCode={category.code}
+            placeholder="새 파일로 교체 (선택)"
+            file={file}
+            disabled={isPending}
+            onChange={setFile}
+          />
         </div>
       </ModalBody>
       <ModalFooter>
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={!changed || isPending} onClick={handleSave}>
+        <Button disabled={file?.documentType === "" || !changed || isPending} onClick={handleSave}>
           {isPending ? "저장 중…" : "저장하기"}
         </Button>
       </ModalFooter>

@@ -5,11 +5,12 @@ import {
   AWARD_COMPETITION_TYPE_LABEL,
   type AwardCompetitionType,
   type CertificationCategory,
+  type CertificationCategoryCode,
   type ScoreCategoryType,
 } from "@/entities/certification";
 import { EMPTY_DATE, isDateFilled, toActivityDate, type DateParts } from "../lib/format";
 import { SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation, type ScoreEntry } from "../model/submitScore";
+import { useSubmitScoreMutation, type EvidenceFile, type ScoreEntry } from "../model/submitScore";
 import { AwardTypeSelect } from "./AwardTypeSelect";
 import { DateField } from "./DateField";
 import { EntryList, type EntryListItem } from "./EntryList";
@@ -18,6 +19,8 @@ import { FileField } from "./FileField";
 
 // 수상경력과 외부활동은 여러 건을 모아 한 번에 제출하는 같은 흐름이고, 입력 항목과 문구만 다르다.
 export type MultiEntryConfig = {
+  // 서류 종류 선택지를 고르는 화면 항목
+  categoryCode: CertificationCategoryCode;
   categoryType: ScoreCategoryType;
   title: string;
   successMessage: string;
@@ -40,7 +43,7 @@ type Draft = {
   awardType: AwardCompetitionType | null;
   name: string;
   date: DateParts;
-  file: File | null;
+  file: EvidenceFile | null;
 };
 
 const EMPTY_DRAFT: Draft = { awardType: null, name: "", date: EMPTY_DATE, file: null };
@@ -56,6 +59,8 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [dateError, setDateError] = useState(false);
   const hintId = useId();
+  // 한 건을 추가할 때마다 FileField를 새로 만들어 서류 종류를 기본값으로 되돌린다.
+  const [addedCount, setAddedCount] = useState(0);
   const { mutate, isPending } = useSubmitScoreMutation();
 
   // 반려된 건은 다시 낼 수 있으니 세지 않는다.
@@ -68,7 +73,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
     (!config.withAwardType || draft.awardType !== null) &&
     draft.name.trim() !== "" &&
     isDateFilled(draft.date) &&
-    draft.file !== null;
+    !!draft.file?.documentType;
 
   // 입력만 채우고 "추가하기"를 누르지 않아 "제출하기"가 안 눌린다는 문의가 있어, 지금 무엇을 해야 하는지 적어 준다.
   const hint: { text: string; urgent: boolean } = !canAddMore
@@ -100,11 +105,12 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
         title: name,
         description: competitionType
           ? `${AWARD_COMPETITION_TYPE_LABEL[competitionType]} · ${date}`
-          : `${date} · ${draft.file!.name}`,
+          : `${date} · ${draft.file!.file.name}`,
         points: config.showEntryPoints ? pointsPerEntry : undefined,
       },
     ]);
     setDraft({ ...EMPTY_DRAFT, awardType: draft.awardType });
+    setAddedCount((prev) => prev + 1);
   };
 
   const handleSubmit = () => {
@@ -173,6 +179,8 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             )}
           </div>
           <FileField
+            key={addedCount}
+            categoryCode={config.categoryCode}
             placeholder={config.filePlaceholder}
             file={draft.file}
             disabled={isPending}
