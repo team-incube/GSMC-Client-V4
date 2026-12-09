@@ -92,8 +92,8 @@ function fullScore(text: string, term: Term): number {
   const wordJamos = words.map(toJamo);
   if (wordJamos.some((jamo) => jamo.startsWith(term.jamo))) return SCORE.jamoStart;
 
-  // 자모 4개 미만('토')은 오타 허용 시 엉뚱한 결과가 많아 제외한다.
-  if (term.jamo.length < 4) return 0;
+  // 자모 4개 미만('토')은 엉뚱한 결과가 많고, 숫자('3학년'↔'1학년')는 한 글자 차이도 다른 뜻이라 오타를 허용하지 않는다.
+  if (term.jamo.length < 4 || /\d/.test(term.text)) return 0;
   const maxDistance = term.jamo.length < 8 ? 1 : 2;
   const best = Math.min(
     ...wordJamos.flatMap((jamo) => [

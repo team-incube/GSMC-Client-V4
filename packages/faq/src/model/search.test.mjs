@@ -49,6 +49,13 @@ test("오타", () => {
   assert.ok(questions("자격쯩").length <= 3);
 });
 
+test("숫자는 오타로 보지 않음", () => {
+  const PERIOD = "2026학년도 활동 인정 기간은 언제인가요?";
+  assert.equal(top("3학년"), PERIOD);
+  assert.ok(!questions("3학년").includes("1학년 모의 TOEIC도 인정되나요?"));
+  assert.ok(!questions("2학년").includes("1학년 모의 TOEIC도 인정되나요?"));
+});
+
 test("초성", () => {
   assert.equal(top("ㅌㅇ"), TOEIC);
   assert.equal(top("ㅂㅅ"), "봉사활동은 어떻게 반영되나요?");
