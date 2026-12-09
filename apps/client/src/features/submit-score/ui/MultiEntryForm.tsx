@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { useDocumentTypeOptionsQuery } from "@repo/lib";
 import { Button, Input, ModalFooter, ModalHeader, PlusIcon } from "@repo/ui";
 import {
   AWARD_COMPETITION_TYPE_LABEL,
@@ -62,6 +63,9 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
   // 한 건을 추가할 때마다 FileField를 새로 만들어 서류 종류를 기본값으로 되돌린다.
   const [addedCount, setAddedCount] = useState(0);
   const { mutate, isPending } = useSubmitScoreMutation();
+  // FileField와 같은 쿼리(캐시 공유). 선택지를 못 받으면 파일 칸이 사라지므로 "채우면" 안내를 감춘다.
+  const documentTypes = useDocumentTypeOptionsQuery(config.categoryCode);
+  const optionsFailed = documentTypes.isError && !documentTypes.data;
 
   // 반려된 건은 다시 낼 수 있으니 세지 않는다.
   const submittedCount = category.submissions.filter((submission) => submission.status !== "REJECTED").length;
@@ -80,7 +84,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
     ? { text: `최대 ${maxCount}${config.countUnit}까지 제출할 수 있습니다.`, urgent: false }
     : draftFilled
       ? { text: '입력한 내용은 "추가하기"를 눌러 아래 목록에 넣어야 제출됩니다.', urgent: true }
-      : { text: '모든 칸을 채우면 "추가하기"를 누를 수 있습니다.', urgent: false };
+      : { text: optionsFailed ? "" : '모든 칸을 채우면 "추가하기"를 누를 수 있습니다.', urgent: false };
 
   const updateDraft = (patch: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...patch }));
 

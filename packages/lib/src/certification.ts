@@ -55,6 +55,13 @@ export function getCategoryName(code: CertificationCategoryCode): string {
   return CATEGORY_NAME.get(code) ?? code;
 }
 
+// 화면 항목을 서버 CategoryType 하나로 바꾼다. 서버가 하나만 받는 요청에 쓴다.
+export function getPrimaryCategoryType(code: CertificationCategoryCode): string | undefined {
+  // 공인점수는 TOEIC으로 보낸다. apiTypes 순서에 기대지 않도록 직접 지정한다.
+  if (code === "LANGUAGE_SCORE") return "TOEIC";
+  return CERTIFICATION_CATEGORIES.find((category) => category.code === code)?.apiTypes[0];
+}
+
 // 그래프 축처럼 자리가 좁은 곳에서 쓰는 이름. 짧은 이름이 없으면 원래 이름을 쓴다.
 export function shortCategoryName(code: CertificationCategoryCode): string {
   return CERTIFICATION_CATEGORIES.find((category) => category.code === code)?.shortName ?? getCategoryName(code);
@@ -81,22 +88,6 @@ export const AWARD_COMPETITION_TYPE_LABEL: Record<AwardCompetitionType, string> 
   MAJOR_CLUB_PRESENTATION: "전공동아리 발표대회",
   CHARACTER_RELATED: "교내외 인성관련",
 };
-
-// 증빙 파일의 서류 종류 선택지. 목록 끝의 CUSTOM_DOCUMENT_TYPE을 고르면 직접 입력한다.
-// shortcut: 서버(GSMC-Server-V4#337)가 선택지를 정하기 전의 임시 목록, 서버가 내려주면 응답으로 바꾼다.
-export const DOCUMENT_TYPE_OPTIONS: Partial<Record<CertificationCategoryCode, string[]>> = {
-  READING: ["완주증명서"],
-  VOLUNTEER: ["봉사 확인서"],
-  JOB_SKILL: ["성적 확인서"],
-  LICENSE: ["자격증 사본", "합격 확인서"],
-  TOPCIT: ["성적 확인서"],
-  LANGUAGE_SCORE: ["성적표"],
-  AWARD: ["수상 증명서", "상장 사본"],
-  NEWROW_SCHOOL: ["참여 확인서"],
-  EXTERNAL_ACTIVITY: ["공문", "참여 확인서"],
-};
-
-export const CUSTOM_DOCUMENT_TYPE = "직접 입력";
 
 // 서버 CategoryType별 인정 점수를 화면 항목 단위로 합산한다. 항목 만점을 넘으면 만점으로 자른다.
 export function sumCategoryScore(config: CertificationCategoryConfig, groups: CategoryScoreGroup[]) {
