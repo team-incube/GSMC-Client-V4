@@ -48,7 +48,9 @@ export const CERTIFICATION_CATEGORIES: CertificationCategoryConfig[] = [
 
 const CATEGORY_NAME = new Map(CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name]));
 
-export const getCategoryName = (code: CertificationCategoryCode): string => CATEGORY_NAME.get(code) ?? code;
+export function getCategoryName(code: CertificationCategoryCode): string {
+  return CATEGORY_NAME.get(code) ?? code;
+}
 
 type CategoryScoreGroup = { categoryType: string; recognizedScore: number };
 
