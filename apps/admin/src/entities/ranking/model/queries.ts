@@ -7,7 +7,7 @@ export const rankingKeys = {
   list: (params: RankingParams) => [...rankingKeys.all, "list", params] as const,
 };
 
-export function useRankingQuery(params: RankingParams, { enabled }: { enabled: boolean }) {
+export function useRankingQuery(params: RankingParams, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     enabled,
     queryKey: rankingKeys.list(params),
