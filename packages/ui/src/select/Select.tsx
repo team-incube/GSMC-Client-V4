@@ -19,16 +19,20 @@ function getHeaderBottom(button: HTMLElement) {
 // 아래 공간이 모자라면 위로 펼친다.
 function getListStyle(button: HTMLElement): CSSProperties {
   const rect = button.getBoundingClientRect();
-  const spaceBelow = window.innerHeight - rect.bottom - LIST_GAP;
   const headerBottom = getHeaderBottom(button);
+  // 포커스한 채 스크롤해 버튼이 화면 밖(헤더 위·화면 아래)에 있어도 Enter로 열 수 있으므로, 목록은 보이는 영역 안에 붙인다.
+  const clamp = (y: number) => Math.min(Math.max(y, headerBottom), window.innerHeight);
+  const top = clamp(rect.top);
+  const bottom = clamp(rect.bottom);
+  const spaceBelow = window.innerHeight - bottom - LIST_GAP;
   // 위로 펼칠 때는 헤더 아래까지만 쓴다.
-  const spaceAbove = rect.top - headerBottom - LIST_GAP;
+  const spaceAbove = top - headerBottom - LIST_GAP;
   const openUp = spaceBelow < LIST_MAX_HEIGHT && spaceAbove > spaceBelow;
   return {
     left: rect.left,
     width: rect.width,
     maxHeight: Math.min(LIST_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow - LIST_GAP),
-    ...(openUp ? { bottom: window.innerHeight - rect.top + LIST_GAP } : { top: rect.bottom + LIST_GAP }),
+    ...(openUp ? { bottom: window.innerHeight - top + LIST_GAP } : { top: bottom + LIST_GAP }),
   };
 }
 
