@@ -7,14 +7,16 @@ import { useSubmitProjectMutation } from "../model/submitProject";
 
 type ProjectRoleFormProps = {
   projectId: string;
+  // 취소하거나 제출한 뒤 돌아갈 상세 주소
+  detailHref: string;
 };
 
 const ROLE_PLACEHOLDER =
   "예) 프론트엔드 개발 담당. React와 Tailwind를 사용해 메인 페이지와 사용자 인증 UI를 구현했습니다. 또한 API 연동 작업을 맡아 백엔드 팀과 협업했습니다.";
 
-export function ProjectRoleForm({ projectId }: ProjectRoleFormProps) {
+export function ProjectRoleForm({ projectId, detailHref }: ProjectRoleFormProps) {
   const [role, setRole] = useState("");
-  const { mutate, isPending } = useSubmitProjectMutation();
+  const { mutate, isPending } = useSubmitProjectMutation(detailHref);
   const submittingRef = useRef(false);
   const fieldId = useId();
   const hintId = useId();
@@ -60,7 +62,7 @@ export function ProjectRoleForm({ projectId }: ProjectRoleFormProps) {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Link
-          href={`/projects/${projectId}`}
+          href={detailHref}
           aria-disabled={isPending}
           tabIndex={isPending ? -1 : undefined}
           className={buttonClassName({

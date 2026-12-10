@@ -1,6 +1,12 @@
 import { ProjectWritePage } from "@/views/project-write";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+type PageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string | string[] }>;
+};
+
+export default async function Page({ params, searchParams }: PageProps) {
   const { id } = await params;
-  return <ProjectWritePage projectId={id} />;
+  const { from } = await searchParams;
+  return <ProjectWritePage projectId={id} fromMain={from === "main"} />;
 }

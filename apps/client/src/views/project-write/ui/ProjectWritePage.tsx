@@ -14,9 +14,12 @@ import { ProjectRoleForm } from "@/features/write-project";
 
 type ProjectWritePageProps = {
   projectId: string;
+  fromMain: boolean;
 };
 
-export function ProjectWritePage({ projectId }: ProjectWritePageProps) {
+export function ProjectWritePage({ projectId, fromMain }: ProjectWritePageProps) {
+  // 상세의 뒤로가기가 이어지도록 from을 실어 돌아간다.
+  const detailHref = `/projects/${projectId}${fromMain ? "?from=main" : ""}`;
   const { data: project, isPending, isError, error, refetch } = useMyProjectQuery(projectId);
   const [entryStatus, setEntryStatus] = useState<ProjectStatus | null>(null);
   if (project && entryStatus === null) {
@@ -27,7 +30,7 @@ export function ProjectWritePage({ projectId }: ProjectWritePageProps) {
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
       <div className="pt-[1.25px] pb-8">
         <Link
-          href={`/projects/${projectId}`}
+          href={detailHref}
           className="inline-flex items-center gap-1.5 text-[13px] leading-[19.5px] text-soft transition-colors duration-200 hover:text-strong focus-visible:text-strong"
         >
           <ArrowLeftIcon aria-hidden="true" className="size-[13px]" />
@@ -62,7 +65,7 @@ export function ProjectWritePage({ projectId }: ProjectWritePageProps) {
               </section>
             )}
             {canWriteProject(entryStatus ?? project.status) ? (
-              <ProjectRoleForm projectId={project.id} />
+              <ProjectRoleForm projectId={project.id} detailHref={detailHref} />
             ) : (
               <WriteMessage message={`이미 제출한 프로젝트입니다. (${PROJECT_STATUS_LABEL[project.status]})`} />
             )}

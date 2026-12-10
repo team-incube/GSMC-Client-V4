@@ -15,15 +15,15 @@ function getSubmitErrorMessage(error: Error) {
   return SUBMIT_ERROR_MESSAGE;
 }
 
-export function useSubmitProjectMutation() {
+export function useSubmitProjectMutation(detailHref: string) {
   const queryClient = useQueryClient();
   const router = useRouter();
 
   return useMutation({
     mutationFn: submitProjectParticipation,
-    onSuccess: (_, { projectId }) => {
+    onSuccess: () => {
       toast.success("프로젝트를 제출했습니다.");
-      router.replace(`/projects/${projectId}`);
+      router.replace(detailHref);
     },
     onError: (error) => toast.error(getSubmitErrorMessage(error)),
     onSettled: () =>
