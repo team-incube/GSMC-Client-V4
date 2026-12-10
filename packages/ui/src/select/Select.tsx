@@ -21,12 +21,10 @@ function getListStyle(button: HTMLElement): CSSProperties {
   const rect = button.getBoundingClientRect();
   const spaceBelow = window.innerHeight - rect.bottom - LIST_GAP;
   const headerBottom = getHeaderBottom(button);
-  // 위로 펼칠 때는 헤더 아래까지만 쓰고, 아래로 펼친 목록은 헤더에 겹치는 윗부분을 잘라 낸다(그림자는 남긴다).
+  // 위로 펼칠 때는 헤더 아래까지만 쓴다.
   const spaceAbove = rect.top - headerBottom - LIST_GAP;
   const openUp = spaceBelow < LIST_MAX_HEIGHT && spaceAbove > spaceBelow;
-  const clipTop = openUp ? 0 : Math.max(0, headerBottom - rect.bottom - LIST_GAP);
   return {
-    clipPath: `inset(${clipTop}px -100vw -100vw -100vw)`,
     left: rect.left,
     width: rect.width,
     maxHeight: Math.min(LIST_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow - LIST_GAP),
@@ -72,22 +70,17 @@ export function Select<T extends string>({
   useLayoutEffect(() => {
     if (!open) return;
     const updatePosition = () => {
-      const button = buttonRef.current;
-      if (!button) return;
-      const list = listRef.current;
-      // 목록이 헤더 뒤로 다 가려지면 닫아, 안 보이는 항목이 Enter로 골라지지 않게 한다.
-      // 가려지는 것은 아래로 펼친 목록뿐이다(헤더에 가까워지면 위쪽 공간이 없어 아래로 바뀐다). 그래서 아래 펼침 기준으로 계산한다.
-      // 목록의 현재 위치는 아직 스크롤 전 값이라 쓰지 않는다.
-      const listBottom = list && button.getBoundingClientRect().bottom + LIST_GAP + list.offsetHeight;
-      if (listBottom != null && listBottom <= getHeaderBottom(button)) setOpen(false);
-      else setListStyle(getListStyle(button));
+      if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
+    };
+    // 스크롤을 따라가면 목록이 한 프레임 늦게 움직여 흔들리므로, 네이티브 select처럼 닫는다. 목록 안의 스크롤은 둔다.
+    const closeOnScroll = (event: Event) => {
+      if (!listRef.current?.contains(event.target as Node)) setOpen(false);
     };
     updatePosition();
-    // 모달 본문이 스크롤되거나 창 크기가 바뀌면 버튼을 따라간다.
-    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("scroll", closeOnScroll, true);
     window.addEventListener("resize", updatePosition);
     return () => {
-      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("scroll", closeOnScroll, true);
       window.removeEventListener("resize", updatePosition);
     };
   }, [open]);
@@ -114,12 +107,7 @@ export function Select<T extends string>({
   }, [open]);
 
   const showActive = (index: number) => {
-    const item = document.getElementById(`${listId}-${index}`);
-    if (!item || !buttonRef.current) return;
-    item.scrollIntoView({ block: "nearest" });
-    // scrollIntoView는 헤더에 잘린 영역을 모른다. 목록은 내부 스크롤이 없을 수 있어 페이지를 올려 드러낸다.
-    const hiddenHeight = getHeaderBottom(buttonRef.current) - item.getBoundingClientRect().top;
-    if (hiddenHeight > 0) window.scrollBy(0, -hiddenHeight);
+    document.getElementById(`${listId}-${index}`)?.scrollIntoView({ block: "nearest" });
   };
 
   // 목록이 열리면 고른 항목이 보이게 한다.
