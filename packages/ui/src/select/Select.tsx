@@ -17,6 +17,7 @@ function getHeaderBottom(button: HTMLElement) {
 
 // 모달 본문은 넘치는 부분을 잘라내므로, 목록은 body에 띄운다. 아래 공간이 모자라면 위로 펼친다.
 // 문서 기준 좌표(absolute)로 버튼 자리에 붙여, 페이지를 스크롤해도 브라우저가 페이지와 한 덩어리로 움직인다(JS로 따라가면 한 프레임씩 늦는다).
+// body와 html에 position·transform이 없다는 전제다. 생기면 좌표 기준이 달라져 목록이 어긋난다.
 function getListStyle(button: HTMLElement): CSSProperties {
   const rect = button.getBoundingClientRect();
   const headerBottom = getHeaderBottom(button);
@@ -77,6 +78,7 @@ export function Select<T extends string>({
 
   useLayoutEffect(() => {
     if (!open) return;
+    // 처음 위치는 openList에서 잡는다. 이 함수는 창 크기가 바뀔 때만 쓴다.
     const updatePosition = () => {
       if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
     };
@@ -213,6 +215,7 @@ export function Select<T extends string>({
             aria-label={label}
             style={listStyle}
             // 모달은 document에서 모달 밖의 휠을 막아 스크롤을 잠근다. body에 띄운 목록은 모달 밖이라, 휠이 document까지 가지 않게 멈춰 목록이 스크롤되게 한다.
+            // React가 portal 대상(body)에서 이벤트를 받아 가능한 방식이라, portal 대상을 바꾸면 다시 확인한다.
             onWheel={(event) => event.stopPropagation()}
             className="pointer-events-auto absolute overflow-y-auto overscroll-contain rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
           >
