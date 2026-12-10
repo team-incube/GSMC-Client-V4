@@ -15,8 +15,8 @@ function getHeaderBottom(button: HTMLElement) {
   return document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0;
 }
 
-// 모달 본문은 넘치는 부분을 잘라내므로, 목록은 body에 띄우고 버튼 위치에 맞춰 고정한다.
-// 아래 공간이 모자라면 위로 펼친다.
+// 모달 본문은 넘치는 부분을 잘라내므로, 목록은 body에 띄운다. 아래 공간이 모자라면 위로 펼친다.
+// 문서 기준 좌표(absolute)로 버튼 자리에 붙여, 페이지를 스크롤해도 브라우저가 페이지와 한 덩어리로 움직인다(JS로 따라가면 한 프레임씩 늦는다).
 function getListStyle(button: HTMLElement): CSSProperties {
   const rect = button.getBoundingClientRect();
   const headerBottom = getHeaderBottom(button);
@@ -29,10 +29,14 @@ function getListStyle(button: HTMLElement): CSSProperties {
   const spaceAbove = top - headerBottom - LIST_GAP;
   const openUp = spaceBelow < LIST_MAX_HEIGHT && spaceAbove > spaceBelow;
   return {
-    left: rect.left,
+    left: rect.left + window.scrollX,
     width: rect.width,
     maxHeight: Math.min(LIST_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow - LIST_GAP),
-    ...(openUp ? { bottom: window.innerHeight - top + LIST_GAP } : { top: bottom + LIST_GAP }),
+    // 위로 펼칠 때는 버튼 위쪽에 목록 아래 끝을 맞춘다.
+    top: (openUp ? top - LIST_GAP : bottom + LIST_GAP) + window.scrollY,
+    transform: openUp ? "translateY(-100%)" : undefined,
+    // 페이지에서는 헤더 밑으로 들어가게 헤더보다 낮게, 모달 안에서는 모달 위에 둔다.
+    zIndex: button.closest('[role="dialog"]') ? "var(--z-index-popover)" : "calc(var(--z-index-header) - 1)",
   };
 }
 
@@ -76,14 +80,24 @@ export function Select<T extends string>({
     const updatePosition = () => {
       if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
     };
-    // 스크롤을 따라가면 목록이 한 프레임 늦게 움직여 흔들리므로, 네이티브 select처럼 닫는다. 목록 안의 스크롤은 둔다.
+    // 스크롤하면 네이티브 select처럼 닫는다. 목록 안의 스크롤은 둔다.
+    // scroll은 페이지가 이미 움직인 뒤에 오므로, 휠은 움직이기 전에 오는 wheel에서 닫는다(스크롤바 끌기 등은 scroll로 닫는다).
+    // React가 다시 그릴 때까지 한 프레임 보이지 않도록 DOM에서 먼저 숨긴다.
     const closeOnScroll = (event: Event) => {
-      if (!listRef.current?.contains(event.target as Node)) setOpen(false);
+      const list = listRef.current;
+      if (!list) return;
+      // 짧은 목록 위의 휠은 페이지를 움직이므로 닫는다. 스크롤되는 목록은 overscroll-contain이라 페이지로 넘어가지 않는다.
+      const scrollsInList = event.type === "scroll" || list.scrollHeight > list.clientHeight;
+      if (list.contains(event.target as Node) && scrollsInList) return;
+      list.style.visibility = "hidden";
+      setOpen(false);
     };
     updatePosition();
+    window.addEventListener("wheel", closeOnScroll, { capture: true, passive: true });
     window.addEventListener("scroll", closeOnScroll, true);
     window.addEventListener("resize", updatePosition);
     return () => {
+      window.removeEventListener("wheel", closeOnScroll, { capture: true });
       window.removeEventListener("scroll", closeOnScroll, true);
       window.removeEventListener("resize", updatePosition);
     };
@@ -195,7 +209,7 @@ export function Select<T extends string>({
             role="listbox"
             aria-label={label}
             style={listStyle}
-            className="pointer-events-auto fixed z-popover overflow-y-auto rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
+            className="pointer-events-auto absolute overflow-y-auto overscroll-contain rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
           >
             {options.map((type, index) => (
               <li
