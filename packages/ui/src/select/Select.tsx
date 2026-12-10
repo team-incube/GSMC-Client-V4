@@ -81,23 +81,23 @@ export function Select<T extends string>({
       if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
     };
     // 스크롤하면 네이티브 select처럼 닫는다. 목록 안의 스크롤은 둔다.
-    // scroll은 페이지가 이미 움직인 뒤에 오므로, 휠은 움직이기 전에 오는 wheel에서 닫는다(스크롤바 끌기 등은 scroll로 닫는다).
-    // React가 다시 그릴 때까지 한 프레임 보이지 않도록 DOM에서 먼저 숨긴다.
-    const closeOnScroll = (event: Event) => {
+    // 휠은 첫 입력을 막고 닫기만 한다. 페이지가 먼저 움직이면 목록이 같이 밀리다 사라져 보인다.
+    const closeOnWheel = (event: WheelEvent) => {
       const list = listRef.current;
-      if (!list) return;
-      // 짧은 목록 위의 휠은 페이지를 움직이므로 닫는다. 스크롤되는 목록은 overscroll-contain이라 페이지로 넘어가지 않는다.
-      const scrollsInList = event.type === "scroll" || list.scrollHeight > list.clientHeight;
-      if (list.contains(event.target as Node) && scrollsInList) return;
-      list.style.visibility = "hidden";
+      // 스크롤되는 목록 안의 휠은 목록만 움직인다(overscroll-contain이라 페이지로 넘어가지 않는다).
+      if (list?.contains(event.target as Node) && list.scrollHeight > list.clientHeight) return;
+      event.preventDefault();
       setOpen(false);
     };
-    updatePosition();
-    window.addEventListener("wheel", closeOnScroll, { capture: true, passive: true });
+    // 스크롤바 끌기·키보드처럼 휠이 아닌 스크롤은 움직인 뒤에야 알 수 있어 그때 닫는다.
+    const closeOnScroll = (event: Event) => {
+      if (!listRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("wheel", closeOnWheel, { capture: true, passive: false });
     window.addEventListener("scroll", closeOnScroll, true);
     window.addEventListener("resize", updatePosition);
     return () => {
-      window.removeEventListener("wheel", closeOnScroll, { capture: true });
+      window.removeEventListener("wheel", closeOnWheel, { capture: true });
       window.removeEventListener("scroll", closeOnScroll, true);
       window.removeEventListener("resize", updatePosition);
     };
@@ -143,6 +143,8 @@ export function Select<T extends string>({
 
   const openList = () => {
     setActiveIndex(value ? options.indexOf(value) : 0);
+    // 지난번 위치가 남아 있으면 첫 화면이 그 자리에 그려지고, 고른 항목을 보이려는 scrollIntoView가 페이지를 그쪽으로 스크롤한다.
+    if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
     setOpen(true);
   };
 
