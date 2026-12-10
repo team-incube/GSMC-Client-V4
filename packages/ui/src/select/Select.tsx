@@ -9,16 +9,27 @@ import { ChevronDownIcon } from "../icons/ChevronDownIcon";
 const LIST_GAP = 4;
 const LIST_MAX_HEIGHT = 400;
 
+// 고정 헤더의 아래쪽 위치. 모달 안의 목록은 헤더보다 위에 보여도 되므로 0이다.
+function getHeaderBottom(button: HTMLElement) {
+  if (button.closest('[role="dialog"]')) return 0;
+  return document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0;
+}
+
 // 모달 본문은 넘치는 부분을 잘라내므로, 목록은 body에 띄우고 버튼 위치에 맞춰 고정한다.
 // 아래 공간이 모자라면 위로 펼친다.
 function getListStyle(button: HTMLElement): CSSProperties {
   const rect = button.getBoundingClientRect();
   const spaceBelow = window.innerHeight - rect.bottom - LIST_GAP;
-  const openUp = spaceBelow < LIST_MAX_HEIGHT && rect.top > spaceBelow;
+  const headerBottom = getHeaderBottom(button);
+  // 위로 펼칠 때는 헤더 아래까지만 쓰고, 아래로 펼친 목록은 헤더에 겹치는 윗부분을 잘라 낸다(그림자는 남긴다).
+  const spaceAbove = rect.top - headerBottom - LIST_GAP;
+  const openUp = spaceBelow < LIST_MAX_HEIGHT && spaceAbove > spaceBelow;
+  const clipTop = openUp ? 0 : Math.max(0, headerBottom - rect.bottom - LIST_GAP);
   return {
+    clipPath: `inset(${clipTop}px -100vw -100vw -100vw)`,
     left: rect.left,
     width: rect.width,
-    maxHeight: Math.min(LIST_MAX_HEIGHT, (openUp ? rect.top : spaceBelow) - LIST_GAP),
+    maxHeight: Math.min(LIST_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow - LIST_GAP),
     ...(openUp ? { bottom: window.innerHeight - rect.top + LIST_GAP } : { top: rect.bottom + LIST_GAP }),
   };
 }
@@ -60,7 +71,17 @@ export function Select<T extends string>({
 
   useLayoutEffect(() => {
     if (!open) return;
-    const updatePosition = () => buttonRef.current && setListStyle(getListStyle(buttonRef.current));
+    const updatePosition = () => {
+      const button = buttonRef.current;
+      if (!button) return;
+      const list = listRef.current;
+      // 목록이 헤더 뒤로 다 가려지면 닫아, 안 보이는 항목이 Enter로 골라지지 않게 한다.
+      // 가려지는 것은 아래로 펼친 목록뿐이다(헤더에 가까워지면 위쪽 공간이 없어 아래로 바뀐다). 그래서 아래 펼침 기준으로 계산한다.
+      // 목록의 현재 위치는 아직 스크롤 전 값이라 쓰지 않는다.
+      const listBottom = list && button.getBoundingClientRect().bottom + LIST_GAP + list.offsetHeight;
+      if (listBottom != null && listBottom <= getHeaderBottom(button)) setOpen(false);
+      else setListStyle(getListStyle(button));
+    };
     updatePosition();
     // 모달 본문이 스크롤되거나 창 크기가 바뀌면 버튼을 따라간다.
     window.addEventListener("scroll", updatePosition, true);
@@ -92,7 +113,14 @@ export function Select<T extends string>({
     };
   }, [open]);
 
-  const showActive = (index: number) => document.getElementById(`${listId}-${index}`)?.scrollIntoView({ block: "nearest" });
+  const showActive = (index: number) => {
+    const item = document.getElementById(`${listId}-${index}`);
+    if (!item || !buttonRef.current) return;
+    item.scrollIntoView({ block: "nearest" });
+    // scrollIntoView는 헤더에 잘린 영역을 모른다. 목록은 내부 스크롤이 없을 수 있어 페이지를 올려 드러낸다.
+    const hiddenHeight = getHeaderBottom(buttonRef.current) - item.getBoundingClientRect().top;
+    if (hiddenHeight > 0) window.scrollBy(0, -hiddenHeight);
+  };
 
   // 목록이 열리면 고른 항목이 보이게 한다.
   const isListShown = open && listStyle != null;
@@ -175,7 +203,7 @@ export function Select<T extends string>({
             role="listbox"
             aria-label={label}
             style={listStyle}
-            className="pointer-events-auto fixed z-50 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
+            className="pointer-events-auto fixed z-popover overflow-y-auto rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
           >
             {options.map((type, index) => (
               <li

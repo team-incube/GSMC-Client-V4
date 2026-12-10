@@ -46,7 +46,7 @@ export function Header({ isAdmin = false, notification, onLogout }: HeaderProps)
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-line bg-page">
+    <header data-site-header className="sticky top-0 z-header w-full border-b border-line bg-page">
       <div className="mx-auto grid h-14 w-full max-w-[1920px] grid-cols-[1fr_auto_1fr] items-center px-6 lg:px-16">
         <Logo />
         <nav className="hidden items-center gap-0.5 md:flex">
