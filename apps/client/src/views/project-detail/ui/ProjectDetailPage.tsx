@@ -8,20 +8,21 @@ import { ProjectInfo } from "./ProjectInfo";
 
 type ProjectDetailPageProps = {
   projectId: string;
+  fromMain: boolean;
 };
 
-export function ProjectDetailPage({ projectId }: ProjectDetailPageProps) {
+export function ProjectDetailPage({ projectId, fromMain }: ProjectDetailPageProps) {
   const { data: project, isPending, isError, error, refetch } = useMyProjectQuery(projectId);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-12">
       <div className="pt-[1.25px] pb-8">
         <Link
-          href="/projects"
+          href={fromMain ? "/" : "/projects"}
           className="inline-flex items-center gap-1.5 text-[13px] leading-[19.5px] text-soft transition-colors duration-200 hover:text-strong focus-visible:text-strong"
         >
           <ArrowLeftIcon aria-hidden="true" className="size-[13px]" />
-          프로젝트 목록으로
+          {fromMain ? "메인으로" : "프로젝트 목록으로"}
         </Link>
       </div>
       {isPending ? (

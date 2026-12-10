@@ -42,7 +42,7 @@ export function ProjectSection() {
       ) : (
         <ul className={GRID_CLASS}>
           {data.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+            <ProjectCard key={project.id} project={project} fromMain />
           ))}
         </ul>
       )}

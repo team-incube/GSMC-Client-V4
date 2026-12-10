@@ -14,15 +14,17 @@ function shortenDescription(description: string) {
 
 type ProjectCardProps = {
   project: Project;
+  // 메인에서 연 상세는 뒤로가기가 메인으로 간다.
+  fromMain?: boolean;
 };
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, fromMain }: ProjectCardProps) {
   const { id, title, description, status } = project;
 
   return (
     <li>
       <Link
-        href={`/projects/${id}`}
+        href={fromMain ? `/projects/${id}?from=main` : `/projects/${id}`}
         className="group block overflow-hidden rounded-lg border border-line transition-colors duration-200 hover:border-brand focus-visible:border-brand"
       >
         <div className="flex aspect-video items-center justify-center bg-wash">
