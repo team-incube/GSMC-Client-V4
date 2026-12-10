@@ -1,5 +1,8 @@
 export { Button, buttonClassName } from "./button/Button";
 export { Input } from "./input/Input";
+export { Select } from "./select/Select";
+export { FilterSelect } from "./select/FilterSelect";
+export { FilterResetButton } from "./select/FilterResetButton";
 export { Modal, ModalHeader, ModalBody, ModalFooter } from "./modal/Modal";
 export { DataGsmLoginButton } from "./login/DataGsmLoginButton";
 export { RoleMismatchNotice } from "./login/RoleMismatchNotice";
@@ -28,6 +31,8 @@ export { LogoStackedIcon } from "./icons/LogoStackedIcon";
 export { MenuIcon } from "./icons/MenuIcon";
 export { DataGsmIcon } from "./icons/DataGsmIcon";
 export { ChevronDownIcon } from "./icons/ChevronDownIcon";
+export { CheckIcon } from "./icons/CheckIcon";
+export { ResetIcon } from "./icons/ResetIcon";
 export { PlusIcon } from "./icons/PlusIcon";
 export { FileTextIcon } from "./icons/FileTextIcon";
 export { UploadIcon } from "./icons/UploadIcon";
