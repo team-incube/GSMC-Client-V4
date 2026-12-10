@@ -69,7 +69,14 @@ export function RankingPage() {
             onChange={(criterion) => setParams({ ...params, criterion })}
           />
         </div>
-        <FilterResetButton onClick={() => setParams(INITIAL_PARAMS)} />
+        <FilterResetButton
+          disabled={
+            params.grade === INITIAL_PARAMS.grade &&
+            params.classNumber === INITIAL_PARAMS.classNumber &&
+            params.criterion === INITIAL_PARAMS.criterion
+          }
+          onClick={() => setParams(INITIAL_PARAMS)}
+        />
       </div>
 
       <div className="pt-6">

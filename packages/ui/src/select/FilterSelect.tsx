@@ -19,7 +19,8 @@ type FilterSelectProps<T extends string | number> = FilterSelectBaseProps<T> &
     | { required: true; value: T; onChange: (value: T) => void }
   );
 
-const ALL = "all";
+// 서버가 주는 선택지 문자열과 겹치지 않는 값
+const ALL = "__all__";
 
 export function FilterSelect<T extends string | number>({
   label,

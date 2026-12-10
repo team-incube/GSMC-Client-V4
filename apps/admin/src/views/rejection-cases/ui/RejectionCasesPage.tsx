@@ -57,6 +57,7 @@ export function RejectionCasesPage() {
           />
         </div>
         <FilterResetButton
+          disabled={params.year === thisYear && !params.category}
           onClick={() => {
             setParams({ year: thisYear, category: null });
             setVisibleCount(PAGE_SIZE);

@@ -16,6 +16,10 @@ type StudentFilterBarProps = {
 const SORT_VALUES = SORT_OPTIONS.map((option) => option.value);
 
 export function StudentFilterBar({ filter, onFilterChange, showSort = true, resetFilter = INITIAL_FILTER }: StudentFilterBarProps) {
+  const isReset = (Object.keys(resetFilter) as (keyof StudentListFilter)[]).every(
+    (key) => filter[key] === resetFilter[key],
+  );
+
   return (
     <div className="flex flex-col items-start gap-3">
       <div className="flex flex-wrap gap-3">
@@ -56,7 +60,7 @@ export function StudentFilterBar({ filter, onFilterChange, showSort = true, rese
         </div>
       </div>
 
-      <FilterResetButton onClick={() => onFilterChange(resetFilter)} />
+      <FilterResetButton disabled={isReset} onClick={() => onFilterChange(resetFilter)} />
     </div>
   );
 }

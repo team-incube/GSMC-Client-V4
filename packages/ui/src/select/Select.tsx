@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import { CheckIcon } from "../icons/CheckIcon";
 import { ChevronDownIcon } from "../icons/ChevronDownIcon";
 
 // 목록과 버튼 사이 간격(mt-1)과 목록 최대 높이
@@ -32,7 +33,7 @@ type SelectProps<T extends string> = {
   value: T | null;
   onChange: (value: T) => void;
   disabled?: boolean;
-  // 버튼에 고른 값 대신 다른 글자를 보일 때 넘긴다(예: 필터의 '전체' → 항목 이름).
+  // 버튼에 고른 값 대신 흐린 안내 글자를 보일 때 넘긴다(예: 필터의 '전체' → 항목 이름).
   triggerText?: string;
   // 고른 항목에 체크 표시를 한다.
   showCheck?: boolean;
@@ -156,7 +157,7 @@ export function Select<T extends string>({
           open ? "border-brand" : "border-line"
         }`}
       >
-        <span className={`truncate ${value ? "" : "text-faint"}`}>
+        <span className={`truncate ${value && triggerText == null ? "" : "text-faint"}`}>
           {triggerText ?? (value ? getOptionLabel(value) : placeholder)}
         </span>
         <ChevronDownIcon
@@ -186,15 +187,13 @@ export function Select<T extends string>({
                 onPointerDown={(event) => event.preventDefault()}
                 onPointerEnter={() => setActiveIndex(index)}
                 onClick={() => select(index)}
-                className={`cursor-pointer px-3.25 py-2 text-[13px] leading-[19.5px] ${
+                className={`flex cursor-pointer items-center justify-between gap-2 px-3.25 py-2 text-[13px] leading-[19.5px] ${
                   type === value ? "font-semibold text-strong" : "text-body"
                 } ${index === activeIndex ? "bg-wash" : ""}`}
               >
                 {getOptionLabel(type)}
                 {showCheck && type === value && (
-                  <span aria-hidden="true" className="float-right text-branddark">
-                    ✓
-                  </span>
+                  <CheckIcon aria-hidden="true" className="size-3.5 shrink-0 text-branddark" />
                 )}
               </li>
             ))}

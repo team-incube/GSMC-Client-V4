@@ -80,7 +80,10 @@ export function DocumentsPage() {
             />
           )}
         </div>
-        <FilterResetButton onClick={() => setFilter(INITIAL_FILTER)} />
+        <FilterResetButton
+          disabled={!filter.grade && !filter.classNumber && !filter.categoryCode && !filter.documentType}
+          onClick={() => setFilter(INITIAL_FILTER)}
+        />
       </div>
 
       <div className="pt-6">

@@ -31,6 +31,8 @@ export { LogoStackedIcon } from "./icons/LogoStackedIcon";
 export { MenuIcon } from "./icons/MenuIcon";
 export { DataGsmIcon } from "./icons/DataGsmIcon";
 export { ChevronDownIcon } from "./icons/ChevronDownIcon";
+export { CheckIcon } from "./icons/CheckIcon";
+export { ResetIcon } from "./icons/ResetIcon";
 export { PlusIcon } from "./icons/PlusIcon";
 export { FileTextIcon } from "./icons/FileTextIcon";
 export { UploadIcon } from "./icons/UploadIcon";
