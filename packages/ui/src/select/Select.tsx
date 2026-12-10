@@ -76,6 +76,8 @@ export function Select<T extends string>({
       if (!button) return;
       const list = listRef.current;
       // 목록이 헤더 뒤로 다 가려지면 닫아, 안 보이는 항목이 Enter로 골라지지 않게 한다.
+      // 가려지는 것은 아래로 펼친 목록뿐이다(헤더에 가까워지면 위쪽 공간이 없어 아래로 바뀐다). 그래서 아래 펼침 기준으로 계산한다.
+      // 목록의 현재 위치는 아직 스크롤 전 값이라 쓰지 않는다.
       const listBottom = list && button.getBoundingClientRect().bottom + LIST_GAP + list.offsetHeight;
       if (listBottom != null && listBottom <= getHeaderBottom(button)) setOpen(false);
       else setListStyle(getListStyle(button));
@@ -111,7 +113,14 @@ export function Select<T extends string>({
     };
   }, [open]);
 
-  const showActive = (index: number) => document.getElementById(`${listId}-${index}`)?.scrollIntoView({ block: "nearest" });
+  const showActive = (index: number) => {
+    const item = document.getElementById(`${listId}-${index}`);
+    if (!item || !buttonRef.current) return;
+    item.scrollIntoView({ block: "nearest" });
+    // scrollIntoView는 헤더에 잘린 영역을 모른다. 목록은 내부 스크롤이 없을 수 있어 페이지를 올려 드러낸다.
+    const hiddenHeight = getHeaderBottom(buttonRef.current) - item.getBoundingClientRect().top;
+    if (hiddenHeight > 0) window.scrollBy(0, -hiddenHeight);
+  };
 
   // 목록이 열리면 고른 항목이 보이게 한다.
   const isListShown = open && listStyle != null;
