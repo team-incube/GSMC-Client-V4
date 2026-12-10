@@ -86,7 +86,8 @@ export function Select<T extends string>({
       const list = listRef.current;
       // 스크롤되는 목록 안의 휠은 목록만 움직인다(overscroll-contain이라 페이지로 넘어가지 않는다).
       if (list?.contains(event.target as Node) && list.scrollHeight > list.clientHeight) return;
-      event.preventDefault();
+      // Ctrl+휠(터치패드 핀치 포함)은 화면 확대라 막지 않는다. 페이지가 스크롤되지 않으니 목록만 닫는다.
+      if (!event.ctrlKey) event.preventDefault();
       setOpen(false);
     };
     // 스크롤바 끌기·키보드처럼 휠이 아닌 스크롤은 움직인 뒤에야 알 수 있어 그때 닫는다.
