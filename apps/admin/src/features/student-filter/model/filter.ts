@@ -1,10 +1,16 @@
-export const GRADE_OPTIONS = [1, 2] as const;
-export const CLASS_OPTIONS = [1, 2, 3, 4] as const;
+export type StudentSort = "name" | "score" | "request";
+
+export const SORT_OPTIONS: { value: StudentSort; label: string }[] = [
+  { value: "name", label: "이름순" },
+  { value: "score", label: "점수순" },
+  { value: "request", label: "신청요청순" },
+];
 
 export type StudentListFilter = {
   grade: number | null;
   classNumber: number | null;
   name: string;
+  sort: StudentSort;
 };
 
-export const INITIAL_FILTER: StudentListFilter = { grade: null, classNumber: null, name: "" };
+export const INITIAL_FILTER: StudentListFilter = { grade: null, classNumber: null, name: "", sort: "name" };

@@ -5,6 +5,7 @@ import type { CertificationCategory, CertificationSubmission } from "@/entities/
 import { parseAverageGrade, roundGrade, toNcsScore } from "../lib/format";
 import { EDIT_ERROR_MESSAGE } from "../model/constants";
 import { useEditScoreMutation } from "../model/editScore";
+import type { EvidenceFile } from "../model/submitScore";
 import { CurrentFile } from "./CurrentFile";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
@@ -19,7 +20,7 @@ type EditNcsFormProps = {
 
 export function EditNcsForm({ category, submission, onClose }: EditNcsFormProps) {
   const [gradeInput, setGradeInput] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<EvidenceFile | null>(null);
   const { mutate, isPending } = useEditScoreMutation();
   const errorId = useId();
 
@@ -91,14 +92,20 @@ export function EditNcsForm({ category, submission, onClose }: EditNcsFormProps)
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
           <CurrentFile fileName={submission.fileName} replaced={file !== null} />
-          <FileField placeholder="새 파일로 교체 (선택)" file={file} disabled={isPending} onChange={setFile} />
+          <FileField
+            categoryCode={category.code}
+            placeholder="새 파일로 교체 (선택)"
+            file={file}
+            disabled={isPending}
+            onChange={setFile}
+          />
         </div>
       </ModalBody>
       <ModalFooter>
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={invalid || !changed || isPending} onClick={handleSave}>
+        <Button disabled={file?.documentType === "" || invalid || !changed || isPending} onClick={handleSave}>
           {isPending ? "저장 중…" : "저장하기"}
         </Button>
       </ModalFooter>

@@ -1,4 +1,5 @@
 import { AuthGuard } from "@repo/lib";
+import { HomeroomSetupPrompt } from "@/features/homeroom-setup";
 import { HeaderWithLogout } from "@/features/logout";
 
 export default function MainLayout({
@@ -10,6 +11,7 @@ export default function MainLayout({
     <AuthGuard>
       <HeaderWithLogout />
       {children}
+      <HomeroomSetupPrompt />
     </AuthGuard>
   );
 }

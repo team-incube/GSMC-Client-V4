@@ -15,10 +15,13 @@ import {
 } from "@/entities/academic-grade";
 import type { LanguageExamType } from "./constants";
 
+// documentType이 빈 문자열이면 직접 입력을 고르고 아직 쓰지 않은 상태다.
+export type EvidenceFile = { file: File; documentType: string };
+
 export type ScoreEntry = {
   id: string;
   value: string;
-  file: File;
+  file: EvidenceFile;
   activityDate?: string;
   competitionType?: AwardCompetitionType;
 };
@@ -39,7 +42,7 @@ export function useSubmitScoreMutation() {
     mutationKey: submitScoreKey,
     mutationFn: async ({ categoryType, entries, onEntrySubmitted }: SubmitScoreVariables) => {
       for (const entry of entries) {
-        const fileId = await uploadFile(entry.file);
+        const fileId = await uploadFile(entry.file.file, entry.file.documentType);
         await addScoreWithFile({
           categoryType,
           value: entry.value,
@@ -57,7 +60,7 @@ export function useSubmitScoreMutation() {
 type SubmitLanguageScoreVariables = {
   examType: LanguageExamType;
   examScore: number;
-  file: File;
+  file: EvidenceFile;
   joinAcademy: boolean;
 };
 
@@ -67,7 +70,7 @@ export function useSubmitLanguageScoreMutation() {
   return useMutation({
     mutationKey: submitScoreKey,
     mutationFn: async ({ examType, examScore, file, joinAcademy }: SubmitLanguageScoreVariables) => {
-      const fileId = await uploadFile(file);
+      const fileId = await uploadFile(file.file, file.documentType);
       await addScoreWithFile({
         categoryType: examType,
         value: String(examScore),

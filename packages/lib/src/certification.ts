@@ -21,30 +21,51 @@ export type CertificationCategoryConfig = {
   firstGradeOnly?: boolean;
   // 활동명 없이 제출된 건의 제목. 없으면 서버 카테고리 이름을 쓴다.
   submissionTitle?: string;
+  // 그래프 축처럼 자리가 좁은 곳에서 쓰는 짧은 이름. 없으면 name을 그대로 쓴다.
+  shortName?: string;
 };
 
 export const TOTAL_MAX_SCORE = 100;
 
 export const CERTIFICATION_CATEGORIES: CertificationCategoryConfig[] = [
-  { code: "READING", name: "독서활동", maxScore: 7, apiTypes: ["READ_A_THON"] },
-  { code: "VOLUNTEER", name: "봉사활동", maxScore: 10, apiTypes: ["VOLUNTEER"] },
-  { code: "JOB_SKILL", name: "직업기초능력평가", maxScore: 5, apiTypes: ["NCS"] },
+  { code: "READING", name: "독서활동", maxScore: 7, apiTypes: ["READ_A_THON"], shortName: "독서" },
+  { code: "VOLUNTEER", name: "봉사활동", maxScore: 10, apiTypes: ["VOLUNTEER"], shortName: "봉사" },
+  { code: "JOB_SKILL", name: "직업기초능력평가", maxScore: 5, apiTypes: ["NCS"], shortName: "직업기초" },
   { code: "LICENSE", name: "자격증", maxScore: 14, apiTypes: ["CERTIFICATE"] },
   { code: "TOPCIT", name: "TOPCIT", maxScore: 10, apiTypes: ["TOPCIT"] },
   { code: "LANGUAGE_SCORE", name: "공인점수", maxScore: 10, apiTypes: ["TOEIC", "JPT", "JLPT", "TOEIC_ACADEMY"] },
-  { code: "AWARD", name: "수상경력", maxScore: 10, apiTypes: ["AWARD"] },
+  { code: "AWARD", name: "수상경력", maxScore: 10, apiTypes: ["AWARD"], shortName: "수상" },
   {
     code: "NEWROW_SCHOOL",
     name: "뉴로우스쿨",
     maxScore: 5,
     apiTypes: ["NEWRROW_SCHOOL"],
+    shortName: "뉴로우",
     firstGradeOnly: true,
     submissionTitle: "뉴로우스쿨 참여",
   },
-  { code: "GRADE", name: "교과성적", maxScore: 9, apiTypes: ["ACADEMIC_GRADE"] },
-  { code: "PROJECT", name: "프로젝트 참여", maxScore: 10, apiTypes: ["PROJECT_PARTICIPATION"] },
-  { code: "EXTERNAL_ACTIVITY", name: "외부활동", maxScore: 10, apiTypes: ["EXTERNAL_ACTIVITY"] },
+  { code: "GRADE", name: "교과성적", maxScore: 9, apiTypes: ["ACADEMIC_GRADE"], shortName: "교과" },
+  { code: "PROJECT", name: "프로젝트 참여", maxScore: 10, apiTypes: ["PROJECT_PARTICIPATION"], shortName: "프로젝트" },
+  { code: "EXTERNAL_ACTIVITY", name: "외부활동", maxScore: 10, apiTypes: ["EXTERNAL_ACTIVITY"], shortName: "외부활동" },
 ];
+
+const CATEGORY_NAME = new Map(CERTIFICATION_CATEGORIES.map((category) => [category.code, category.name]));
+
+export function getCategoryName(code: CertificationCategoryCode): string {
+  return CATEGORY_NAME.get(code) ?? code;
+}
+
+// 화면 항목을 서버 CategoryType 하나로 바꾼다. 서버가 하나만 받는 요청에 쓴다.
+export function getPrimaryCategoryType(code: CertificationCategoryCode): string | undefined {
+  // 공인점수는 TOEIC으로 보낸다. apiTypes 순서에 기대지 않도록 직접 지정한다.
+  if (code === "LANGUAGE_SCORE") return "TOEIC";
+  return CERTIFICATION_CATEGORIES.find((category) => category.code === code)?.apiTypes[0];
+}
+
+// 그래프 축처럼 자리가 좁은 곳에서 쓰는 이름. 짧은 이름이 없으면 원래 이름을 쓴다.
+export function shortCategoryName(code: CertificationCategoryCode): string {
+  return CERTIFICATION_CATEGORIES.find((category) => category.code === code)?.shortName ?? getCategoryName(code);
+}
 
 type CategoryScoreGroup = { categoryType: string; recognizedScore: number };
 

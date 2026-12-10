@@ -107,12 +107,12 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
                     href={file.uri}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${file.originalName} 새 창에서 보기`}
+                    aria-label={`${file.displayName} 새 창에서 보기`}
                     className="flex items-center gap-3 rounded-lg border border-line bg-wash px-[17px] py-[13px] transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
                   >
                     <FileTextIcon aria-hidden className="size-[15px] shrink-0 text-soft" />
                     <span className="min-w-0 flex-1 truncate text-[13px] leading-[19.5px] text-body">
-                      {file.originalName}
+                      {file.displayName}
                     </span>
                     <EyeIcon aria-hidden className="size-[13px] shrink-0 text-faint" />
                   </a>
@@ -134,7 +134,7 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
               id="rejection-reason"
               autoFocus
               maxLength={MAX_REASON_LENGTH}
-              placeholder="반려 사유를 입력하세요."
+              placeholder="반려 사유와 보완 방법을 함께 적어 주세요."
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               className="block h-[76.5px] w-full resize-none rounded-md border border-line bg-surface px-[13px] py-[9px] text-base text-body outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint focus:border-brand focus:shadow-[inset_0_0_0_1px_var(--brand)] md:text-[13px] md:leading-[19.5px]"

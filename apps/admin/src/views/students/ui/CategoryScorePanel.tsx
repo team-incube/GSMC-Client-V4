@@ -1,8 +1,9 @@
 "use client";
 
-import { CERTIFICATION_CATEGORIES } from "@repo/lib";
+import { CERTIFICATION_CATEGORIES, shortCategoryName } from "@repo/lib";
 import { EyeIcon, FileTextIcon } from "@repo/ui";
 import { useId, useState } from "react";
+import { ScoreRadarChart } from "./ScoreRadarChart";
 import {
   useStudentCategoryScoresQuery,
   type StudentApprovedScore,
@@ -35,19 +36,33 @@ export function CategoryScorePanel({ memberId, studentName, enabled }: CategoryS
         </p>
       ) : (
         <>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2">
-            {scores
-              ? scores.map((score) => (
-                  <CategoryScoreCard
-                    key={score.code}
-                    score={score}
-                    selected={score.code === selectedCode}
-                    detailId={detailId}
-                    onSelect={() => setSelectedCode(score.code === selectedCode ? null : score.code)}
-                  />
-                ))
-              : CERTIFICATION_CATEGORIES.map((config) => <CategoryScoreCardSkeleton key={config.code} />)}
-          </ul>
+          {/* 그래프로 분포를 보고, 옆에서 항목별 점수를 바로 읽도록 나란히 둔다. */}
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
+            {scores && (
+              <ScoreRadarChart
+                className="mx-auto w-full max-w-[300px] shrink-0 md:mx-0"
+                caption={`${studentName} 학생의 영역별 인정 점수 분포`}
+                items={scores.map((score) => ({
+                  label: shortCategoryName(score.code),
+                  score: score.score,
+                  maxScore: score.maxScore,
+                }))}
+              />
+            )}
+            <ul className="grid flex-1 grid-cols-1 gap-x-6 gap-y-0 sm:grid-cols-2">
+              {scores
+                ? scores.map((score) => (
+                    <CategoryScoreRow
+                      key={score.code}
+                      score={score}
+                      selected={score.code === selectedCode}
+                      detailId={detailId}
+                      onSelect={() => setSelectedCode(score.code === selectedCode ? null : score.code)}
+                    />
+                  ))
+                : CERTIFICATION_CATEGORIES.map((config) => <CategoryScoreRowSkeleton key={config.code} />)}
+            </ul>
+          </div>
           {scores && (
             <div id={detailId} aria-live="polite">
               {selected ? (
@@ -63,14 +78,14 @@ export function CategoryScorePanel({ memberId, studentName, enabled }: CategoryS
   );
 }
 
-type CategoryScoreCardProps = {
+type CategoryScoreRowProps = {
   score: StudentCategoryScore;
   selected: boolean;
   detailId: string;
   onSelect: () => void;
 };
 
-function CategoryScoreCard({ score, selected, detailId, onSelect }: CategoryScoreCardProps) {
+function CategoryScoreRow({ score, selected, detailId, onSelect }: CategoryScoreRowProps) {
   const percent = score.maxScore > 0 ? Math.min(100, (score.score / score.maxScore) * 100) : 0;
 
   return (
@@ -81,26 +96,32 @@ function CategoryScoreCard({ score, selected, detailId, onSelect }: CategoryScor
         aria-pressed={selected}
         aria-controls={detailId}
         aria-label={`${score.name} ${score.score}/${score.maxScore}점, 승인 내역 ${score.approvedScores.length}건 ${selected ? "닫기" : "보기"}`}
-        className={`flex w-full flex-col rounded-lg border bg-surface px-3 py-2.5 text-left transition-colors duration-200 hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
-          selected ? "border-brand shadow-[inset_0_0_0_1px_var(--brand)]" : "border-line"
+        className={`flex w-full flex-col gap-1.5 border-b px-1.5 py-2.5 text-left transition-colors duration-200 hover:bg-wash focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+          selected ? "border-brand" : "border-linesoft"
         }`}
       >
-        <span className="truncate text-[10px] leading-[12.5px] tracking-[0.08em] text-faint">{score.name}</span>
-        <span className="pt-1.5 text-[16px] leading-4 font-semibold text-strong">{score.score}</span>
-        <span className="pt-0.5 text-[10px] leading-[15px] text-faint">/ {score.maxScore}점</span>
-        <div
+        <span className="flex items-baseline justify-between gap-2">
+          <span className={`truncate text-[12px] leading-[18px] ${selected ? "font-medium text-brand" : "text-body"}`}>
+            {score.name}
+          </span>
+          <span className="shrink-0 text-[11px] leading-[16.5px] text-faint">
+            <strong className="text-[13px] leading-[19.5px] font-semibold text-strong">{score.score}</strong> /{" "}
+            {score.maxScore}
+          </span>
+        </span>
+        <span
           role="progressbar"
           aria-label={`${score.name} 점수`}
           aria-valuemin={0}
           aria-valuemax={score.maxScore}
           aria-valuenow={score.score}
-          className="mt-2 h-1 overflow-hidden rounded-full bg-wash"
+          className="block h-1 overflow-hidden rounded-full bg-wash"
         >
-          <div
-            className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out motion-reduce:transition-none"
+          <span
+            className="block h-full rounded-full bg-brand transition-[width] duration-500 ease-out motion-reduce:transition-none"
             style={{ width: `${percent}%` }}
           />
-        </div>
+        </span>
       </button>
     </li>
   );
@@ -169,12 +190,11 @@ function ApprovedScoreItem({ item }: { item: StudentApprovedScore }) {
   );
 }
 
-function CategoryScoreCardSkeleton() {
+function CategoryScoreRowSkeleton() {
   return (
-    <li aria-hidden className="flex h-[85.5px] flex-col gap-2 rounded-lg border border-line bg-surface px-3 py-2.5">
-      <span className="h-2.5 w-3/5 animate-pulse rounded bg-wash" />
-      <span className="h-4 w-6 animate-pulse rounded bg-wash" />
-      <span className="mt-auto h-1 w-full animate-pulse rounded-full bg-wash" />
+    <li aria-hidden className="flex flex-col gap-1.5 border-b border-linesoft px-1.5 py-2.5">
+      <span className="h-3 w-2/5 animate-pulse rounded bg-wash" />
+      <span className="h-1 w-full animate-pulse rounded-full bg-wash" />
     </li>
   );
 }

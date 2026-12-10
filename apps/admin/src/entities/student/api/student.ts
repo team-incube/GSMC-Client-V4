@@ -36,8 +36,8 @@ const SCORES_BY_CATEGORY = `
         activityDate
         competitionType
         submittedCategoryType
-        file { originalName uri }
-        evidence { title content files { originalName uri } }
+        file { displayName uri }
+        evidence { title content files { displayName uri } }
       }
     }
   }

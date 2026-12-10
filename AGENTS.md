@@ -27,6 +27,7 @@ Stack: Next.js 16 (App Router), React 19, Tailwind CSS v4, TanStack Query v5, ax
 npm run dev      # all dev servers
 npm run build
 npm run lint
+npm test         # package tests (node --test, Node 22.18+)
 npx tsc --noEmit -p apps/client   # type check (per app)
 ```
 

@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
+import { useDocumentTypeOptionsQuery } from "@repo/lib";
 import { Button, Input, ModalFooter, ModalHeader, PlusIcon } from "@repo/ui";
 import {
   AWARD_COMPETITION_TYPE_LABEL,
   type AwardCompetitionType,
   type CertificationCategory,
+  type CertificationCategoryCode,
   type ScoreCategoryType,
 } from "@/entities/certification";
 import { EMPTY_DATE, isDateFilled, toActivityDate, type DateParts } from "../lib/format";
 import { SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation, type ScoreEntry } from "../model/submitScore";
+import { useSubmitScoreMutation, type EvidenceFile, type ScoreEntry } from "../model/submitScore";
 import { AwardTypeSelect } from "./AwardTypeSelect";
 import { DateField } from "./DateField";
 import { EntryList, type EntryListItem } from "./EntryList";
@@ -18,6 +20,8 @@ import { FileField } from "./FileField";
 
 // 수상경력과 외부활동은 여러 건을 모아 한 번에 제출하는 같은 흐름이고, 입력 항목과 문구만 다르다.
 export type MultiEntryConfig = {
+  // 서류 종류 선택지를 고르는 화면 항목
+  categoryCode: CertificationCategoryCode;
   categoryType: ScoreCategoryType;
   title: string;
   successMessage: string;
@@ -40,7 +44,7 @@ type Draft = {
   awardType: AwardCompetitionType | null;
   name: string;
   date: DateParts;
-  file: File | null;
+  file: EvidenceFile | null;
 };
 
 const EMPTY_DRAFT: Draft = { awardType: null, name: "", date: EMPTY_DATE, file: null };
@@ -55,7 +59,13 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [dateError, setDateError] = useState(false);
+  const hintId = useId();
+  // 한 건을 추가할 때마다 FileField를 새로 만들어 서류 종류를 기본값으로 되돌린다.
+  const [addedCount, setAddedCount] = useState(0);
   const { mutate, isPending } = useSubmitScoreMutation();
+  // FileField와 같은 쿼리(캐시 공유). 선택지를 못 받으면 파일 칸이 사라지므로 "채우면" 안내를 감춘다.
+  const documentTypes = useDocumentTypeOptionsQuery(config.categoryCode);
+  const optionsFailed = documentTypes.isError && !documentTypes.data;
 
   // 반려된 건은 다시 낼 수 있으니 세지 않는다.
   const submittedCount = category.submissions.filter((submission) => submission.status !== "REJECTED").length;
@@ -67,7 +77,14 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
     (!config.withAwardType || draft.awardType !== null) &&
     draft.name.trim() !== "" &&
     isDateFilled(draft.date) &&
-    draft.file !== null;
+    !!draft.file?.documentType;
+
+  // 입력만 채우고 "추가하기"를 누르지 않아 "제출하기"가 안 눌린다는 문의가 있어, 지금 무엇을 해야 하는지 적어 준다.
+  const hint: { text: string; urgent: boolean } = !canAddMore
+    ? { text: `최대 ${maxCount}${config.countUnit}까지 제출할 수 있습니다.`, urgent: false }
+    : draftFilled
+      ? { text: '입력한 내용은 "추가하기"를 눌러 아래 목록에 넣어야 제출됩니다.', urgent: true }
+      : { text: optionsFailed ? "" : '모든 칸을 채우면 "추가하기"를 누를 수 있습니다.', urgent: false };
 
   const updateDraft = (patch: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
@@ -92,11 +109,12 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
         title: name,
         description: competitionType
           ? `${AWARD_COMPETITION_TYPE_LABEL[competitionType]} · ${date}`
-          : `${date} · ${draft.file!.name}`,
+          : `${date} · ${draft.file!.file.name}`,
         points: config.showEntryPoints ? pointsPerEntry : undefined,
       },
     ]);
     setDraft({ ...EMPTY_DRAFT, awardType: draft.awardType });
+    setAddedCount((prev) => prev + 1);
   };
 
   const handleSubmit = () => {
@@ -165,6 +183,8 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             )}
           </div>
           <FileField
+            key={addedCount}
+            categoryCode={config.categoryCode}
             placeholder={config.filePlaceholder}
             file={draft.file}
             disabled={isPending}
@@ -174,24 +194,27 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             type="button"
             disabled={!draftFilled || !canAddMore || isPending}
             onClick={handleAdd}
+            aria-describedby={hintId}
             className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-line text-[13px] leading-[19.5px] font-medium text-body transition-colors hover:bg-wash disabled:pointer-events-none disabled:opacity-50"
           >
             <PlusIcon aria-hidden="true" className="size-3.25" />
             추가하기
           </button>
-          {!canAddMore && (
-            <p className="text-[12px] leading-[18px] text-soft">
-              최대 {maxCount}
-              {config.countUnit}까지 제출할 수 있습니다.
-            </p>
-          )}
+          <p
+            id={hintId}
+            aria-live="polite"
+            className={`text-[12px] leading-[18px] break-keep ${hint.urgent ? "text-caution" : "text-soft"}`}
+          >
+            {hint.text}
+          </p>
         </div>
       </div>
       <ModalFooter>
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={entries.length === 0 || isPending} onClick={handleSubmit}>
+        {/* 다 채운 입력이 목록에 들어가지 않은 채로 제출돼 조용히 사라지는 걸 막는다. 막힌 이유는 "추가하기" 아래 안내가 알려 준다. */}
+        <Button disabled={entries.length === 0 || (draftFilled && canAddMore) || isPending} onClick={handleSubmit}>
           {isPending
             ? "제출 중…"
             : entries.length > 0

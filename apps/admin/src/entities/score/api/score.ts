@@ -20,8 +20,8 @@ const PENDING_SCORES = `
           competitionType
           submittedCategoryType
           dgProjectId
-          file { originalName uri }
-          evidence { title content files { originalName uri } }
+          file { displayName uri }
+          evidence { title content files { displayName uri } }
         }
       }
       totalPages
