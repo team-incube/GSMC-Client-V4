@@ -15,7 +15,14 @@ function getListStyle(button: HTMLElement): CSSProperties {
   const rect = button.getBoundingClientRect();
   const spaceBelow = window.innerHeight - rect.bottom - LIST_GAP;
   const openUp = spaceBelow < LIST_MAX_HEIGHT && rect.top > spaceBelow;
+  // 목록이 고정 헤더를 덮지 않도록 겹치는 윗부분을 잘라 낸다(그림자는 남긴다). 모달 안에서는 자르지 않는다.
+  // shortcut: 페이지의 첫 <header>를 고정 헤더로 본다. 헤더 구조가 바뀌면 높이를 넘겨받는다.
+  const headerBottom = button.closest('[role="dialog"]')
+    ? 0
+    : (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0);
+  const hidden = openUp ? 0 : Math.max(0, headerBottom - rect.bottom - LIST_GAP);
   return {
+    clipPath: `inset(${hidden}px -100vw -100vw -100vw)`,
     left: rect.left,
     width: rect.width,
     maxHeight: Math.min(LIST_MAX_HEIGHT, (openUp ? rect.top : spaceBelow) - LIST_GAP),
@@ -175,7 +182,7 @@ export function Select<T extends string>({
             role="listbox"
             aria-label={label}
             style={listStyle}
-            className="pointer-events-auto fixed z-50 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
+            className="pointer-events-auto fixed z-50 overflow-y-auto rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
           >
             {options.map((type, index) => (
               <li
