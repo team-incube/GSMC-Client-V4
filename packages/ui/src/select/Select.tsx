@@ -212,6 +212,8 @@ export function Select<T extends string>({
             role="listbox"
             aria-label={label}
             style={listStyle}
+            // 모달은 document에서 모달 밖의 휠을 막아 스크롤을 잠근다. body에 띄운 목록은 모달 밖이라, 휠이 document까지 가지 않게 멈춰 목록이 스크롤되게 한다.
+            onWheel={(event) => event.stopPropagation()}
             className="pointer-events-auto absolute overflow-y-auto overscroll-contain rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
           >
             {options.map((type, index) => (
