@@ -7,8 +7,9 @@ export const documentKeys = {
   list: (filter: EvidenceDocumentFilter) => [...documentKeys.all, "list", filter] as const,
 };
 
-export function useEvidenceDocumentsQuery(filter: EvidenceDocumentFilter) {
+export function useEvidenceDocumentsQuery(filter: EvidenceDocumentFilter, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled,
     queryKey: documentKeys.list(filter),
     queryFn: () => fetchEvidenceDocuments(filter),
     placeholderData: (previous) => previous,

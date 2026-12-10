@@ -3,6 +3,7 @@
 import { CERTIFICATION_CATEGORIES, getCategoryName } from "@repo/lib";
 import { FilterResetButton, FilterSelect } from "@repo/ui";
 import { useState } from "react";
+import { type HomeroomClass, useHomeroomDefault } from "@/entities/member";
 import { type RankingCriterion, type RankingParams, useRankingQuery } from "@/entities/ranking";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
 import { RankingTable } from "./RankingTable";
@@ -22,13 +23,29 @@ const INITIAL_PARAMS: RankingParams = { grade: 1, classNumber: null, criterion: 
 
 export function RankingPage() {
   const [params, setParams] = useState(INITIAL_PARAMS);
-  const { data: entries, isError, isPlaceholderData, refetch } = useRankingQuery(params);
   const criteria = criteriaOf(params.grade);
 
-  const changeGrade = (grade: number) => {
-    const criterion = criteriaOf(grade).includes(params.criterion) ? params.criterion : "TOTAL";
-    setParams({ ...params, grade, criterion });
-  };
+  // 새 학년에 없는 기준을 보고 있었다면 총점으로 되돌린다.
+  const withGrade = (current: RankingParams, grade: number): RankingParams => ({
+    ...current,
+    grade,
+    criterion: criteriaOf(grade).includes(current.criterion) ? current.criterion : "TOTAL",
+  });
+  const changeGrade = (grade: number) => setParams(withGrade(params, grade));
+
+  // 순위는 학년이 꼭 있어야 해서 담임이 아니면 기본 학년을 쓴다.
+  const withHomeroom = (current: RankingParams, { grade, classNumber }: HomeroomClass): RankingParams => ({
+    ...withGrade(current, grade ?? INITIAL_PARAMS.grade),
+    classNumber,
+  });
+  const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
+    setParams((current) => withHomeroom(current, next)),
+  );
+  const resetParams = withHomeroom(INITIAL_PARAMS, homeroomClass);
+
+  const { data: entries, isError, isPlaceholderData, refetch } = useRankingQuery(params, {
+    enabled: !isHomeroomPending,
+  });
 
   const scopeLabel = `${params.grade}학년${params.classNumber == null ? " 전체" : ` ${params.classNumber}반`}`;
   const criterionLabel = criterionLabelOf(params.criterion);
@@ -71,11 +88,11 @@ export function RankingPage() {
         </div>
         <FilterResetButton
           disabled={
-            params.grade === INITIAL_PARAMS.grade &&
-            params.classNumber === INITIAL_PARAMS.classNumber &&
-            params.criterion === INITIAL_PARAMS.criterion
+            params.grade === resetParams.grade &&
+            params.classNumber === resetParams.classNumber &&
+            params.criterion === resetParams.criterion
           }
-          onClick={() => setParams(INITIAL_PARAMS)}
+          onClick={() => setParams(resetParams)}
         />
       </div>
 
