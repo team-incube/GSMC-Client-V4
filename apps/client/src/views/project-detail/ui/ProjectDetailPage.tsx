@@ -44,7 +44,7 @@ export function ProjectDetailPage({ projectId, fromMain }: ProjectDetailPageProp
           <ParticipantList participants={project.participants} />
           {canWriteProject(project.status) && (
             <Link
-              href={`/projects/${project.id}/write`}
+              href={`/projects/${project.id}/write${fromMain ? "?from=main" : ""}`}
               className={buttonClassName({ variant: "secondary", size: "lg", className: "w-full" })}
             >
               <PencilIcon aria-hidden="true" className="size-[13px]" />
