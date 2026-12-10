@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { useMyHomeroomQuery } from "@/entities/member";
+import { useHomeroomDefault } from "@/entities/member";
 import { usePendingRequestTimesQuery } from "@/entities/score";
 import { useStudentsQuery } from "@/entities/student";
 import { ExportScoreSheetButton } from "@/features/export-score-sheet";
@@ -13,16 +13,10 @@ import { StudentTable } from "./StudentTable";
 export function StudentsPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
 
-  // 담임 학급이 정해지거나 바뀌면 그 반을 기본으로 보여 준다. 조회에 실패해도 전체 학생은 볼 수 있다.
-  const { data: myHomeroom, isPending: isHomeroomPending } = useMyHomeroomQuery();
-  const homeroom = myHomeroom?.homeroom ?? null;
-  const homeroomKey = homeroom ? `${homeroom.grade}-${homeroom.classNumber}` : null;
-  const [appliedHomeroomKey, setAppliedHomeroomKey] = useState<string | null>(null);
-  if (homeroomKey !== appliedHomeroomKey) {
-    setAppliedHomeroomKey(homeroomKey);
+  const { homeroom, isHomeroomPending } = useHomeroomDefault((next) =>
     // '해당 없음'으로 바뀌면 이전 반 선택을 풀어 직접 고르게 한다.
-    setFilter({ ...filter, grade: homeroom?.grade ?? null, classNumber: homeroom?.classNumber ?? null });
-  }
+    setFilter((current) => ({ ...current, grade: next?.grade ?? null, classNumber: next?.classNumber ?? null })),
+  );
 
   // 필터를 바꾸면 새 결과가 올 때까지 이전 결과를 placeholder로 보여 준다. 그동안은 갱신 중으로 표시한다.
   const { data: students, isError, isPlaceholderData, refetch } = useStudentsQuery({

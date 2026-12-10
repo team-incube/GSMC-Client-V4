@@ -7,8 +7,9 @@ const selectPendingScores = (items: PendingScoreItemDto[]) => ({
   scores: toPendingScores(items),
 });
 
-export function usePendingScoresQuery(filter: Filter) {
+export function usePendingScoresQuery(filter: Filter, { enabled }: { enabled: boolean }) {
   return useQuery({
+    enabled,
     ...pendingScoreItemsQueryOptions(filter),
     select: selectPendingScores,
     placeholderData: (previous) => previous,
