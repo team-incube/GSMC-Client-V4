@@ -1,11 +1,10 @@
 import { useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
-import { CloseIcon, Input, UploadIcon } from "@repo/ui";
+import { CloseIcon, Input, UploadIcon, Select } from "@repo/ui";
 import { CUSTOM_DOCUMENT_TYPE, useDocumentTypeOptionsQuery } from "@repo/lib";
 import type { CertificationCategoryCode } from "@/entities/certification";
 import { MAX_FILE_SIZE_BYTES } from "@/entities/file";
 import type { EvidenceFile } from "../model/submitScore";
-import { Select } from "./Select";
 
 type FileFieldProps = {
   // 서류 종류 선택지를 고르는 데 쓴다.

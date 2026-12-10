@@ -1,10 +1,12 @@
+"use client";
+
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDownIcon } from "@repo/ui";
+import { ChevronDownIcon } from "../icons/ChevronDownIcon";
 
 // 목록과 버튼 사이 간격(mt-1)과 목록 최대 높이
 const LIST_GAP = 4;
-const LIST_MAX_HEIGHT = 280;
+const LIST_MAX_HEIGHT = 400;
 
 // 모달 본문은 넘치는 부분을 잘라내므로, 목록은 body에 띄우고 버튼 위치에 맞춰 고정한다.
 // 아래 공간이 모자라면 위로 펼친다.
@@ -30,6 +32,10 @@ type SelectProps<T extends string> = {
   value: T | null;
   onChange: (value: T) => void;
   disabled?: boolean;
+  // 버튼에 고른 값 대신 다른 글자를 보일 때 넘긴다(예: 필터의 '전체' → 항목 이름).
+  triggerText?: string;
+  // 고른 항목에 체크 표시를 한다.
+  showCheck?: boolean;
 };
 
 export function Select<T extends string>({
@@ -40,6 +46,8 @@ export function Select<T extends string>({
   value,
   onChange,
   disabled,
+  triggerText,
+  showCheck,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -83,6 +91,21 @@ export function Select<T extends string>({
     };
   }, [open]);
 
+  const showActive = (index: number) => document.getElementById(`${listId}-${index}`)?.scrollIntoView({ block: "nearest" });
+
+  // 목록이 열리면 고른 항목이 보이게 한다.
+  const isListShown = open && listStyle != null;
+  useEffect(() => {
+    if (isListShown) showActive(activeIndex);
+    // 열릴 때 한 번만 맞춘다. 이후 이동은 키 입력에서 처리한다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isListShown]);
+
+  const moveActive = (index: number) => {
+    setActiveIndex(index);
+    showActive(index);
+  };
+
   const openList = () => {
     setActiveIndex(value ? options.indexOf(value) : 0);
     setOpen(true);
@@ -103,10 +126,10 @@ export function Select<T extends string>({
     }
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((index) => Math.min(index + 1, options.length - 1));
+      moveActive(Math.min(activeIndex + 1, options.length - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((index) => Math.max(index - 1, 0));
+      moveActive(Math.max(activeIndex - 1, 0));
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       select(activeIndex);
@@ -134,7 +157,7 @@ export function Select<T extends string>({
         }`}
       >
         <span className={`truncate ${value ? "" : "text-faint"}`}>
-          {value ? getOptionLabel(value) : placeholder}
+          {triggerText ?? (value ? getOptionLabel(value) : placeholder)}
         </span>
         <ChevronDownIcon
           aria-hidden="true"
@@ -151,7 +174,7 @@ export function Select<T extends string>({
             role="listbox"
             aria-label={label}
             style={listStyle}
-            className="pointer-events-auto fixed z-50 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg"
+            className="pointer-events-auto fixed z-50 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
           >
             {options.map((type, index) => (
               <li
@@ -168,6 +191,11 @@ export function Select<T extends string>({
                 } ${index === activeIndex ? "bg-wash" : ""}`}
               >
                 {getOptionLabel(type)}
+                {showCheck && type === value && (
+                  <span aria-hidden="true" className="float-right text-branddark">
+                    ✓
+                  </span>
+                )}
               </li>
             ))}
           </ul>,

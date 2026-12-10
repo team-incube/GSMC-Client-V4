@@ -1,9 +1,9 @@
+import { Select } from "@repo/ui";
 import {
   AWARD_COMPETITION_TYPES,
   AWARD_COMPETITION_TYPE_LABEL,
   type AwardCompetitionType,
 } from "@/entities/certification";
-import { Select } from "./Select";
 
 type AwardTypeSelectProps = {
   // 아직 고르지 않았으면 null
