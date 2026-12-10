@@ -203,7 +203,7 @@ export function Select<T extends string>({
             role="listbox"
             aria-label={label}
             style={listStyle}
-            className="pointer-events-auto fixed z-50 overflow-y-auto rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
+            className="pointer-events-auto fixed z-popover overflow-y-auto rounded-md border border-line bg-surface shadow-lg [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
           >
             {options.map((type, index) => (
               <li
