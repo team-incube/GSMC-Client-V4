@@ -3,7 +3,7 @@
 import { CERTIFICATION_CATEGORIES, getCategoryName } from "@repo/lib";
 import { FilterResetButton, FilterSelect } from "@repo/ui";
 import { useState } from "react";
-import { useHomeroomDefault } from "@/entities/member";
+import { type HomeroomClass, useHomeroomDefault } from "@/entities/member";
 import { type RankingCriterion, type RankingParams, useRankingQuery } from "@/entities/ranking";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
 import { RankingTable } from "./RankingTable";
@@ -33,13 +33,15 @@ export function RankingPage() {
   });
   const changeGrade = (grade: number) => setParams(withGrade(params, grade));
 
-  const { homeroom, isHomeroomPending } = useHomeroomDefault((next) =>
-    setParams((current) => ({
-      ...withGrade(current, next?.grade ?? INITIAL_PARAMS.grade),
-      classNumber: next?.classNumber ?? null,
-    })),
+  // 순위는 학년이 꼭 있어야 해서 담임이 아니면 기본 학년을 쓴다.
+  const withHomeroom = (current: RankingParams, { grade, classNumber }: HomeroomClass): RankingParams => ({
+    ...withGrade(current, grade ?? INITIAL_PARAMS.grade),
+    classNumber,
+  });
+  const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
+    setParams((current) => withHomeroom(current, next)),
   );
-  const resetParams: RankingParams = { ...INITIAL_PARAMS, ...homeroom };
+  const resetParams = withHomeroom(INITIAL_PARAMS, homeroomClass);
 
   const { data: entries, isError, isPlaceholderData, refetch } = useRankingQuery(params, {
     enabled: !isHomeroomPending,

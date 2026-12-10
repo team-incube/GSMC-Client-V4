@@ -29,15 +29,10 @@ const INITIAL_FILTER: EvidenceDocumentFilter = {
 
 export function DocumentsPage() {
   const [filter, setFilter] = useState<EvidenceDocumentFilter>(INITIAL_FILTER);
-  const { homeroom, isHomeroomPending } = useHomeroomDefault((next) =>
-    setFilter((current) => ({
-      ...current,
-      grade: next?.grade ?? null,
-      classNumber: next?.classNumber ?? null,
-      page: 1,
-    })),
+  const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
+    setFilter((current) => ({ ...current, ...next, page: 1 })),
   );
-  const resetFilter: EvidenceDocumentFilter = { ...INITIAL_FILTER, ...homeroom };
+  const resetFilter: EvidenceDocumentFilter = { ...INITIAL_FILTER, ...homeroomClass };
 
   const { data, isError, isPlaceholderData, refetch } = useEvidenceDocumentsQuery(filter, {
     enabled: !isHomeroomPending,

@@ -12,8 +12,8 @@ export function ReviewRequestPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
   const [selected, setSelected] = useState<PendingScore | null>(null);
 
-  const { homeroom, isHomeroomPending } = useHomeroomDefault((next) =>
-    setFilter((current) => ({ ...current, grade: next?.grade ?? null, classNumber: next?.classNumber ?? null })),
+  const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
+    setFilter((current) => ({ ...current, ...next })),
   );
 
   const { data, isError, isPlaceholderData, refetch } = usePendingScoresQuery(
@@ -45,7 +45,7 @@ export function ReviewRequestPage() {
           filter={filter}
           onFilterChange={setFilter}
           showSort={false}
-          resetFilter={{ ...INITIAL_FILTER, grade: homeroom?.grade ?? null, classNumber: homeroom?.classNumber ?? null }}
+          resetFilter={{ ...INITIAL_FILTER, ...homeroomClass }}
         />
       </div>
 

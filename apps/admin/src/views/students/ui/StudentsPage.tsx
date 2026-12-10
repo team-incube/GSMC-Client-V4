@@ -13,9 +13,9 @@ import { StudentTable } from "./StudentTable";
 export function StudentsPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
 
-  const { homeroom, isHomeroomPending } = useHomeroomDefault((next) =>
+  const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
     // '해당 없음'으로 바뀌면 이전 반 선택을 풀어 직접 고르게 한다.
-    setFilter((current) => ({ ...current, grade: next?.grade ?? null, classNumber: next?.classNumber ?? null })),
+    setFilter((current) => ({ ...current, ...next })),
   );
 
   // 필터를 바꾸면 새 결과가 올 때까지 이전 결과를 placeholder로 보여 준다. 그동안은 갱신 중으로 표시한다.
@@ -62,7 +62,7 @@ export function StudentsPage() {
           filter={filter}
           onFilterChange={setFilter}
           // 담임이면 초기화해도 우리 반으로 돌아온다.
-          resetFilter={{ ...INITIAL_FILTER, grade: homeroom?.grade ?? null, classNumber: homeroom?.classNumber ?? null }}
+          resetFilter={{ ...INITIAL_FILTER, ...homeroomClass }}
         />
       </div>
 
