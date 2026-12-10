@@ -1,11 +1,10 @@
 "use client";
 
 import { CERTIFICATION_CATEGORIES, getCategoryName } from "@repo/lib";
+import { FilterResetButton, FilterSelect } from "@repo/ui";
 import { useState } from "react";
 import { type RankingCriterion, type RankingParams, useRankingQuery } from "@/entities/ranking";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
-import { ChipGroup } from "@/shared/ui";
-import { CriterionSelect } from "./CriterionSelect";
 import { RankingTable } from "./RankingTable";
 
 const criterionLabelOf = (criterion: RankingCriterion) =>
@@ -19,8 +18,10 @@ const criteriaOf = (grade: number): RankingCriterion[] => [
   ),
 ];
 
+const INITIAL_PARAMS: RankingParams = { grade: 1, classNumber: null, criterion: "TOTAL" };
+
 export function RankingPage() {
-  const [params, setParams] = useState<RankingParams>({ grade: 1, classNumber: null, criterion: "TOTAL" });
+  const [params, setParams] = useState(INITIAL_PARAMS);
   const { data: entries, isError, isPlaceholderData, refetch } = useRankingQuery(params);
   const criteria = criteriaOf(params.grade);
 
@@ -41,30 +42,34 @@ export function RankingPage() {
         )}
       </div>
 
-      <div className="flex flex-col gap-5 pt-6">
-        <div className="flex flex-wrap gap-x-10 gap-y-5">
-          <ChipGroup
+      <div className="flex flex-col items-start gap-3 pt-6">
+        <div className="flex flex-wrap gap-3">
+          <FilterSelect
             label="학년"
+            required
             options={GRADE_OPTIONS}
             getLabel={(grade) => `${grade}학년`}
-            allowDeselect={false}
             value={params.grade}
             onChange={changeGrade}
           />
-          <ChipGroup
-            label="반 (선택하지 않으면 학년 전체)"
+          <FilterSelect
+            label="반"
             options={CLASS_OPTIONS}
             getLabel={(classNumber) => `${classNumber}반`}
             value={params.classNumber}
             onChange={(classNumber) => setParams({ ...params, classNumber })}
           />
+          <FilterSelect
+            label="기준"
+            required
+            wide
+            options={criteria}
+            getLabel={criterionLabelOf}
+            value={params.criterion}
+            onChange={(criterion) => setParams({ ...params, criterion })}
+          />
         </div>
-        <CriterionSelect
-          options={criteria}
-          getLabel={criterionLabelOf}
-          value={params.criterion}
-          onChange={(criterion) => setParams({ ...params, criterion })}
-        />
+        <FilterResetButton onClick={() => setParams(INITIAL_PARAMS)} />
       </div>
 
       <div className="pt-6">

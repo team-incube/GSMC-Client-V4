@@ -7,11 +7,10 @@ import {
   getCategoryName,
   useDocumentTypeOptionsQuery,
 } from "@repo/lib";
-import { Button } from "@repo/ui";
+import { Button, FilterResetButton, FilterSelect } from "@repo/ui";
 import { useState } from "react";
 import { type EvidenceDocumentFilter, useEvidenceDocumentsQuery } from "@/entities/document";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
-import { ChipGroup } from "@/shared/ui";
 import { DocumentTable } from "./DocumentTable";
 
 // 증빙 파일을 내는 카테고리만 고를 수 있다.
@@ -44,9 +43,9 @@ export function DocumentsPage() {
         )}
       </div>
 
-      <div className="flex flex-col gap-5 pt-6">
-        <div className="flex flex-wrap gap-x-10 gap-y-5">
-          <ChipGroup
+      <div className="flex flex-col items-start gap-3 pt-6">
+        <div className="flex flex-wrap gap-3">
+          <FilterSelect
             label="학년"
             options={GRADE_OPTIONS}
             getLabel={(grade) => `${grade}학년`}
@@ -54,32 +53,34 @@ export function DocumentsPage() {
             // 학년을 바꾸거나 풀면 반 선택도 푼다.
             onChange={(grade) => updateFilter({ grade, classNumber: null })}
           />
-          {filter.grade != null && (
-            <ChipGroup
-              label="반"
-              options={CLASS_OPTIONS}
-              getLabel={(classNumber) => `${classNumber}반`}
-              value={filter.classNumber}
-              onChange={(classNumber) => updateFilter({ classNumber })}
+          <FilterSelect
+            label="반"
+            options={CLASS_OPTIONS}
+            getLabel={(classNumber) => `${classNumber}반`}
+            value={filter.classNumber}
+            disabled={filter.grade == null}
+            onChange={(classNumber) => updateFilter({ classNumber })}
+          />
+          <FilterSelect<CertificationCategoryCode>
+            label="카테고리"
+            wide
+            options={CATEGORY_OPTIONS}
+            getLabel={getCategoryName}
+            value={filter.categoryCode}
+            onChange={(categoryCode) => updateFilter({ categoryCode, documentType: null })}
+          />
+          {documentTypes.length > 1 && (
+            <FilterSelect
+              label="서류 종류"
+              wide
+              options={documentTypes}
+              getLabel={(documentType) => documentType}
+              value={filter.documentType}
+              onChange={(documentType) => updateFilter({ documentType })}
             />
           )}
         </div>
-        <ChipGroup<CertificationCategoryCode>
-          label="카테고리"
-          options={CATEGORY_OPTIONS}
-          getLabel={getCategoryName}
-          value={filter.categoryCode}
-          onChange={(categoryCode) => updateFilter({ categoryCode, documentType: null })}
-        />
-        {documentTypes.length > 1 && (
-          <ChipGroup
-            label="서류 종류"
-            options={documentTypes}
-            getLabel={(documentType) => documentType}
-            value={filter.documentType}
-            onChange={(documentType) => updateFilter({ documentType })}
-          />
-        )}
+        <FilterResetButton onClick={() => setFilter(INITIAL_FILTER)} />
       </div>
 
       <div className="pt-6">

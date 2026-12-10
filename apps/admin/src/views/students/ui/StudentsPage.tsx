@@ -64,7 +64,12 @@ export function StudentsPage() {
       </div>
 
       <div className="pt-6">
-        <StudentFilterBar filter={filter} onFilterChange={setFilter} />
+        <StudentFilterBar
+          filter={filter}
+          onFilterChange={setFilter}
+          // 담임이면 초기화해도 우리 반으로 돌아온다.
+          resetFilter={{ ...INITIAL_FILTER, grade: homeroom?.grade ?? null, classNumber: homeroom?.classNumber ?? null }}
+        />
       </div>
 
       {filter.sort === "request" && isRequestTimesError && !isFetchingRequestTimes && (
