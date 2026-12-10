@@ -9,6 +9,7 @@ import {
 } from "@repo/lib";
 import { Button, FilterResetButton, FilterSelect } from "@repo/ui";
 import { useState } from "react";
+import { useHomeroomDefault } from "@/entities/member";
 import { type EvidenceDocumentFilter, useEvidenceDocumentsQuery } from "@/entities/document";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
 import { DocumentTable } from "./DocumentTable";
@@ -28,7 +29,14 @@ const INITIAL_FILTER: EvidenceDocumentFilter = {
 
 export function DocumentsPage() {
   const [filter, setFilter] = useState<EvidenceDocumentFilter>(INITIAL_FILTER);
-  const { data, isError, isPlaceholderData, refetch } = useEvidenceDocumentsQuery(filter);
+  const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
+    setFilter((current) => ({ ...current, ...next, page: 1 })),
+  );
+  const resetFilter: EvidenceDocumentFilter = { ...INITIAL_FILTER, ...homeroomClass };
+
+  const { data, isError, isPlaceholderData, refetch } = useEvidenceDocumentsQuery(filter, {
+    enabled: !isHomeroomPending,
+  });
 
   // 조건이 바뀌면 첫 페이지부터 본다.
   const updateFilter = (patch: Partial<EvidenceDocumentFilter>) => setFilter({ ...filter, ...patch, page: 1 });
@@ -81,8 +89,13 @@ export function DocumentsPage() {
           )}
         </div>
         <FilterResetButton
-          disabled={!filter.grade && !filter.classNumber && !filter.categoryCode && !filter.documentType}
-          onClick={() => setFilter(INITIAL_FILTER)}
+          disabled={
+            filter.grade === resetFilter.grade &&
+            filter.classNumber === resetFilter.classNumber &&
+            !filter.categoryCode &&
+            !filter.documentType
+          }
+          onClick={() => setFilter(resetFilter)}
         />
       </div>
 
