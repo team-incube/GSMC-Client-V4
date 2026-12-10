@@ -78,30 +78,18 @@ export function Select<T extends string>({
 
   useLayoutEffect(() => {
     if (!open) return;
-    // 처음 위치는 openList에서 잡는다. 이 함수는 창 크기가 바뀔 때만 쓴다.
+    // 처음 위치는 openList에서 잡는다. 이 함수는 창 크기가 바뀌거나 안쪽 영역이 스크롤될 때 쓴다.
     const updatePosition = () => {
       if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
     };
-    // 스크롤하면 네이티브 select처럼 닫는다. 목록 안의 스크롤은 둔다.
-    // 휠은 첫 입력을 막고 닫기만 한다. 페이지가 먼저 움직이면 목록이 같이 밀리다 사라져 보인다.
-    const closeOnWheel = (event: WheelEvent) => {
-      const list = listRef.current;
-      // 스크롤되는 목록 안의 휠은 목록만 움직인다(overscroll-contain이라 페이지로 넘어가지 않는다).
-      if (list?.contains(event.target as Node) && list.scrollHeight > list.clientHeight) return;
-      // Ctrl+휠(터치패드 핀치 포함)은 화면 확대라 막지 않는다. 페이지가 스크롤되지 않으니 목록만 닫는다.
-      if (!event.ctrlKey) event.preventDefault();
-      setOpen(false);
+    // 페이지 스크롤은 absolute인 목록이 알아서 따라간다. 모달 본문처럼 안쪽 영역이 스크롤될 때만 다시 맞춘다.
+    const followInnerScroll = (event: Event) => {
+      if (event.target !== document && !listRef.current?.contains(event.target as Node)) updatePosition();
     };
-    // 스크롤바 끌기·키보드처럼 휠이 아닌 스크롤은 움직인 뒤에야 알 수 있어 그때 닫는다.
-    const closeOnScroll = (event: Event) => {
-      if (!listRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    window.addEventListener("wheel", closeOnWheel, { capture: true, passive: false });
-    window.addEventListener("scroll", closeOnScroll, true);
+    window.addEventListener("scroll", followInnerScroll, true);
     window.addEventListener("resize", updatePosition);
     return () => {
-      window.removeEventListener("wheel", closeOnWheel, { capture: true });
-      window.removeEventListener("scroll", closeOnScroll, true);
+      window.removeEventListener("scroll", followInnerScroll, true);
       window.removeEventListener("resize", updatePosition);
     };
   }, [open]);
