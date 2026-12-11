@@ -15,10 +15,22 @@ function getHeaderBottom(button: HTMLElement) {
   return document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0;
 }
 
+// 버튼이 모달 본문처럼 스크롤되는 영역 밖으로 완전히 밀려났는지. 페이지 스크롤은 보지 않는다.
+function isClipped(button: HTMLElement) {
+  const rect = button.getBoundingClientRect();
+  for (let el = button.parentElement; el && el !== document.body; el = el.parentElement) {
+    if (getComputedStyle(el).overflowY === "visible") continue;
+    const box = el.getBoundingClientRect();
+    if (rect.bottom <= box.top || rect.top >= box.bottom) return true;
+  }
+  return false;
+}
+
 // 모달 본문은 넘치는 부분을 잘라내므로, 목록은 body에 띄운다. 아래 공간이 모자라면 위로 펼친다.
 // 문서 기준 좌표(absolute)로 버튼 자리에 붙여, 페이지를 스크롤해도 브라우저가 페이지와 한 덩어리로 움직인다(JS로 따라가면 한 프레임씩 늦는다).
 // body와 html에 position·transform이 없다는 전제다. 생기면 좌표 기준이 달라져 목록이 어긋난다.
-function getListStyle(button: HTMLElement): CSSProperties {
+// keep을 넘기면 펼친 방향과 높이는 그대로 두고 자리만 옮긴다.
+function getListStyle(button: HTMLElement, keep?: CSSProperties): CSSProperties {
   const rect = button.getBoundingClientRect();
   const headerBottom = getHeaderBottom(button);
   // 포커스한 채 스크롤해 버튼이 화면 밖(헤더 위·화면 아래)에 있어도 Enter로 열 수 있으므로, 목록은 보이는 영역 안에 붙인다.
@@ -28,14 +40,16 @@ function getListStyle(button: HTMLElement): CSSProperties {
   const spaceBelow = window.innerHeight - bottom - LIST_GAP;
   // 위로 펼칠 때는 헤더 아래까지만 쓴다.
   const spaceAbove = top - headerBottom - LIST_GAP;
-  const openUp = spaceBelow < LIST_MAX_HEIGHT && spaceAbove > spaceBelow;
+  const openUp = keep ? keep.transform !== undefined : spaceBelow < LIST_MAX_HEIGHT && spaceAbove > spaceBelow;
   return {
     left: rect.left + window.scrollX,
     width: rect.width,
-    maxHeight: Math.min(LIST_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow - LIST_GAP),
+    maxHeight: keep?.maxHeight ?? Math.min(LIST_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow - LIST_GAP),
     // 위로 펼칠 때는 버튼 위쪽에 목록 아래 끝을 맞춘다.
     top: (openUp ? top - LIST_GAP : bottom + LIST_GAP) + window.scrollY,
     transform: openUp ? "translateY(-100%)" : undefined,
+    // 닫지 않고 숨겨 두었다가, 버튼이 다시 보이면 함께 보여 준다.
+    visibility: isClipped(button) ? "hidden" : undefined,
     // 페이지에서는 헤더 밑으로 들어가게 헤더보다 낮게, 모달 안에서는 모달 위에 둔다.
     zIndex: button.closest('[role="dialog"]') ? "var(--z-index-popover)" : "calc(var(--z-index-header) - 1)",
   };
@@ -78,13 +92,15 @@ export function Select<T extends string>({
 
   useLayoutEffect(() => {
     if (!open) return;
-    // 처음 위치는 openList에서 잡는다. 이 함수는 창 크기가 바뀌거나 안쪽 영역이 스크롤될 때 쓴다.
+    // 처음 위치는 openList에서 잡는다. 이 함수는 창 크기가 바뀔 때만 쓴다.
     const updatePosition = () => {
       if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
     };
     // 페이지 스크롤은 absolute인 목록이 알아서 따라간다. 모달 본문처럼 안쪽 영역이 스크롤될 때만 다시 맞춘다.
     const followInnerScroll = (event: Event) => {
-      if (event.target !== document && !listRef.current?.contains(event.target as Node)) updatePosition();
+      const button = buttonRef.current;
+      if (!button || event.target === document || listRef.current?.contains(event.target as Node)) return;
+      setListStyle((current) => getListStyle(button, current));
     };
     window.addEventListener("scroll", followInnerScroll, true);
     window.addEventListener("resize", updatePosition);
@@ -135,7 +151,12 @@ export function Select<T extends string>({
   const openList = () => {
     setActiveIndex(value ? options.indexOf(value) : 0);
     // 지난번 위치가 남아 있으면 첫 화면이 그 자리에 그려지고, 고른 항목을 보이려는 scrollIntoView가 페이지를 그쪽으로 스크롤한다.
-    if (buttonRef.current) setListStyle(getListStyle(buttonRef.current));
+    const button = buttonRef.current;
+    if (button) {
+      // 가려진 버튼을 키보드로 열면 목록이 숨은 채 열리므로 버튼부터 보이게 한다.
+      if (isClipped(button)) button.scrollIntoView({ block: "nearest" });
+      setListStyle(getListStyle(button));
+    }
     setOpen(true);
   };
 
