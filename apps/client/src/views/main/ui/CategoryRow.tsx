@@ -2,7 +2,15 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, ChevronDownIcon, buttonClassName } from "@repo/ui";
 import type { CertificationCategory, CertificationSubmission } from "@/entities/certification";
-import { ScoreEditModal, ScoreSubmitModal, canEditSubmission, canSubmitScore } from "@/features/submit-score";
+import {
+  ResubmitConfirmModal,
+  ScoreEditModal,
+  ScoreSubmitModal,
+  canEditSubmission,
+  canSubmitScore,
+  getReplaceableSubmissions,
+  replacesBySubType,
+} from "@/features/submit-score";
 import { ProgressBar } from "./ProgressBar";
 import { SubmissionList } from "./SubmissionList";
 
@@ -17,6 +25,7 @@ export function CategoryRow({ category, focused = false }: CategoryRowProps) {
   const [open, setOpen] = useState(focused);
   const [prevFocused, setPrevFocused] = useState(focused);
   const [submitOpen, setSubmitOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [editing, setEditing] = useState<CertificationSubmission | null>(null);
   const panelId = useId();
   const rowRef = useRef<HTMLLIElement>(null);
@@ -26,6 +35,12 @@ export function CategoryRow({ category, focused = false }: CategoryRowProps) {
     setPrevFocused(focused);
     if (focused) setOpen(true);
   }
+
+  // 비누적 카테고리는 승인 전 신청이 있으면 다시 제출할 때 그 신청을 덮어쓴다. 먼저 알리고 제출한다.
+  const hasReplaceable = getReplaceableSubmissions(category).length > 0;
+  const submitLabel = hasReplaceable && !replacesBySubType(category) ? "다시 제출" : "제출하기";
+
+  const openSubmit = () => (hasReplaceable ? setConfirmOpen(true) : setSubmitOpen(true));
 
   useEffect(() => {
     if (!focused) return;
@@ -58,8 +73,8 @@ export function CategoryRow({ category, focused = false }: CategoryRowProps) {
             바로가기
           </Link>
         ) : canSubmitScore(code) ? (
-          <Button size="sm" aria-label={`${name} 제출하기`} onClick={() => setSubmitOpen(true)}>
-            제출하기
+          <Button size="sm" aria-label={`${name} ${submitLabel}`} onClick={openSubmit}>
+            {submitLabel}
           </Button>
         ) : (
           // TODO: 나머지 카테고리의 제출 모달이 생기면 연결한다.
@@ -82,6 +97,19 @@ export function CategoryRow({ category, focused = false }: CategoryRowProps) {
       </div>
       {canSubmitScore(code) && (
         <>
+          <ResubmitConfirmModal
+            category={category}
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+            onConfirm={() => {
+              setConfirmOpen(false);
+              setSubmitOpen(true);
+            }}
+            onEdit={(submission) => {
+              setConfirmOpen(false);
+              setEditing(submission);
+            }}
+          />
           <ScoreSubmitModal category={category} open={submitOpen} onOpenChange={setSubmitOpen} />
           <ScoreEditModal category={category} submission={editing} onClose={() => setEditing(null)} />
         </>
