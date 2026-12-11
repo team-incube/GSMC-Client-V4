@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
-import type { CertificationCategory } from "@/entities/certification";
+import { SUBMISSION_STATUS_LABEL, type CertificationCategory } from "@/entities/certification";
 import { parseExamScore, toLanguageScore } from "../lib/format";
 import {
   LANGUAGE_EXAM_MAX_SCORES,
@@ -10,6 +10,7 @@ import {
   TOEIC_ACADEMY_BONUS,
   type LanguageExamType,
 } from "../model/constants";
+import { getReplaceableSubmissions } from "../model/replace";
 import { useSubmitLanguageScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { AcademyCheckbox } from "./AcademyCheckbox";
 import { ExamTypeSelect } from "./ExamTypeSelect";
@@ -41,6 +42,11 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
           category.maxScore,
         );
   const invalid = scoreInput !== "" && examScore === null;
+  // 같은 시험 종류(사관학교 참여 시 TOEIC_ACADEMY 포함)의 승인 전 신청은 이번 제출로 교체된다.
+  const replaced = getReplaceableSubmissions(category).filter(
+    (submission) =>
+      submission.categoryType === examType || (academyApplied && submission.categoryType === "TOEIC_ACADEMY"),
+  );
 
   const handleSubmit = () => {
     if (examScore === null || !file?.documentType) return;
@@ -67,6 +73,23 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
       <ModalHeader title="공인점수" meta={`최대 ${category.maxScore}점`} metaSub={`${LANGUAGE_SCORE_STEP}점당 1점`} />
       <ModalBody className="flex flex-col gap-4">
         <ExamTypeSelect value={examType} disabled={isPending} onChange={setExamType} />
+        {replaced.length > 0 && (
+          <div role="status" className="rounded-md border border-line bg-page px-3 py-2.5">
+            <p className="text-[12px] leading-[18px] font-medium text-caution">기존 신청이 교체됩니다</p>
+            <p className="pt-0.5 text-[12px] leading-[18px] text-body">
+              제출하면 아래 신청의 내용과 증빙 파일이 새 내용으로 바뀌고, 이전 내용은 되돌릴 수 없습니다.
+            </p>
+            <ul className="pt-1.5">
+              {replaced.map((submission) => (
+                <li key={submission.id} className="truncate text-[11px] leading-[16.5px] text-soft">
+                  {[submission.title, submission.fileName, SUBMISSION_STATUS_LABEL[submission.status]]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="flex flex-col gap-1.5">
           <Input
             label="취득 점수"
