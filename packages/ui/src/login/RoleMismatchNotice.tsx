@@ -10,13 +10,13 @@ type RoleMismatchNoticeProps = {
   otherUrl: string;
   // 이 앱에서 다시 로그인을 시작할 주소. 지금 주소는 콜백이라 새로고침으로는 다시 시도할 수 없다.
   retryUrl: string;
-  // DataGSM 주소. 로그인을 시작한 적이 없어 모르면 null이고, 그때는 링크만 빠진다.
-  dataGsmUrl: string | null;
 };
 
+// 서버가 주는 인가 URL의 로그인 서버에는 첫 화면이 없어(404) DataGSM 주소를 고정한다.
+const DATAGSM_URL = "https://datagsm.kr";
 const linkClassName = "font-medium text-brand hover:underline";
 
-export function RoleMismatchNotice({ hereLabel, otherLabel, otherUrl, retryUrl, dataGsmUrl }: RoleMismatchNoticeProps) {
+export function RoleMismatchNotice({ hereLabel, otherLabel, otherUrl, retryUrl }: RoleMismatchNoticeProps) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-page px-6">
       <div className="flex w-full max-w-[360px] flex-col items-center gap-5 text-center">
@@ -34,15 +34,10 @@ export function RoleMismatchNotice({ hereLabel, otherLabel, otherUrl, retryUrl, 
           <a href={retryUrl} className={linkClassName}>
             다시 로그인
           </a>
-          해 주세요.
-          {dataGsmUrl && (
-            <>
-              {" "}
-              <a href={dataGsmUrl} target="_blank" rel="noreferrer noopener" className={linkClassName}>
-                DataGSM으로 이동
-              </a>
-            </>
-          )}
+          해 주세요.{" "}
+          <a href={DATAGSM_URL} target="_blank" rel="noreferrer noopener" className={linkClassName}>
+            DataGSM으로 이동
+          </a>
         </p>
       </div>
     </main>

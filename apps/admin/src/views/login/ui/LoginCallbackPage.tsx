@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ADMIN_ROLES, STUDENT_ROLES, completeDataGsmLogin, getDataGsmOrigin, toLoginUrl } from "@repo/lib";
+import { ADMIN_ROLES, STUDENT_ROLES, completeDataGsmLogin, toLoginUrl } from "@repo/lib";
 import { RoleMismatchNotice } from "@repo/ui";
 
 // 환경변수를 깜빡해도 운영에서는 이동이 끊기지 않도록 운영 주소를 기본값으로 둔다.
@@ -41,7 +41,6 @@ export function LoginCallbackPage() {
         otherLabel="학생용"
         otherUrl={toLoginUrl(process.env.NEXT_PUBLIC_CLIENT_URL, DEFAULT_CLIENT_URL)}
         retryUrl="/login"
-        dataGsmUrl={getDataGsmOrigin()}
       />
     );
   }
