@@ -15,7 +15,10 @@ function toggleTheme() {
   root.classList.add("theme-transition");
   root.classList.remove(next === "dark" ? "light" : "dark");
   root.classList.add(next);
-  localStorage.setItem("theme", next);
+  // 시스템 테마와 같은 쪽을 고르면 저장값을 지워, 이후 시스템 테마가 바뀔 때 다시 따라가게 한다.
+  const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  if (next === system) localStorage.removeItem("theme");
+  else localStorage.setItem("theme", next);
 
   clearTimeout(transitionTimer);
   transitionTimer = setTimeout(() => root.classList.remove("theme-transition"), TRANSITION_MS);
