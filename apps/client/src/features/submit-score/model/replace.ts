@@ -22,6 +22,7 @@ export function getReplaceableSubmissions(category: CertificationCategory): Cert
 }
 
 // 공인점수는 시험 종류마다 따로 저장되어, 같은 종류로 제출할 때만 교체된다.
+// 그래서 제출 전 확인 대신 폼에서 고른 종류에 맞춰 알린다.
 export function replacesBySubType(category: CertificationCategory) {
   return category.code === "LANGUAGE_SCORE";
 }

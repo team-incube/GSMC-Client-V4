@@ -37,8 +37,9 @@ export function CategoryRow({ category, focused = false }: CategoryRowProps) {
   }
 
   // 비누적 카테고리는 승인 전 신청이 있으면 다시 제출할 때 그 신청을 덮어쓴다. 먼저 알리고 제출한다.
-  const hasReplaceable = getReplaceableSubmissions(category).length > 0;
-  const submitLabel = hasReplaceable && !replacesBySubType(category) ? "다시 제출" : "제출하기";
+  // 공인점수는 고른 시험 종류에 따라 교체 대상이 달라 제출 폼 안에서 알린다.
+  const hasReplaceable = !replacesBySubType(category) && getReplaceableSubmissions(category).length > 0;
+  const submitLabel = hasReplaceable ? "다시 제출" : "제출하기";
 
   const openSubmit = () => (hasReplaceable ? setConfirmOpen(true) : setSubmitOpen(true));
 
