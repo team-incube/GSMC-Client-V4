@@ -71,6 +71,7 @@ export function toMyCertification({
           submittedAt: detail?.updatedAt ? toKstDate(detail.updatedAt) : undefined,
           activityDate: activity.date,
           competitionType: activity.competitionType,
+          examType: detail?.submittedCategoryType ?? undefined,
           status: score.scoreStatus,
           score: detail?.scoreValue ?? undefined,
           rejectionReason: detail?.rejectionReason ?? undefined,

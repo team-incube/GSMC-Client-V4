@@ -21,6 +21,8 @@ export type MyScoresResponse = {
     rejectionReason: string | null;
     activityDate: string | null;
     competitionType: AwardCompetitionType | null;
+    // TOEIC·JPT·JLPT는 같은 TOEIC 카테고리로 묶이므로, 실제로 제출한 시험 종류는 여기서 알 수 있다.
+    submittedCategoryType: string | null;
   }[];
 };
 

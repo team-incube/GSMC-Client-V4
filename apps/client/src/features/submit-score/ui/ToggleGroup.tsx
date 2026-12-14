@@ -1,31 +1,33 @@
-import { LANGUAGE_EXAM_TYPES, type LanguageExamType } from "../model/constants";
 import { FieldLabel } from "./FieldLabel";
 
-type ExamTypeSelectProps = {
-  value: LanguageExamType;
-  onChange: (value: LanguageExamType) => void;
+type ToggleGroupProps<T extends string> = {
+  label: string;
+  options: readonly T[];
+  // null이면 아직 아무것도 고르지 않은 상태다.
+  value: T | null;
+  onChange: (value: T) => void;
   disabled?: boolean;
 };
 
-export function ExamTypeSelect({ value, onChange, disabled }: ExamTypeSelectProps) {
+export function ToggleGroup<T extends string>({ label, options, value, onChange, disabled }: ToggleGroupProps<T>) {
   return (
     <div className="flex flex-col gap-2">
-      <FieldLabel>시험 종류</FieldLabel>
-      <div role="group" aria-label="시험 종류" className="flex gap-2">
-        {LANGUAGE_EXAM_TYPES.map((examType) => {
-          const selected = examType === value;
+      <FieldLabel>{label}</FieldLabel>
+      <div role="group" aria-label={label} className="flex gap-2">
+        {options.map((option) => {
+          const selected = option === value;
           return (
             <button
-              key={examType}
+              key={option}
               type="button"
               aria-pressed={selected}
               disabled={disabled}
-              onClick={() => onChange(examType)}
+              onClick={() => onChange(option)}
               className={`h-9 min-w-0 flex-1 rounded-md border text-[13px] leading-[19.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:opacity-50 ${
                 selected ? "border-transparent bg-brand text-white" : "border-line bg-surface text-body hover:bg-wash"
               }`}
             >
-              {examType}
+              {option}
             </button>
           );
         })}

@@ -1,12 +1,13 @@
 import {
-  LANGUAGE_MAX_EXAM_SCORE,
   LANGUAGE_SCORE_STEP,
   NCS_MAX_GRADE,
   NCS_MIN_GRADE,
   NEWRROW_MAX_TEMPERATURE,
   NEWRROW_SCORE_STEP,
   TOPCIT_SCORE_STEP,
+  type LanguageExamType,
 } from "../model/constants";
+import { convertJlptToToeic, type JlptLevel } from "./jlptToeic";
 
 export type DateParts = {
   year: string;
@@ -70,14 +71,14 @@ export function toNcsScore(grade: number, maxScore: number) {
   return maxScore + 1 - roundGrade(grade);
 }
 
-export function parseExamScore(value: string, maxScore = LANGUAGE_MAX_EXAM_SCORE) {
-  if (!/^\d{1,4}$/.test(value)) return null;
-  const score = Number(value);
-  return score >= 1 && score <= maxScore ? score : null;
-}
-
 export function toLanguageScore(examScore: number, maxScore: number) {
   return Math.min(Math.round(examScore / LANGUAGE_SCORE_STEP), maxScore);
+}
+
+// 서버에 보낼 TOEIC 기준 점수. JLPT는 급수와 함께 환산표로 바꾸고, 급수가 없거나 환산표 밖이면 null이다.
+export function toToeicBasedScore(examType: LanguageExamType, examScore: number, jlptLevel: JlptLevel | null) {
+  if (examType !== "JLPT") return examScore;
+  return jlptLevel === null ? null : convertJlptToToeic(jlptLevel, examScore);
 }
 
 export function toTopcitScore(examScore: number, maxScore: number) {
