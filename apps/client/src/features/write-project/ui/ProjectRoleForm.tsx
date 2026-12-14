@@ -7,7 +7,7 @@ import { useSubmitProjectMutation } from "../model/submitProject";
 
 type ProjectRoleFormProps = {
   projectId: string;
-  // 취소하거나 제출한 뒤 돌아갈 상세 주소
+  // 취소하거나, 더 작성할 프로젝트 없이 제출한 뒤 돌아갈 상세 주소
   detailHref: string;
   // 메인에서 들어왔는지. 다음 프로젝트 작성 화면으로 넘어갈 때도 이어 붙인다.
   fromMain: boolean;
