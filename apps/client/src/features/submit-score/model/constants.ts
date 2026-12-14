@@ -17,6 +17,8 @@ export const LANGUAGE_MAX_EXAM_SCORE = 990;
 export const LANGUAGE_EXAM_TYPES = ["TOEIC", "JPT", "JLPT"] as const;
 export type LanguageExamType = (typeof LANGUAGE_EXAM_TYPES)[number];
 export const LANGUAGE_EXAM_MAX_SCORES: Record<LanguageExamType, number> = { TOEIC: 990, JPT: 990, JLPT: 180 };
+// JLPT는 N5 0점도 환산표에 있어 0점부터 받는다. 급수별 기준 미만 점수는 환산에서 따로 거른다.
+export const LANGUAGE_EXAM_MIN_SCORES: Record<LanguageExamType, number> = { TOEIC: 1, JPT: 1, JLPT: 0 };
 export const TOEIC_ACADEMY_BONUS = 1;
 
 export const TOPCIT_SCORE_STEP = 100;

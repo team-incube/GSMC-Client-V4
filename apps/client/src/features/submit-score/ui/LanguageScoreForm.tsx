@@ -2,10 +2,12 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory } from "@/entities/certification";
-import { parseExamScore, toLanguageScore, toToeicBasedScore } from "../lib/format";
+import { parseExamScore } from "../lib/examScore";
+import { toLanguageScore, toToeicBasedScore } from "../lib/format";
 import { JLPT_LEVELS, jlptMinScore, type JlptLevel } from "../lib/jlptToeic";
 import {
   LANGUAGE_EXAM_MAX_SCORES,
+  LANGUAGE_EXAM_MIN_SCORES,
   LANGUAGE_EXAM_TYPES,
   LANGUAGE_SCORE_STEP,
   SUBMIT_ERROR_MESSAGE,
@@ -37,7 +39,8 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
   const isJlpt = examType === "JLPT";
   const academyApplied = examType === "TOEIC" && joinAcademy;
   const maxExamScore = LANGUAGE_EXAM_MAX_SCORES[examType];
-  const examScore = parseExamScore(scoreInput, maxExamScore);
+  const minExamScore = LANGUAGE_EXAM_MIN_SCORES[examType];
+  const examScore = parseExamScore(scoreInput, maxExamScore, minExamScore);
   const toeicScore = examScore === null ? null : toToeicBasedScore(examType, examScore, jlptLevel);
   const score =
     toeicScore === null
@@ -50,7 +53,7 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
   // 불합격 점수는 환산표에 대응 구간이 없다.
   const belowTable = isJlpt && jlptLevel !== null && examScore !== null && toeicScore === null;
   const errorMessage = invalid
-    ? `1부터 ${maxExamScore} 사이로 입력해 주세요.`
+    ? `${minExamScore}부터 ${maxExamScore} 사이로 입력해 주세요.`
     : belowTable
       ? `${jlptLevel} 기준 ${jlptMinScore(jlptLevel)}점 이상부터 인정됩니다.`
       : null;
@@ -104,7 +107,7 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
             label={isJlpt ? "총점" : "취득 점수"}
             unit="점"
             inputMode="numeric"
-            placeholder={`0 – ${maxExamScore}`}
+            placeholder={`${minExamScore} – ${maxExamScore}`}
             value={scoreInput}
             aria-invalid={errorMessage !== null || undefined}
             aria-describedby={errorMessage !== null ? errorId : undefined}

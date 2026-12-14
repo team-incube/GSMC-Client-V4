@@ -2,11 +2,13 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory, CertificationSubmission } from "@/entities/certification";
-import { parseExamScore, toLanguageScore, toToeicBasedScore } from "../lib/format";
+import { parseExamScore } from "../lib/examScore";
+import { toLanguageScore, toToeicBasedScore } from "../lib/format";
 import { JLPT_LEVELS, jlptMinScore, type JlptLevel } from "../lib/jlptToeic";
 import {
   EDIT_ERROR_MESSAGE,
   LANGUAGE_EXAM_MAX_SCORES,
+  LANGUAGE_EXAM_MIN_SCORES,
   LANGUAGE_MAX_EXAM_SCORE,
   LANGUAGE_SCORE_STEP,
 } from "../model/constants";
@@ -34,13 +36,14 @@ export function EditLanguageScoreForm({ category, submission, onClose }: EditLan
   // 서버에는 환산한 TOEIC 점수만 남아 있어, JLPT는 급수와 총점을 다시 입력받아 환산한다.
   const isJlpt = submission.examType === "JLPT";
   const maxExamScore = isJlpt ? LANGUAGE_EXAM_MAX_SCORES.JLPT : LANGUAGE_MAX_EXAM_SCORE;
-  const examScore = parseExamScore(scoreInput, maxExamScore);
+  const minExamScore = isJlpt ? LANGUAGE_EXAM_MIN_SCORES.JLPT : LANGUAGE_EXAM_MIN_SCORES.TOEIC;
+  const examScore = parseExamScore(scoreInput, maxExamScore, minExamScore);
   const toeicScore = examScore === null ? null : toToeicBasedScore(isJlpt ? "JLPT" : "TOEIC", examScore, jlptLevel);
   const score = toeicScore === null ? null : toLanguageScore(toeicScore, category.maxScore);
   const invalid = scoreInput !== "" && examScore === null;
   const belowTable = isJlpt && jlptLevel !== null && examScore !== null && toeicScore === null;
   const errorMessage = invalid
-    ? `1부터 ${maxExamScore} 사이로 입력해 주세요.`
+    ? `${minExamScore}부터 ${maxExamScore} 사이로 입력해 주세요.`
     : belowTable
       ? `${jlptLevel} 기준 ${jlptMinScore(jlptLevel)}점 이상부터 인정됩니다.`
       : null;
@@ -88,7 +91,7 @@ export function EditLanguageScoreForm({ category, submission, onClose }: EditLan
             label={isJlpt ? "JLPT 총점" : "취득 점수"}
             unit="점"
             inputMode="numeric"
-            placeholder={`0 – ${maxExamScore} (바꿀 때만 입력)`}
+            placeholder={`${minExamScore} – ${maxExamScore} (바꿀 때만 입력)`}
             value={scoreInput}
             aria-invalid={errorMessage !== null || undefined}
             aria-describedby={errorMessage !== null ? errorId : undefined}
