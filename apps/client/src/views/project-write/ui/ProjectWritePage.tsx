@@ -65,7 +65,7 @@ export function ProjectWritePage({ projectId, fromMain }: ProjectWritePageProps)
               </section>
             )}
             {canWriteProject(entryStatus ?? project.status) ? (
-              <ProjectRoleForm projectId={project.id} detailHref={detailHref} />
+              <ProjectRoleForm projectId={project.id} detailHref={detailHref} fromMain={fromMain} />
             ) : (
               <WriteMessage message={`이미 제출한 프로젝트입니다. (${PROJECT_STATUS_LABEL[project.status]})`} />
             )}

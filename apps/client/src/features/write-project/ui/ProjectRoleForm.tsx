@@ -9,14 +9,16 @@ type ProjectRoleFormProps = {
   projectId: string;
   // 취소하거나 제출한 뒤 돌아갈 상세 주소
   detailHref: string;
+  // 메인에서 들어왔는지. 다음 프로젝트 작성 화면으로 넘어갈 때도 이어 붙인다.
+  fromMain: boolean;
 };
 
 const ROLE_PLACEHOLDER =
   "예) 프론트엔드 개발 담당. React와 Tailwind를 사용해 메인 페이지와 사용자 인증 UI를 구현했습니다. 또한 API 연동 작업을 맡아 백엔드 팀과 협업했습니다.";
 
-export function ProjectRoleForm({ projectId, detailHref }: ProjectRoleFormProps) {
+export function ProjectRoleForm({ projectId, detailHref, fromMain }: ProjectRoleFormProps) {
   const [role, setRole] = useState("");
-  const { mutate, isPending } = useSubmitProjectMutation(detailHref);
+  const { mutate, isPending } = useSubmitProjectMutation({ detailHref, fromMain });
   const submittingRef = useRef(false);
   const fieldId = useId();
   const hintId = useId();

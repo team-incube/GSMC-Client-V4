@@ -6,7 +6,7 @@ export const projectKeys = {
   mine: () => [...projectKeys.all, "me"] as const,
 };
 
-const myProjectsQueryOptions = {
+export const myProjectsQueryOptions = {
   queryKey: projectKeys.mine(),
   queryFn: fetchMyProjects,
   // 교사의 승인·반려가 바로 보이도록 화면에 다시 들어오거나 탭으로 돌아올 때마다 최신 상태를 받는다.
