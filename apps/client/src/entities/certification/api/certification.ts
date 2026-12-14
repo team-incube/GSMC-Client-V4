@@ -36,6 +36,7 @@ const MY_SCORES = `
       rejectionReason
       activityDate
       competitionType
+      submittedCategoryType
     }
   }
 `;

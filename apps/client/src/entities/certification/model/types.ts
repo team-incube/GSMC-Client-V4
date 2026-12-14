@@ -16,6 +16,8 @@ export type CertificationSubmission = {
   // 실제 활동 날짜(YYYY-MM-DD)
   activityDate?: string;
   competitionType?: AwardCompetitionType;
+  // 공인점수에서 실제로 제출한 시험 종류(TOEIC·JPT·JLPT)
+  examType?: string;
   status: SubmissionStatus;
   score?: number;
   rejectionReason?: string;

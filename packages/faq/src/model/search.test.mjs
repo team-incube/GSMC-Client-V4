@@ -50,7 +50,7 @@ test("오타", () => {
 });
 
 test("숫자는 오타로 보지 않음", () => {
-  const PERIOD = "2026학년도 활동 인정 기간은 언제인가요?";
+  const PERIOD = "2026학년도 활동 인정 마감기한은 언제인가요?";
   assert.equal(top("3학년"), PERIOD);
   assert.ok(!questions("3학년").includes("1학년 모의 TOEIC도 인정되나요?"));
   assert.ok(!questions("2학년").includes("1학년 모의 TOEIC도 인정되나요?"));
