@@ -1,14 +1,12 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { mutationOptions, type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
 import { approveScore, rejectScore, scoreKeys, type PendingScoreItemDto } from "@/entities/score";
 import { studentKeys } from "@/entities/student";
 import { removeReviewedScore } from "../lib/removeReviewedScore";
 
 type ReviewVariables = { scoreId: string; decision: "approve" } | { scoreId: string; decision: "reject"; reason: string };
 
-export function useReviewScoreMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
+export const reviewScoreMutationOptions = (queryClient: QueryClient) =>
+  mutationOptions({
     mutationFn: (variables: ReviewVariables) =>
       variables.decision === "approve"
         ? approveScore(variables.scoreId)
@@ -26,4 +24,7 @@ export function useReviewScoreMutation() {
         queryClient.invalidateQueries({ queryKey: studentKeys.all }),
       ]),
   });
+
+export function useReviewScoreMutation() {
+  return useMutation(reviewScoreMutationOptions(useQueryClient()));
 }
