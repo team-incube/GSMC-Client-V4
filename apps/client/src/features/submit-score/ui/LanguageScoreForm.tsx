@@ -2,9 +2,11 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory } from "@/entities/certification";
-import { parseExamScore, toLanguageScore } from "../lib/format";
+import { parseExamScore, toLanguageScore, toToeicBasedScore } from "../lib/format";
+import { JLPT_LEVELS, jlptMinScore, type JlptLevel } from "../lib/jlptToeic";
 import {
   LANGUAGE_EXAM_MAX_SCORES,
+  LANGUAGE_EXAM_TYPES,
   LANGUAGE_SCORE_STEP,
   SUBMIT_ERROR_MESSAGE,
   TOEIC_ACADEMY_BONUS,
@@ -12,10 +14,10 @@ import {
 } from "../model/constants";
 import { useSubmitLanguageScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { AcademyCheckbox } from "./AcademyCheckbox";
-import { ExamTypeSelect } from "./ExamTypeSelect";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
 import { ScoreSummary } from "./ScoreSummary";
+import { ToggleGroup } from "./ToggleGroup";
 
 type LanguageScoreFormProps = {
   category: CertificationCategory;
@@ -24,28 +26,39 @@ type LanguageScoreFormProps = {
 
 export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps) {
   const [examType, setExamType] = useState<LanguageExamType>("TOEIC");
+  // 급수마다 환산표가 달라 기본값을 두지 않고 직접 고르게 한다.
+  const [jlptLevel, setJlptLevel] = useState<JlptLevel | null>(null);
   const [scoreInput, setScoreInput] = useState("");
   const [joinAcademy, setJoinAcademy] = useState(false);
   const [file, setFile] = useState<EvidenceFile | null>(null);
   const { mutate, isPending } = useSubmitLanguageScoreMutation();
   const errorId = useId();
 
+  const isJlpt = examType === "JLPT";
   const academyApplied = examType === "TOEIC" && joinAcademy;
   const maxExamScore = LANGUAGE_EXAM_MAX_SCORES[examType];
   const examScore = parseExamScore(scoreInput, maxExamScore);
+  const toeicScore = examScore === null ? null : toToeicBasedScore(examType, examScore, jlptLevel);
   const score =
-    examScore === null
+    toeicScore === null
       ? null
       : Math.min(
-          toLanguageScore(examScore, category.maxScore) + (academyApplied ? TOEIC_ACADEMY_BONUS : 0),
+          toLanguageScore(toeicScore, category.maxScore) + (academyApplied ? TOEIC_ACADEMY_BONUS : 0),
           category.maxScore,
         );
   const invalid = scoreInput !== "" && examScore === null;
+  // 불합격 점수는 환산표에 대응 구간이 없다.
+  const belowTable = isJlpt && jlptLevel !== null && examScore !== null && toeicScore === null;
+  const errorMessage = invalid
+    ? `1부터 ${maxExamScore} 사이로 입력해 주세요.`
+    : belowTable
+      ? `${jlptLevel} 기준 ${jlptMinScore(jlptLevel)}점 이상부터 인정됩니다.`
+      : null;
 
   const handleSubmit = () => {
-    if (examScore === null || !file?.documentType) return;
+    if (toeicScore === null || !file?.documentType) return;
     mutate(
-      { examType, examScore, file, joinAcademy: academyApplied },
+      { examType, toeicScore, file, joinAcademy: academyApplied },
       {
         onSuccess: ({ academyFailed }) => {
           if (academyFailed) {
@@ -64,36 +77,64 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
 
   return (
     <>
-      <ModalHeader title="공인점수" meta={`최대 ${category.maxScore}점`} metaSub={`${LANGUAGE_SCORE_STEP}점당 1점`} />
+      <ModalHeader
+        title="공인점수"
+        meta={`최대 ${category.maxScore}점`}
+        metaSub={isJlpt ? `TOEIC 환산 ${LANGUAGE_SCORE_STEP}점당 1점` : `${LANGUAGE_SCORE_STEP}점당 1점`}
+      />
       <ModalBody className="flex flex-col gap-4">
-        <ExamTypeSelect value={examType} disabled={isPending} onChange={setExamType} />
+        <ToggleGroup
+          label="시험 종류"
+          options={LANGUAGE_EXAM_TYPES}
+          value={examType}
+          disabled={isPending}
+          onChange={setExamType}
+        />
+        {isJlpt && (
+          <ToggleGroup
+            label="급수"
+            options={JLPT_LEVELS}
+            value={jlptLevel}
+            disabled={isPending}
+            onChange={setJlptLevel}
+          />
+        )}
         <div className="flex flex-col gap-1.5">
           <Input
-            label="취득 점수"
+            label={isJlpt ? "총점" : "취득 점수"}
             unit="점"
             inputMode="numeric"
             placeholder={`0 – ${maxExamScore}`}
             value={scoreInput}
-            aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? errorId : undefined}
+            aria-invalid={errorMessage !== null || undefined}
+            aria-describedby={errorMessage !== null ? errorId : undefined}
             disabled={isPending}
             onChange={(event) => setScoreInput(event.target.value.replace(/\D/g, "").slice(0, 3))}
           />
-          {invalid && (
+          {errorMessage !== null && (
             <p id={errorId} role="alert" className="text-[12px] leading-[18px] text-danger">
-              1부터 {maxExamScore} 사이로 입력해 주세요.
+              {errorMessage}
             </p>
+          )}
+          {isJlpt && jlptLevel === null && examScore !== null && (
+            <p className="text-[12px] leading-[18px] text-soft">급수를 고르면 TOEIC 점수로 환산합니다.</p>
           )}
         </div>
         {examType === "TOEIC" && (
           <AcademyCheckbox checked={joinAcademy} disabled={isPending} onChange={setJoinAcademy} />
         )}
-        {examScore !== null && score !== null && (
+        {examScore !== null && toeicScore !== null && score !== null && (
           <ScoreSummary
             label={
-              <>
-                {examType} {examScore}점{academyApplied && " + 토익사관학교"}
-              </>
+              isJlpt ? (
+                <>
+                  JLPT {jlptLevel} {examScore}점 = TOEIC {toeicScore}점
+                </>
+              ) : (
+                <>
+                  {examType} {examScore}점{academyApplied && " + 토익사관학교"}
+                </>
+              )
             }
             score={score}
           />

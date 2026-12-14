@@ -59,7 +59,8 @@ export function useSubmitScoreMutation() {
 
 type SubmitLanguageScoreVariables = {
   examType: LanguageExamType;
-  examScore: number;
+  // JLPT도 TOEIC 점수로 환산해 보낸다. 서버는 셋을 같은 TOEIC 기준으로 계산한다.
+  toeicScore: number;
   file: EvidenceFile;
   joinAcademy: boolean;
 };
@@ -69,11 +70,11 @@ export function useSubmitLanguageScoreMutation() {
 
   return useMutation({
     mutationKey: submitScoreKey,
-    mutationFn: async ({ examType, examScore, file, joinAcademy }: SubmitLanguageScoreVariables) => {
+    mutationFn: async ({ examType, toeicScore, file, joinAcademy }: SubmitLanguageScoreVariables) => {
       const fileId = await uploadFile(file.file, file.documentType);
       await addScoreWithFile({
         categoryType: examType,
-        value: String(examScore),
+        value: String(toeicScore),
         fileId,
       });
       if (!joinAcademy) return { academyFailed: false };
