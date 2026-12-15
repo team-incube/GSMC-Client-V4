@@ -79,7 +79,13 @@ export function toMyCertification({
       }),
     );
 
-    return { code, name, maxScore, score: sumCategoryScore(config, matched), submissions };
+    const score = sumCategoryScore(config, matched);
+    const expectedScore = sumCategoryScore(
+      config,
+      matched.map((category) => ({ ...category, recognizedScore: category.expectedScore })),
+    );
+
+    return { code, name, maxScore, score, expectedScore, submissions };
   });
 
   return {

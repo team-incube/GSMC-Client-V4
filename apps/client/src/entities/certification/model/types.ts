@@ -27,6 +27,8 @@ export type CertificationCategory = {
   code: CertificationCategoryCode;
   name: string;
   score: number;
+  // 심사중인 점수까지 승인된다고 가정한 점수
+  expectedScore: number;
   maxScore: number;
   submissions: CertificationSubmission[];
 };
