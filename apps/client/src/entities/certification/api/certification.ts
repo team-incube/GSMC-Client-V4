@@ -19,6 +19,7 @@ const MY_SCORES_BY_CATEGORY = `
       categoryEnglishName
       categoryKoreanName
       recognizedScore
+      expectedScore
       scores { scoreId activityName scoreStatus }
     }
   }

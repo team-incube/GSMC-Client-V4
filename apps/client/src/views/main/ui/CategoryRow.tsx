@@ -21,7 +21,7 @@ type CategoryRowProps = {
 };
 
 export function CategoryRow({ category, focused = false }: CategoryRowProps) {
-  const { code, name, score, maxScore, submissions } = category;
+  const { code, name, score, expectedScore, maxScore, submissions } = category;
   const [open, setOpen] = useState(focused);
   const [prevFocused, setPrevFocused] = useState(focused);
   const [submitOpen, setSubmitOpen] = useState(false);
@@ -64,7 +64,13 @@ export function CategoryRow({ category, focused = false }: CategoryRowProps) {
             className={`size-3.25 shrink-0 text-faint transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
           />
           <span className="w-24 shrink-0 truncate text-[13px] leading-[19.5px] text-strong sm:w-28">{name}</span>
-          <ProgressBar value={score} max={maxScore} label={`${name} 점수`} className="min-w-0 flex-1" />
+          <ProgressBar
+            value={score}
+            max={maxScore}
+            expectedValue={expectedScore}
+            label={`${name} 점수`}
+            className="min-w-0 flex-1"
+          />
           <span className="w-10 shrink-0 text-right text-[12px] leading-[18px] text-soft">
             {score}/{maxScore}
           </span>
