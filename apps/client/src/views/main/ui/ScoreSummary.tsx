@@ -24,7 +24,13 @@ export function ScoreSummary({ certification, gradeTopPercentile }: ScoreSummary
           </span>
         )}
       </p>
-      <ProgressBar value={totalScore} max={maxScore} label="인증제 총점" className="mt-5" />
+      <ProgressBar
+        value={totalScore}
+        max={maxScore}
+        expectedValue={expectedTotalScore}
+        label="인증제 총점"
+        className="mt-5"
+      />
       {/* 백분위가 늦게 와도 아래 내용이 밀리지 않도록 높이를 잡아 둔다. */}
       <p className="min-h-[18px] pt-3 text-[12px] leading-[18px] text-soft">
         {gradeTopPercentile != null && (
