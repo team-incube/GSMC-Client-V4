@@ -6,6 +6,8 @@ export type ScoresByCategoryResponse = {
     categoryEnglishName: string;
     categoryKoreanName: string;
     recognizedScore: number;
+    // 반려만 빼고 심사중까지 승인된다고 가정한 인정 점수
+    expectedScore: number;
     scores: { scoreId: string; activityName: string | null; scoreStatus: SubmissionStatus }[];
   }[];
 };
