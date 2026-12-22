@@ -41,3 +41,10 @@ export function toSubmissionSummary(score: PendingScore) {
   if (score.scoreValue != null) return `${score.categoryName} ${score.scoreValue}점`;
   return score.categoryName;
 }
+
+// 표에 보이는 제출 내용(요약, 카테고리명, 증빙자료 제목)에서 찾는다. keyword는 이미 trim·소문자 처리된 값이다.
+export function matchesSubmission(score: PendingScore, keyword: string) {
+  return [toSubmissionSummary(score), score.categoryName, score.evidence?.title].some((text) =>
+    text?.toLowerCase().includes(keyword),
+  );
+}

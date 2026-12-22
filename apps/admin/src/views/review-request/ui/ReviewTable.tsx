@@ -7,6 +7,8 @@ type ReviewTableProps = {
   // 이전 필터의 결과를 보여 주는 중이면 true. 새 결과로 오인하거나 조작하지 않게 막는다.
   isUpdating: boolean;
   isError: boolean;
+  // 검색어가 있으면 빈 결과를 "검색 결과 없음"으로 안내한다.
+  isSearching: boolean;
   onRetry: () => void;
   onSelect: (score: PendingScore) => void;
 };
@@ -16,7 +18,7 @@ const COLUMN_COUNT = 5;
 const formatClassInfo = ({ grade, classNumber, number }: PendingScore["student"]) =>
   grade == null || classNumber == null || number == null ? "-" : `${grade}학년 ${classNumber}반 ${number}번`;
 
-export function ReviewTable({ scores, isUpdating, isError, onRetry, onSelect }: ReviewTableProps) {
+export function ReviewTable({ scores, isUpdating, isError, isSearching, onRetry, onSelect }: ReviewTableProps) {
   return (
     <div className="overflow-x-auto rounded-[10px] border border-line bg-surface">
       <table aria-busy={isUpdating} className="w-full min-w-[720px] table-fixed border-collapse text-left">
@@ -47,7 +49,7 @@ export function ReviewTable({ scores, isUpdating, isError, onRetry, onSelect }: 
             scores.length > 0 ? (
               scores.map((score) => <ReviewRow key={score.scoreId} score={score} onSelect={onSelect} />)
             ) : (
-              <MessageRow>심사를 기다리는 제출 건이 없어요.</MessageRow>
+              <MessageRow>{isSearching ? "검색 결과가 없어요." : "심사를 기다리는 제출 건이 없어요."}</MessageRow>
             )
           ) : isError ? (
             <MessageRow>
