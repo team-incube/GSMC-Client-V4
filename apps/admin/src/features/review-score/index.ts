@@ -1,2 +1,2 @@
 export { ReviewScoreModal } from "./ui/ReviewScoreModal";
-export { toSubmissionSummary } from "./lib/submissionRows";
+export { matchesSubmission, toSubmissionSummary } from "./lib/submissionRows";
