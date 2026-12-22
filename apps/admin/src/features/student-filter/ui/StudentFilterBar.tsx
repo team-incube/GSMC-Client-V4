@@ -12,10 +12,8 @@ type StudentFilterBarProps = {
   showSort?: boolean;
   // '필터 초기화'로 돌아갈 상태
   resetFilter?: StudentListFilter;
-  // 화면별 추가 검색창. 값은 화면이 들고 있으므로 초기화 여부와 동작도 함께 받는다.
-  extraSearch?: ReactNode;
-  isExtraDirty?: boolean;
-  onExtraReset?: () => void;
+  // 화면별 추가 검색창. 값은 화면이 들고 있으므로 '필터 초기화'에 필요한 상태와 동작을 함께 받는다.
+  extraSearch?: { input: ReactNode; isDirty: boolean; onReset: () => void };
 };
 
 const SORT_VALUES = SORT_OPTIONS.map((option) => option.value);
@@ -26,8 +24,6 @@ export function StudentFilterBar({
   showSort = true,
   resetFilter = INITIAL_FILTER,
   extraSearch,
-  isExtraDirty = false,
-  onExtraReset,
 }: StudentFilterBarProps) {
   const isReset = (Object.keys(resetFilter) as (keyof StudentListFilter)[]).every(
     (key) => filter[key] === resetFilter[key],
@@ -71,14 +67,14 @@ export function StudentFilterBar({
             onChange={(event) => onFilterChange({ ...filter, name: event.target.value })}
           />
         </div>
-        {extraSearch}
+        {extraSearch?.input}
       </div>
 
       <FilterResetButton
-        disabled={isReset && !isExtraDirty}
+        disabled={isReset && !extraSearch?.isDirty}
         onClick={() => {
           onFilterChange(resetFilter);
-          onExtraReset?.();
+          extraSearch?.onReset();
         }}
       />
     </div>

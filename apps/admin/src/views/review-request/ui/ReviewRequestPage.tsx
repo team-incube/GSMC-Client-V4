@@ -11,7 +11,7 @@ import { ReviewTable } from "./ReviewTable";
 
 export function ReviewRequestPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
-  const [submission, setSubmission] = useState("");
+  const [submissionQuery, setSubmissionQuery] = useState("");
   const [selected, setSelected] = useState<PendingScore | null>(null);
 
   const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
@@ -25,14 +25,15 @@ export function ReviewRequestPage() {
   );
 
   // 이름과 제출 내용은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
-  const nameKeyword = useDeferredValue(filter.name.trim().toLowerCase());
-  const submissionKeyword = useDeferredValue(submission.trim().toLowerCase());
+  // shortcut: 제출 내용도 화면에서 거름, 서버 GSMC-Server-V4#382가 반영되면 SearchPendingScoreInput.keyword로 옮길지 검토
+  const nameKeyword = useDeferredValue(filter.name.trim());
+  const submissionKeyword = useDeferredValue(submissionQuery.trim().toLowerCase());
   const visibleScores = useMemo(
     () =>
       nameKeyword || submissionKeyword
         ? data?.scores.filter(
             (score) =>
-              score.student.name.toLowerCase().includes(nameKeyword) &&
+              score.student.name.includes(nameKeyword) &&
               (!submissionKeyword || matchesSubmission(score, submissionKeyword)),
           )
         : data?.scores,
@@ -56,19 +57,21 @@ export function ReviewRequestPage() {
           onFilterChange={setFilter}
           showSort={false}
           resetFilter={{ ...INITIAL_FILTER, ...homeroomClass }}
-          extraSearch={
-            <div className="w-full sm:w-60">
-              <Input
-                type="search"
-                aria-label="제출 내용 검색"
-                placeholder="제출 내용 검색"
-                value={submission}
-                onChange={(event) => setSubmission(event.target.value)}
-              />
-            </div>
-          }
-          isExtraDirty={submission !== ""}
-          onExtraReset={() => setSubmission("")}
+          extraSearch={{
+            input: (
+              <div className="w-full sm:w-60">
+                <Input
+                  type="search"
+                  aria-label="제출 내용 검색"
+                  placeholder="제출 내용 검색"
+                  value={submissionQuery}
+                  onChange={(event) => setSubmissionQuery(event.target.value)}
+                />
+              </div>
+            ),
+            isDirty: submissionQuery !== "",
+            onReset: () => setSubmissionQuery(""),
+          }}
         />
       </div>
 

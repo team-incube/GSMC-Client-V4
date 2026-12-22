@@ -42,9 +42,10 @@ export function toSubmissionSummary(score: PendingScore) {
   return score.categoryName;
 }
 
-// 표에 보이는 제출 내용(요약, 카테고리명, 증빙자료 제목)에서 찾는다. keyword는 이미 trim·소문자 처리된 값이다.
+// 요약(toSubmissionSummary)을 이루는 필드에서 찾는다. 요약 문자열의 "N점"까지 걸리지 않게 필드를 직접 본다.
+// keyword는 이미 trim·소문자 처리된 값이다.
 export function matchesSubmission(score: PendingScore, keyword: string) {
-  return [toSubmissionSummary(score), score.categoryName, score.evidence?.title].some((text) =>
+  return [score.activityName, score.evidence?.title, score.categoryName].some((text) =>
     text?.toLowerCase().includes(keyword),
   );
 }
