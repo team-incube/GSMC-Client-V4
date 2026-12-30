@@ -33,7 +33,7 @@ const MY_SCORES = `
       activityName
       scoreValue
       updatedAt
-      file { originalName }
+      files { originalName }
       rejectionReason
       activityDate
       competitionType

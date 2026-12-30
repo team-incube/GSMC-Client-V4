@@ -117,7 +117,7 @@ export function LanguageScoreForm({ category, onClose }: LanguageScoreFormProps)
             <ul className="pt-1.5">
               {replaced.map((submission) => (
                 <li key={submission.id} className="truncate text-[11px] leading-[16.5px] text-soft">
-                  {[submission.title, submission.fileName, SUBMISSION_STATUS_LABEL[submission.status]]
+                  {[submission.title, submission.fileNames.join(", "), SUBMISSION_STATUS_LABEL[submission.status]]
                     .filter(Boolean)
                     .join(" · ")}
                 </li>

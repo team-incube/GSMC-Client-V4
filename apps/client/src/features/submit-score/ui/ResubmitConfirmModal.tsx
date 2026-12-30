@@ -35,8 +35,8 @@ export function ResubmitConfirmModal({ category, open, onOpenChange, onConfirm, 
             <li key={submission.id} className="flex items-center justify-between gap-3 py-2">
               <div className="min-w-0">
                 <p className="truncate text-[12px] leading-[18px] font-medium text-strong">{submission.title}</p>
-                {submission.fileName && (
-                  <p className="truncate text-[11px] leading-[16.5px] text-faint">{submission.fileName}</p>
+                {submission.fileNames.length > 0 && (
+                  <p className="truncate text-[11px] leading-[16.5px] text-faint">{submission.fileNames.join(", ")}</p>
                 )}
               </div>
               <span className="shrink-0 text-[11px] leading-[16.5px] font-medium text-soft">

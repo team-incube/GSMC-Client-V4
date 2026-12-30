@@ -93,7 +93,7 @@ export function EditEntryForm({ config, submission, onClose }: EditEntryFormProp
         </div>
         <div className="flex flex-col gap-2 pt-1">
           <FieldLabel>증빙 파일</FieldLabel>
-          <CurrentFile fileName={submission.fileName} replaced={files.length > 0} />
+          <CurrentFile fileNames={submission.fileNames} replaced={files.length > 0} />
           <FileField
             categoryCode={config.categoryCode}
             placeholder="새 파일로 교체 (선택)"
