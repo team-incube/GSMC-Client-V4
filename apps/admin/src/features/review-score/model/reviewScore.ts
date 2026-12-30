@@ -1,4 +1,6 @@
 import { mutationOptions, type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { documentKeys } from "@/entities/document";
+import { rejectionCaseKeys } from "@/entities/rejection-case";
 import { approveScore, rejectScore, scoreKeys, type PendingScoreItemDto } from "@/entities/score";
 import { studentKeys } from "@/entities/student";
 import { removeReviewedScore } from "../lib/removeReviewedScore";
@@ -22,6 +24,8 @@ export const reviewScoreMutationOptions = (queryClient: QueryClient) =>
         // 처리한 건은 위에서 뺐으니 목록은 즉시 재조회하지 않고 다음 마운트 때 받는다.
         queryClient.invalidateQueries({ queryKey: scoreKeys.all, refetchType: "none" }),
         queryClient.invalidateQueries({ queryKey: studentKeys.all }),
+        queryClient.invalidateQueries({ queryKey: documentKeys.all }),
+        queryClient.invalidateQueries({ queryKey: rejectionCaseKeys.all }),
       ]),
   });
 
