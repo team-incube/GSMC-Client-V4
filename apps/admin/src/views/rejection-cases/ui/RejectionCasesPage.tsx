@@ -60,7 +60,7 @@ export function RejectionCasesPage() {
             <Input
               type="search"
               aria-label="반려 사례 검색"
-              placeholder="활동명, 반려 사유 검색"
+              placeholder="활동명, 반려 사유, 영역 검색"
               value={params.keyword}
               onChange={(event) => {
                 setParams({ ...params, keyword: event.target.value });

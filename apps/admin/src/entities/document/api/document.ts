@@ -10,6 +10,7 @@ import type {
 export const DOCUMENT_PAGE_SIZE = 20;
 // 서버가 허용하는 페이지당 최대 결과 수
 const MAX_PAGE_SIZE = 100;
+const MAX_CONCURRENT_REQUESTS = 4;
 
 const EVIDENCE_DOCUMENTS = `
   query($input: SearchEvidenceDocumentInput!) {
@@ -86,11 +87,19 @@ export function fetchEvidenceDocuments({ page, ...conditions }: EvidenceDocument
   return fetchPage(conditions, page, DOCUMENT_PAGE_SIZE);
 }
 
-export async function fetchAllEvidenceDocuments(conditions: EvidenceDocumentConditions): Promise<EvidenceDocument[]> {
+export async function fetchAllEvidenceDocuments(
+  conditions: EvidenceDocumentConditions,
+  signal?: AbortSignal,
+): Promise<EvidenceDocument[]> {
   const first = await fetchPage(conditions, 1, MAX_PAGE_SIZE);
   const restPages = Array.from({ length: first.totalPages - 1 }, (_, i) => i + 2);
-  const rest = await Promise.all(restPages.map((page) => fetchPage(conditions, page, MAX_PAGE_SIZE)));
-  const documents = [first, ...rest].flatMap((result) => result.documents);
-  // 페이지를 받는 사이 목록이 바뀌면 경계의 파일이 두 페이지에 겹칠 수 있다.
+  const documents = [...first.documents];
+  for (let i = 0; i < restPages.length; i += MAX_CONCURRENT_REQUESTS) {
+    signal?.throwIfAborted();
+    const chunk = restPages.slice(i, i + MAX_CONCURRENT_REQUESTS);
+    const results = await Promise.all(chunk.map((page) => fetchPage(conditions, page, MAX_PAGE_SIZE)));
+    documents.push(...results.flatMap((result) => result.documents));
+  }
+  // 받는 사이 목록이 바뀌면 경계의 파일이 겹치거나 빠질 수 있다. 겹친 파일만 거르고, 빠진 파일은 다음 조회에서 채워진다.
   return [...new Map(documents.map((document) => [document.fileId, document])).values()];
 }

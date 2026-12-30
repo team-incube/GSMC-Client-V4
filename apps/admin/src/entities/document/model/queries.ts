@@ -24,7 +24,7 @@ export function useAllEvidenceDocumentsQuery(
   return useQuery({
     enabled,
     queryKey: documentKeys.full(conditions),
-    queryFn: () => fetchAllEvidenceDocuments(conditions),
+    queryFn: ({ signal }) => fetchAllEvidenceDocuments(conditions, signal),
     placeholderData: (previous) => previous,
   });
 }
