@@ -4,7 +4,7 @@ import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory } from "@/entities/certification";
 import { parseTemperature, toNewrrowScore } from "../lib/format";
 import { NEWRROW_SCORE_STEP, SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
+import { isEvidenceReady, useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
 
@@ -15,7 +15,7 @@ type NewrrowSchoolFormProps = {
 
 export function NewrrowSchoolForm({ category, onClose }: NewrrowSchoolFormProps) {
   const [temperatureInput, setTemperatureInput] = useState("");
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useSubmitScoreMutation();
 
   const temperature = parseTemperature(temperatureInput);
@@ -25,9 +25,9 @@ export function NewrrowSchoolForm({ category, onClose }: NewrrowSchoolFormProps)
   const tiers = Array.from({ length: category.maxScore }, (_, index) => index + 1);
 
   const handleSubmit = () => {
-    if (temperature === null || !file?.documentType) return;
+    if (temperature === null || !isEvidenceReady(files)) return;
     mutate(
-      { categoryType: "NEWRROW_SCHOOL", entries: [{ id: crypto.randomUUID(), value: String(temperature), file }] },
+      { categoryType: "NEWRROW_SCHOOL", entries: [{ id: crypto.randomUUID(), value: String(temperature), files }] },
       {
         onSuccess: () => {
           toast.success("뉴로우스쿨 참여를 제출했습니다.");
@@ -92,9 +92,9 @@ export function NewrrowSchoolForm({ category, onClose }: NewrrowSchoolFormProps)
           <FileField
             categoryCode={category.code}
             placeholder="참여 확인서 첨부"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -102,7 +102,7 @@ export function NewrrowSchoolForm({ category, onClose }: NewrrowSchoolFormProps)
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={score === null || !file?.documentType || isPending} onClick={handleSubmit}>
+        <Button disabled={score === null || !isEvidenceReady(files) || isPending} onClick={handleSubmit}>
           {isPending ? "제출 중…" : score !== null ? `제출하기 (${score}점)` : "제출하기"}
         </Button>
       </ModalFooter>

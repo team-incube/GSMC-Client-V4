@@ -30,9 +30,9 @@ export function SubmissionList({ submissions, canEdit, onEdit }: SubmissionListP
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="truncate text-[12px] leading-[18px] font-medium text-strong">{submission.title}</p>
-                  {(submission.details.length > 0 || submission.fileName) && (
+                  {(submission.details.length > 0 || submission.fileNames.length > 0) && (
                     <p className="truncate text-[11px] leading-[16.5px] text-faint">
-                      {[...submission.details, submission.fileName].filter(Boolean).join(" · ")}
+                      {[...submission.details, submission.fileNames.join(", ")].filter(Boolean).join(" · ")}
                     </p>
                   )}
                 </div>

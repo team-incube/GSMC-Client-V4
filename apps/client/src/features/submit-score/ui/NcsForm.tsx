@@ -4,7 +4,7 @@ import { Button, Input, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory } from "@/entities/certification";
 import { parseAverageGrade, roundGrade, toNcsScore } from "../lib/format";
 import { SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
+import { isEvidenceReady, useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
 import { ScoreSummary } from "./ScoreSummary";
@@ -17,7 +17,7 @@ type NcsFormProps = {
 
 export function NcsForm({ category, onClose }: NcsFormProps) {
   const [gradeInput, setGradeInput] = useState("");
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useSubmitScoreMutation();
   const errorId = useId();
 
@@ -27,11 +27,11 @@ export function NcsForm({ category, onClose }: NcsFormProps) {
   const invalid = gradeInput !== "" && grade === null;
 
   const handleSubmit = () => {
-    if (grade === null || !file?.documentType) return;
+    if (grade === null || !isEvidenceReady(files)) return;
     mutate(
       {
         categoryType: "NCS",
-        entries: [{ id: crypto.randomUUID(), value: String(grade), file }],
+        entries: [{ id: crypto.randomUUID(), value: String(grade), files }],
       },
       {
         onSuccess: () => {
@@ -85,9 +85,9 @@ export function NcsForm({ category, onClose }: NcsFormProps) {
           <FileField
             categoryCode={category.code}
             placeholder="성적 확인서 첨부"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -95,7 +95,7 @@ export function NcsForm({ category, onClose }: NcsFormProps) {
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={score === null || !file?.documentType || isPending} onClick={handleSubmit}>
+        <Button disabled={score === null || !isEvidenceReady(files) || isPending} onClick={handleSubmit}>
           {isPending ? "제출 중…" : score !== null ? `제출하기 (${score}점)` : "제출하기"}
         </Button>
       </ModalFooter>

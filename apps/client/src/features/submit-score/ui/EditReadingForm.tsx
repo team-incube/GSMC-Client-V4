@@ -4,7 +4,7 @@ import { Button, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory, CertificationSubmission } from "@/entities/certification";
 import { EDIT_ERROR_MESSAGE, READING_COURSES, READING_SCORE_PER_COURSE } from "../model/constants";
 import { useEditScoreMutation } from "../model/editScore";
-import type { EvidenceFile } from "../model/submitScore";
+import { hasBlankDocumentType, type EvidenceFile } from "../model/submitScore";
 import { CourseSelect } from "./CourseSelect";
 import { CurrentFile } from "./CurrentFile";
 import { FieldLabel } from "./FieldLabel";
@@ -26,19 +26,19 @@ function toCourseIndex(score: number | undefined) {
 export function EditReadingForm({ category, submission, onClose }: EditReadingFormProps) {
   const initialIndex = toCourseIndex(submission.score);
   const [courseIndex, setCourseIndex] = useState<number | null>(initialIndex);
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useEditScoreMutation();
 
   const score = courseIndex === null ? null : (courseIndex + 1) * READING_SCORE_PER_COURSE;
   const courseChanged = score !== null && courseIndex !== initialIndex;
-  const changed = courseChanged || file !== null;
+  const changed = courseChanged || files.length > 0;
 
   const handleSave = () => {
     mutate(
       {
         scoreId: submission.id,
         value: courseChanged ? String(score) : undefined,
-        file,
+        files,
       },
       {
         onSuccess: () => {
@@ -70,13 +70,13 @@ export function EditReadingForm({ category, submission, onClose }: EditReadingFo
         )}
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <CurrentFile fileName={submission.fileName} replaced={file !== null} />
+          <CurrentFile fileNames={submission.fileNames} replaced={files.length > 0} />
           <FileField
             categoryCode={category.code}
             placeholder="새 파일로 교체 (선택)"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -84,7 +84,7 @@ export function EditReadingForm({ category, submission, onClose }: EditReadingFo
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={file?.documentType === "" || !changed || isPending} onClick={handleSave}>
+        <Button disabled={hasBlankDocumentType(files) || !changed || isPending} onClick={handleSave}>
           {isPending ? "저장 중…" : "저장하기"}
         </Button>
       </ModalFooter>

@@ -11,7 +11,7 @@ export type PendingScoreDto = {
   competitionType: AwardCompetitionType | null;
   submittedCategoryType: string | null;
   dgProjectId: string | null;
-  file: FileDto | null;
+  files: FileDto[];
   evidence: { title: string; content: string; files: FileDto[] } | null;
 };
 

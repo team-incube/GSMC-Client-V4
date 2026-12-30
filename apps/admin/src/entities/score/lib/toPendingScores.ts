@@ -16,7 +16,7 @@ export function toPendingScores(items: PendingScoreItemDto[]): PendingScore[] {
       activityDate: score.activityDate,
       competitionType: score.competitionType,
       submittedAt: score.updatedAt.slice(0, 10),
-      files: score.file ? [score.file] : (score.evidence?.files ?? []),
+      files: score.files.length ? score.files : (score.evidence?.files ?? []),
       dgProjectId: score.dgProjectId,
       evidence: score.evidence && { title: score.evidence.title, content: score.evidence.content },
     };

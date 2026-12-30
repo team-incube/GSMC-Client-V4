@@ -66,7 +66,7 @@ export function toMyCertification({
             activity.competitionType && AWARD_COMPETITION_TYPE_LABEL[activity.competitionType],
             activity.date,
           ].filter((value): value is string => Boolean(value)),
-          fileName: detail?.file?.originalName,
+          fileNames: detail?.files.map((file) => file.originalName) ?? [],
           // 서버가 생성 시각을 내려주지 않아 최근 수정 시각을 제출일로 쓴다.
           submittedAt: detail?.updatedAt ? toKstDate(detail.updatedAt) : undefined,
           activityDate: activity.date,
