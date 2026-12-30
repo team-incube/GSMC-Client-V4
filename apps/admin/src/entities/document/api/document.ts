@@ -1,7 +1,15 @@
-import { getPrimaryCategoryType, graphqlRequest } from "@repo/lib";
-import type { DocumentScoreStatus, EvidenceDocumentFilter, EvidenceDocumentPage } from "../model/types";
+import { CERTIFICATION_CATEGORIES, graphqlRequest } from "@repo/lib";
+import type {
+  DocumentScoreStatus,
+  EvidenceDocument,
+  EvidenceDocumentConditions,
+  EvidenceDocumentFilter,
+  EvidenceDocumentPage,
+} from "../model/types";
 
 export const DOCUMENT_PAGE_SIZE = 20;
+// 서버가 허용하는 페이지당 최대 결과 수
+const MAX_PAGE_SIZE = 100;
 
 const EVIDENCE_DOCUMENTS = `
   query($input: SearchEvidenceDocumentInput!) {
@@ -37,18 +45,21 @@ type EvidenceDocumentsResponse = {
   };
 };
 
-export async function fetchEvidenceDocuments(filter: EvidenceDocumentFilter): Promise<EvidenceDocumentPage> {
-  // shortcut: 서버가 카테고리를 하나만 받아 공인점수는 TOEIC만 거른다(JLPT·JPT 제외), 필요해지면 서버에 목록 필터를 요청한다.
-  const categoryType = filter.categoryCode ? getPrimaryCategoryType(filter.categoryCode) : undefined;
+async function fetchPage(
+  conditions: EvidenceDocumentConditions,
+  page: number,
+  limit: number,
+): Promise<EvidenceDocumentPage> {
+  const categoryTypes = CERTIFICATION_CATEGORIES.find(({ code }) => code === conditions.categoryCode)?.apiTypes;
   const { evidenceDocuments } = await graphqlRequest<EvidenceDocumentsResponse>(EVIDENCE_DOCUMENTS, {
     input: {
-      grade: filter.grade ?? undefined,
-      classNumber: filter.classNumber ?? undefined,
-      categoryType,
-      documentType: filter.documentType ?? undefined,
-      scoreStatus: filter.scoreStatus ?? undefined,
-      limit: DOCUMENT_PAGE_SIZE,
-      page: filter.page - 1,
+      grade: conditions.grade ?? undefined,
+      classNumber: conditions.classNumber ?? undefined,
+      categoryTypes,
+      documentType: conditions.documentType ?? undefined,
+      scoreStatus: conditions.scoreStatus ?? undefined,
+      limit,
+      page: page - 1,
     },
   });
   return {
@@ -69,4 +80,17 @@ export async function fetchEvidenceDocuments(filter: EvidenceDocumentFilter): Pr
     totalCount: evidenceDocuments.totalElements,
     totalPages: Math.max(1, evidenceDocuments.totalPages),
   };
+}
+
+export function fetchEvidenceDocuments({ page, ...conditions }: EvidenceDocumentFilter) {
+  return fetchPage(conditions, page, DOCUMENT_PAGE_SIZE);
+}
+
+export async function fetchAllEvidenceDocuments(conditions: EvidenceDocumentConditions): Promise<EvidenceDocument[]> {
+  const first = await fetchPage(conditions, 1, MAX_PAGE_SIZE);
+  const restPages = Array.from({ length: first.totalPages - 1 }, (_, i) => i + 2);
+  const rest = await Promise.all(restPages.map((page) => fetchPage(conditions, page, MAX_PAGE_SIZE)));
+  const documents = [first, ...rest].flatMap((result) => result.documents);
+  // 페이지를 받는 사이 목록이 바뀌면 경계의 파일이 두 페이지에 겹칠 수 있다.
+  return [...new Map(documents.map((document) => [document.fileId, document])).values()];
 }

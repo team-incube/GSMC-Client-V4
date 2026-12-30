@@ -13,6 +13,8 @@ export type EvidenceDocumentFilter = {
   page: number;
 };
 
+export type EvidenceDocumentConditions = Omit<EvidenceDocumentFilter, "page">;
+
 export type EvidenceDocument = {
   fileId: string;
   // 카테고리_서류종류_학번.확장자
