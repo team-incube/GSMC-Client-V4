@@ -15,8 +15,9 @@ import {
 } from "@/entities/academic-grade";
 import type { LanguageExamType } from "./constants";
 
-// documentType이 비어 있으면 직접 입력을 고르고 아직 쓰지 않은 상태다. 직접 입력은 공백이 섞인 채로 들고 있다가 올릴 때 다듬는다.
-export type EvidenceFile = { file: File; documentType: string };
+// isCustom은 직접 입력을 고른 상태다. 입력한 글자가 선택지와 같아져도 입력창이 사라지지 않게 값과 따로 든다.
+// 직접 입력 값은 공백이 섞인 채로 들고 있다가 올릴 때 다듬는다.
+export type EvidenceFile = { file: File; documentType: string; isCustom: boolean };
 
 export const hasBlankDocumentType = (files: EvidenceFile[]) => files.some(({ documentType }) => !documentType.trim());
 

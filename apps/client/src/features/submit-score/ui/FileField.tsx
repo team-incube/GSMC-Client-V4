@@ -32,18 +32,19 @@ export function FileField({ categoryCode, placeholder, files, onChange, disabled
       return;
     }
     // 앞서 고른 서류 종류를 이어받아 같은 서류를 여러 장 올릴 때 매번 고르지 않게 한다.
-    onChange([...files, { file: selected, documentType: files.at(-1)?.documentType ?? options[0] }]);
+    const last = files.at(-1);
+    onChange([
+      ...files,
+      { file: selected, documentType: last?.documentType ?? options[0], isCustom: last?.isCustom ?? false },
+    ]);
   };
 
-  const updateAt = (index: number, documentType: string) =>
-    onChange(files.map((item, i) => (i === index ? { ...item, documentType } : item)));
-
-  // 선택지에 없는 값(빈 값 포함)은 직접 입력 중인 상태다.
-  const optionOf = (documentType: string) => (options.includes(documentType) ? documentType : CUSTOM_DOCUMENT_TYPE);
+  const updateAt = (index: number, patch: Partial<EvidenceFile>) =>
+    onChange(files.map((item, i) => (i === index ? { ...item, ...patch } : item)));
 
   const rows = files.map((item, index) => {
     const fileName = item.file.name;
-    const option = optionOf(item.documentType);
+    const option = item.isCustom ? CUSTOM_DOCUMENT_TYPE : item.documentType;
     return (
       <div key={`${fileName}-${index}`} className="flex flex-col gap-2">
         <div className="flex w-full items-center gap-2 rounded-md bg-wash px-3 py-2.5">
@@ -65,17 +66,24 @@ export function FileField({ categoryCode, placeholder, files, onChange, disabled
             options={options}
             value={option}
             disabled={disabled}
-            onChange={(nextOption) => updateAt(index, nextOption === CUSTOM_DOCUMENT_TYPE ? "" : nextOption)}
+            onChange={(nextOption) =>
+              updateAt(
+                index,
+                nextOption === CUSTOM_DOCUMENT_TYPE
+                  ? { documentType: "", isCustom: true }
+                  : { documentType: nextOption, isCustom: false },
+              )
+            }
           />
         )}
-        {option === CUSTOM_DOCUMENT_TYPE && (
+        {item.isCustom && (
           <Input
             aria-label="서류 종류 직접 입력"
             placeholder="서류 종류를 입력해 주세요 (예: 출석 확인서)"
             value={item.documentType}
             maxLength={30}
             disabled={disabled}
-            onChange={(event) => updateAt(index, event.target.value)}
+            onChange={(event) => updateAt(index, { documentType: event.target.value })}
           />
         )}
       </div>

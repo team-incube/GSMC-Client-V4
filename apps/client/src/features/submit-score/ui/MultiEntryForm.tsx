@@ -95,7 +95,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
       return;
     }
     const competitionType = config.withAwardType ? draft.awardType : undefined;
-    if (competitionType === null) return;
+    if (!isEvidenceReady(draft.files) || competitionType === null) return;
 
     const name = draft.name.trim();
     setEntries((prev) => [
