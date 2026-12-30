@@ -99,7 +99,7 @@ const ADD_SCORE_WITH_FILE = `
 type AddScoreWithFileParams = {
   categoryType: ScoreCategoryType;
   value: string;
-  fileId: string;
+  fileIds: string[];
   // YYYY-MM-DD. 제출 시점 학년의 인정 기간 안이어야 한다.
   activityDate?: string;
   // 수상경력에서만 보낼 수 있다.
@@ -109,13 +109,13 @@ type AddScoreWithFileParams = {
 export async function addScoreWithFile({
   categoryType,
   value,
-  fileId,
+  fileIds,
   activityDate,
   competitionType,
 }: AddScoreWithFileParams) {
   const { addScoreWithFile } = await graphqlRequest<AddScoreWithFileResponse>(ADD_SCORE_WITH_FILE, {
     categoryType,
-    input: { value, fileId, activityDate, competitionType },
+    input: { value, fileIds, activityDate, competitionType },
   });
   return addScoreWithFile.scoreId;
 }
@@ -132,16 +132,16 @@ const PATCH_MY_SCORE = `
 type PatchMyScoreParams = {
   scoreId: string;
   value?: string;
-  fileId?: string;
+  fileIds?: string[];
   activityDate?: string;
   competitionType?: AwardCompetitionType;
 };
 
 // 심사중인 본인 점수만 수정할 수 있다. 심사가 끝난 점수는 서버가 CONFLICT로 거부한다.
-export async function patchMyScore({ scoreId, value, fileId, activityDate, competitionType }: PatchMyScoreParams) {
+export async function patchMyScore({ scoreId, value, fileIds, activityDate, competitionType }: PatchMyScoreParams) {
   const { patchMyScore } = await graphqlRequest<PatchMyScoreResponse>(PATCH_MY_SCORE, {
     scoreId,
-    input: { value, fileId, activityDate, competitionType },
+    input: { value, fileIds, activityDate, competitionType },
   });
   return patchMyScore.scoreId;
 }

@@ -19,8 +19,8 @@ export function useEditScoreMutation() {
   return useMutation({
     mutationKey: editScoreKey,
     mutationFn: async ({ files, ...input }: EditScoreVariables) => {
-      const fileId = files?.length ? await uploadEvidence(files) : undefined;
-      await patchMyScore({ ...input, fileId });
+      const fileIds = files?.length ? await uploadEvidence(files) : undefined;
+      await patchMyScore({ ...input, fileIds });
     },
     // 실패했을 때도 그사이 심사가 끝났을 수 있으니 목록을 새로 받는다.
     onSettled: () => queryClient.invalidateQueries({ queryKey: certificationKeys.all }),

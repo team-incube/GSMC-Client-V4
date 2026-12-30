@@ -24,9 +24,8 @@ export const hasBlankDocumentType = (files: EvidenceFile[]) => files.some(({ doc
 // 제출·수정 버튼을 열어도 되는 파일 상태. 파일이 하나 이상이어야 하고 서류 종류가 모두 정해져 있어야 한다.
 export const isEvidenceReady = (files: EvidenceFile[]) => files.length > 0 && !hasBlankDocumentType(files);
 
-// shortcut: 서버가 점수당 파일 1개(fileId)만 받아 첫 파일만 올린다. fileIds를 받으면(GSMC-Server-V4#388) 전부 올려 목록으로 보낸다.
-export async function uploadEvidence([first]: EvidenceFile[]) {
-  return uploadFile(first.file, first.documentType.trim());
+export function uploadEvidence(files: EvidenceFile[]) {
+  return Promise.all(files.map(({ file, documentType }) => uploadFile(file, documentType.trim())));
 }
 
 export type ScoreEntry = {
@@ -53,11 +52,11 @@ export function useSubmitScoreMutation() {
     mutationKey: submitScoreKey,
     mutationFn: async ({ categoryType, entries, onEntrySubmitted }: SubmitScoreVariables) => {
       for (const entry of entries) {
-        const fileId = await uploadEvidence(entry.files);
+        const fileIds = await uploadEvidence(entry.files);
         await addScoreWithFile({
           categoryType,
           value: entry.value,
-          fileId,
+          fileIds,
           activityDate: entry.activityDate,
           competitionType: entry.competitionType,
         });
@@ -82,11 +81,11 @@ export function useSubmitLanguageScoreMutation() {
   return useMutation({
     mutationKey: submitScoreKey,
     mutationFn: async ({ examType, toeicScore, files, joinAcademy }: SubmitLanguageScoreVariables) => {
-      const fileId = await uploadEvidence(files);
+      const fileIds = await uploadEvidence(files);
       await addScoreWithFile({
         categoryType: examType,
         value: String(toeicScore),
-        fileId,
+        fileIds,
       });
       if (!joinAcademy) return { academyFailed: false };
       try {
