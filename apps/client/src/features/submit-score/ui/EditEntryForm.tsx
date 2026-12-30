@@ -101,6 +101,9 @@ export function EditEntryForm({ config, submission, onClose }: EditEntryFormProp
             disabled={isPending}
             onChange={setFiles}
           />
+          {files.length > 0 && (
+            <p className="text-[12px] leading-[18px] text-soft">새로 올린 파일로 기존 파일이 모두 교체됩니다.</p>
+          )}
         </div>
       </ModalBody>
       <ModalFooter>

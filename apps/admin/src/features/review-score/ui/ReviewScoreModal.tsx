@@ -101,7 +101,7 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
         {score.files.length > 0 && (
           <Section label="증빙서류">
             <ul className="flex flex-col gap-2">
-              {score.files.map((file) => (
+              {score.files.map((file, index) => (
                 <li key={file.uri}>
                   <a
                     href={file.uri}
@@ -112,6 +112,7 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
                   >
                     <FileTextIcon aria-hidden className="size-[15px] shrink-0 text-soft" />
                     <span className="min-w-0 flex-1 truncate text-[13px] leading-[19.5px] text-body">
+                      {score.files.length > 1 && `${index + 1}. `}
                       {file.displayName}
                     </span>
                     <EyeIcon aria-hidden className="size-[13px] shrink-0 text-faint" />

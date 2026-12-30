@@ -7,8 +7,15 @@ type CurrentFileProps = {
 export function CurrentFile({ fileNames, replaced }: CurrentFileProps) {
   if (fileNames.length === 0) return null;
   return (
-    <p className="truncate text-[12px] leading-[18px] text-soft">
-      현재 파일: <span className={replaced ? "text-faint line-through" : "text-body"}>{fileNames.join(", ")}</span>
-    </p>
+    <div className="text-[12px] leading-[18px] text-soft">
+      현재 파일
+      <ul className={replaced ? "text-faint line-through" : "text-body"}>
+        {fileNames.map((name, index) => (
+          <li key={`${name}-${index}`} className="break-all">
+            {name}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
