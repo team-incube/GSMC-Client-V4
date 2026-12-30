@@ -5,7 +5,7 @@ import type { CertificationCategory, CertificationSubmission } from "@/entities/
 import { parseTemperature, toNewrrowScore } from "../lib/format";
 import { EDIT_ERROR_MESSAGE, NEWRROW_SCORE_STEP } from "../model/constants";
 import { useEditScoreMutation } from "../model/editScore";
-import type { EvidenceFile } from "../model/submitScore";
+import { hasBlankDocumentType, type EvidenceFile } from "../model/submitScore";
 import { CurrentFile } from "./CurrentFile";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
@@ -19,17 +19,17 @@ type EditNewrrowSchoolFormProps = {
 export function EditNewrrowSchoolForm({ category, submission, onClose }: EditNewrrowSchoolFormProps) {
   // 서버에는 환산된 점수만 남아 회고온도는 비워 두고, 입력했을 때만 바꾼다.
   const [temperatureInput, setTemperatureInput] = useState("");
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useEditScoreMutation();
 
   const temperature = parseTemperature(temperatureInput);
   const score = temperature === null ? null : toNewrrowScore(temperature, category.maxScore);
   const invalid = temperatureInput !== "" && temperature === null;
-  const changed = temperature !== null || file !== null;
+  const changed = temperature !== null || files.length > 0;
 
   const handleSave = () => {
     mutate(
-      { scoreId: submission.id, value: temperature === null ? undefined : String(temperature), file },
+      { scoreId: submission.id, value: temperature === null ? undefined : String(temperature), files },
       {
         onSuccess: () => {
           toast.success("뉴로우스쿨 참여를 수정했습니다.");
@@ -74,13 +74,13 @@ export function EditNewrrowSchoolForm({ category, submission, onClose }: EditNew
         )}
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <CurrentFile fileName={submission.fileName} replaced={file !== null} />
+          <CurrentFile fileName={submission.fileName} replaced={files.length > 0} />
           <FileField
             categoryCode={category.code}
             placeholder="새 파일로 교체 (선택)"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -88,7 +88,7 @@ export function EditNewrrowSchoolForm({ category, submission, onClose }: EditNew
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={file?.documentType === "" || invalid || !changed || isPending} onClick={handleSave}>
+        <Button disabled={hasBlankDocumentType(files) || invalid || !changed || isPending} onClick={handleSave}>
           {isPending ? "저장 중…" : "저장하기"}
         </Button>
       </ModalFooter>

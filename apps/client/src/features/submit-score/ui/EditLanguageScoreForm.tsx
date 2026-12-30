@@ -13,7 +13,7 @@ import {
   LANGUAGE_SCORE_STEP,
 } from "../model/constants";
 import { useEditScoreMutation } from "../model/editScore";
-import type { EvidenceFile } from "../model/submitScore";
+import { hasBlankDocumentType, type EvidenceFile } from "../model/submitScore";
 import { CurrentFile } from "./CurrentFile";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
@@ -29,7 +29,7 @@ type EditLanguageScoreFormProps = {
 export function EditLanguageScoreForm({ category, submission, onClose }: EditLanguageScoreFormProps) {
   const [jlptLevel, setJlptLevel] = useState<JlptLevel | null>(null);
   const [scoreInput, setScoreInput] = useState("");
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useEditScoreMutation();
   const errorId = useId();
 
@@ -49,14 +49,14 @@ export function EditLanguageScoreForm({ category, submission, onClose }: EditLan
       : null;
   // JLPT 점수를 바꾸려면 급수와 총점을 모두 입력해 환산이 되어야 한다.
   const scoreIncomplete = isJlpt && (jlptLevel !== null || scoreInput !== "") && toeicScore === null;
-  const changed = toeicScore !== null || file !== null;
+  const changed = toeicScore !== null || files.length > 0;
 
   const handleSave = () => {
     mutate(
       {
         scoreId: submission.id,
         value: toeicScore === null ? undefined : String(toeicScore),
-        file,
+        files,
       },
       {
         onSuccess: () => {
@@ -115,13 +115,13 @@ export function EditLanguageScoreForm({ category, submission, onClose }: EditLan
         )}
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <CurrentFile fileName={submission.fileName} replaced={file !== null} />
+          <CurrentFile fileName={submission.fileName} replaced={files.length > 0} />
           <FileField
             categoryCode={category.code}
             placeholder="새 파일로 교체 (선택)"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -130,7 +130,7 @@ export function EditLanguageScoreForm({ category, submission, onClose }: EditLan
           취소
         </Button>
         <Button
-          disabled={file?.documentType === "" || invalid || scoreIncomplete || !changed || isPending}
+          disabled={hasBlankDocumentType(files) || invalid || scoreIncomplete || !changed || isPending}
           onClick={handleSave}
         >
           {isPending ? "저장 중…" : "저장하기"}

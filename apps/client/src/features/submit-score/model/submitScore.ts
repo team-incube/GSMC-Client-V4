@@ -15,13 +15,23 @@ import {
 } from "@/entities/academic-grade";
 import type { LanguageExamType } from "./constants";
 
-// documentType이 빈 문자열이면 직접 입력을 고르고 아직 쓰지 않은 상태다.
+// documentType이 비어 있으면 직접 입력을 고르고 아직 쓰지 않은 상태다. 직접 입력은 공백이 섞인 채로 들고 있다가 올릴 때 다듬는다.
 export type EvidenceFile = { file: File; documentType: string };
+
+export const hasBlankDocumentType = (files: EvidenceFile[]) => files.some(({ documentType }) => !documentType.trim());
+
+// 제출·수정 버튼을 열어도 되는 파일 상태. 파일이 하나 이상이어야 하고 서류 종류가 모두 정해져 있어야 한다.
+export const isEvidenceReady = (files: EvidenceFile[]) => files.length > 0 && !hasBlankDocumentType(files);
+
+// shortcut: 서버가 점수당 파일 1개(fileId)만 받아 첫 파일만 올린다. fileIds를 받으면(GSMC-Server-V4#388) 전부 올려 목록으로 보낸다.
+export async function uploadEvidence([first]: EvidenceFile[]) {
+  return uploadFile(first.file, first.documentType.trim());
+}
 
 export type ScoreEntry = {
   id: string;
   value: string;
-  file: EvidenceFile;
+  files: EvidenceFile[];
   activityDate?: string;
   competitionType?: AwardCompetitionType;
 };
@@ -42,7 +52,7 @@ export function useSubmitScoreMutation() {
     mutationKey: submitScoreKey,
     mutationFn: async ({ categoryType, entries, onEntrySubmitted }: SubmitScoreVariables) => {
       for (const entry of entries) {
-        const fileId = await uploadFile(entry.file.file, entry.file.documentType);
+        const fileId = await uploadEvidence(entry.files);
         await addScoreWithFile({
           categoryType,
           value: entry.value,
@@ -61,7 +71,7 @@ type SubmitLanguageScoreVariables = {
   examType: LanguageExamType;
   // JLPT도 TOEIC 점수로 환산해 보낸다. 서버는 셋을 같은 TOEIC 기준으로 계산한다.
   toeicScore: number;
-  file: EvidenceFile;
+  files: EvidenceFile[];
   joinAcademy: boolean;
 };
 
@@ -70,8 +80,8 @@ export function useSubmitLanguageScoreMutation() {
 
   return useMutation({
     mutationKey: submitScoreKey,
-    mutationFn: async ({ examType, toeicScore, file, joinAcademy }: SubmitLanguageScoreVariables) => {
-      const fileId = await uploadFile(file.file, file.documentType);
+    mutationFn: async ({ examType, toeicScore, files, joinAcademy }: SubmitLanguageScoreVariables) => {
+      const fileId = await uploadEvidence(files);
       await addScoreWithFile({
         categoryType: examType,
         value: String(toeicScore),

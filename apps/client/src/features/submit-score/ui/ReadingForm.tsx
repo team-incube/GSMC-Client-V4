@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Button, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { CertificationCategory } from "@/entities/certification";
 import { READING_COURSES, READING_SCORE_PER_COURSE, SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
+import { isEvidenceReady, useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { CourseSelect } from "./CourseSelect";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
@@ -16,17 +16,17 @@ type ReadingFormProps = {
 
 export function ReadingForm({ category, onClose }: ReadingFormProps) {
   const [courseIndex, setCourseIndex] = useState<number | null>(null);
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useSubmitScoreMutation();
 
   const score = courseIndex === null ? null : (courseIndex + 1) * READING_SCORE_PER_COURSE;
 
   const handleSubmit = () => {
-    if (score === null || !file?.documentType) return;
+    if (score === null || !isEvidenceReady(files)) return;
     mutate(
       {
         categoryType: "READ_A_THON",
-        entries: [{ id: crypto.randomUUID(), value: String(score), file }],
+        entries: [{ id: crypto.randomUUID(), value: String(score), files }],
       },
       {
         onSuccess: () => {
@@ -61,9 +61,9 @@ export function ReadingForm({ category, onClose }: ReadingFormProps) {
           <FileField
             categoryCode={category.code}
             placeholder="완주증명서 첨부"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -71,7 +71,7 @@ export function ReadingForm({ category, onClose }: ReadingFormProps) {
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={score === null || !file?.documentType || isPending} onClick={handleSubmit}>
+        <Button disabled={score === null || !isEvidenceReady(files) || isPending} onClick={handleSubmit}>
           {isPending ? "제출 중…" : score !== null ? `제출하기 (${score}점)` : "제출하기"}
         </Button>
       </ModalFooter>

@@ -11,7 +11,7 @@ import {
 } from "@/entities/certification";
 import { EMPTY_DATE, isDateFilled, toActivityDate, type DateParts } from "../lib/format";
 import { SUBMIT_ERROR_MESSAGE } from "../model/constants";
-import { useSubmitScoreMutation, type EvidenceFile, type ScoreEntry } from "../model/submitScore";
+import { isEvidenceReady, useSubmitScoreMutation, type EvidenceFile, type ScoreEntry } from "../model/submitScore";
 import { AwardTypeSelect } from "./AwardTypeSelect";
 import { DateField } from "./DateField";
 import { EntryList, type EntryListItem } from "./EntryList";
@@ -44,10 +44,10 @@ type Draft = {
   awardType: AwardCompetitionType | null;
   name: string;
   date: DateParts;
-  file: EvidenceFile | null;
+  files: EvidenceFile[];
 };
 
-const EMPTY_DRAFT: Draft = { awardType: null, name: "", date: EMPTY_DATE, file: null };
+const EMPTY_DRAFT: Draft = { awardType: null, name: "", date: EMPTY_DATE, files: [] };
 
 type MultiEntryFormProps = {
   config: MultiEntryConfig;
@@ -77,7 +77,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
     (!config.withAwardType || draft.awardType !== null) &&
     draft.name.trim() !== "" &&
     isDateFilled(draft.date) &&
-    !!draft.file?.documentType;
+    isEvidenceReady(draft.files);
 
   // 입력만 채우고 "추가하기"를 누르지 않아 "제출하기"가 안 눌린다는 문의가 있어, 지금 무엇을 해야 하는지 적어 준다.
   const hint: { text: string; urgent: boolean } = !canAddMore
@@ -95,7 +95,7 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
       return;
     }
     const competitionType = config.withAwardType ? draft.awardType : undefined;
-    if (!draft.file || competitionType === null) return;
+    if (competitionType === null) return;
 
     const name = draft.name.trim();
     setEntries((prev) => [
@@ -103,13 +103,13 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
       {
         id: crypto.randomUUID(),
         value: name,
-        file: draft.file!,
+        files: draft.files,
         activityDate: date,
         competitionType,
         title: name,
         description: competitionType
           ? `${AWARD_COMPETITION_TYPE_LABEL[competitionType]} · ${date}`
-          : `${date} · ${draft.file!.file.name}`,
+          : `${date} · ${draft.files.map(({ file }) => file.name).join(", ")}`,
         points: config.showEntryPoints ? pointsPerEntry : undefined,
       },
     ]);
@@ -186,9 +186,9 @@ export function MultiEntryForm({ config, category, onClose }: MultiEntryFormProp
             key={addedCount}
             categoryCode={config.categoryCode}
             placeholder={config.filePlaceholder}
-            file={draft.file}
+            files={draft.files}
             disabled={isPending}
-            onChange={(file) => updateDraft({ file })}
+            onChange={(files) => updateDraft({ files })}
           />
           <button
             type="button"
