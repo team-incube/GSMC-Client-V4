@@ -52,3 +52,13 @@ export async function uploadFile(file: File, documentType?: string) {
   });
   return confirmFileUpload.fileId;
 }
+
+const DELETE_FILE = `
+  mutation($fileId: ID!) {
+    deleteFile(fileId: $fileId)
+  }
+`;
+
+export async function deleteFile(fileId: string) {
+  await graphqlRequest<{ deleteFile: boolean }>(DELETE_FILE, { fileId });
+}

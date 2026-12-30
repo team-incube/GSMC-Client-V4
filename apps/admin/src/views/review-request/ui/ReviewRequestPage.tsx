@@ -1,15 +1,17 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import { Input } from "@repo/ui";
 import { useHomeroomDefault } from "@/entities/member";
 import type { PendingScore } from "@/entities/score";
-import { ReviewScoreModal } from "@/features/review-score";
+import { matchesSubmission, ReviewScoreModal } from "@/features/review-score";
 import { INITIAL_FILTER, StudentFilterBar, type StudentListFilter } from "@/features/student-filter";
 import { usePendingScoresQuery } from "../model/queries";
 import { ReviewTable } from "./ReviewTable";
 
 export function ReviewRequestPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
+  const [submissionQuery, setSubmissionQuery] = useState("");
   const [selected, setSelected] = useState<PendingScore | null>(null);
 
   const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
@@ -22,11 +24,20 @@ export function ReviewRequestPage() {
     { enabled: !isHomeroomPending },
   );
 
-  // 이름은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
-  const keyword = useDeferredValue(filter.name.trim());
+  // 이름과 제출 내용은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
+  // shortcut: 제출 내용도 화면에서 거름, 서버 GSMC-Server-V4#382가 반영되면 SearchPendingScoreInput.keyword로 옮길지 검토
+  const nameKeyword = useDeferredValue(filter.name.trim());
+  const submissionKeyword = useDeferredValue(submissionQuery.trim().toLowerCase());
   const visibleScores = useMemo(
-    () => (keyword ? data?.scores.filter((score) => score.student.name.includes(keyword)) : data?.scores),
-    [data, keyword],
+    () =>
+      nameKeyword || submissionKeyword
+        ? data?.scores.filter(
+            (score) =>
+              score.student.name.includes(nameKeyword) &&
+              (!submissionKeyword || matchesSubmission(score, submissionKeyword)),
+          )
+        : data?.scores,
+    [data, nameKeyword, submissionKeyword],
   );
 
   return (
@@ -46,6 +57,21 @@ export function ReviewRequestPage() {
           onFilterChange={setFilter}
           showSort={false}
           resetFilter={{ ...INITIAL_FILTER, ...homeroomClass }}
+          extraSearch={{
+            input: (
+              <div className="w-full sm:w-60">
+                <Input
+                  type="search"
+                  aria-label="제출 내용 검색"
+                  placeholder="제출 내용 검색"
+                  value={submissionQuery}
+                  onChange={(event) => setSubmissionQuery(event.target.value)}
+                />
+              </div>
+            ),
+            isDirty: submissionQuery !== "",
+            onReset: () => setSubmissionQuery(""),
+          }}
         />
       </div>
 
@@ -54,6 +80,7 @@ export function ReviewRequestPage() {
           scores={visibleScores}
           isUpdating={isPlaceholderData}
           isError={isError}
+          isSearching={!!(nameKeyword || submissionKeyword)}
           onRetry={() => refetch()}
           onSelect={setSelected}
         />

@@ -4,6 +4,9 @@ export const NEWRROW_MAX_TEMPERATURE = 100;
 
 export const SUBMIT_ERROR_MESSAGE = "제출하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
+// 서버(점수 신청·수정의 fileIds)와 같은 값이다.
+export const MAX_EVIDENCE_FILES = 5;
+
 export const EDIT_ERROR_MESSAGE = "수정하지 못했습니다. 이미 심사가 끝났다면 수정할 수 없습니다.";
 
 export const READING_COURSES = ["거북이", "악어", "토끼", "타조", "사자", "호랑이", "월계관"] as const;

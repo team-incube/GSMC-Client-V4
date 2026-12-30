@@ -6,7 +6,7 @@ import { parseExamScore } from "../lib/examScore";
 import { toTopcitScore } from "../lib/format";
 import { EDIT_ERROR_MESSAGE, TOPCIT_MAX_EXAM_SCORE, TOPCIT_SCORE_STEP } from "../model/constants";
 import { useEditScoreMutation } from "../model/editScore";
-import type { EvidenceFile } from "../model/submitScore";
+import { hasBlankDocumentType, type EvidenceFile } from "../model/submitScore";
 import { CurrentFile } from "./CurrentFile";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
@@ -20,21 +20,21 @@ type EditTopcitFormProps = {
 
 export function EditTopcitForm({ category, submission, onClose }: EditTopcitFormProps) {
   const [scoreInput, setScoreInput] = useState("");
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useEditScoreMutation();
   const errorId = useId();
 
   const examScore = parseExamScore(scoreInput, TOPCIT_MAX_EXAM_SCORE);
   const score = examScore === null ? null : toTopcitScore(examScore, category.maxScore);
   const invalid = scoreInput !== "" && examScore === null;
-  const changed = examScore !== null || file !== null;
+  const changed = examScore !== null || files.length > 0;
 
   const handleSave = () => {
     mutate(
       {
         scoreId: submission.id,
         value: examScore === null ? undefined : String(examScore),
-        file,
+        files,
       },
       {
         onSuccess: () => {
@@ -76,13 +76,13 @@ export function EditTopcitForm({ category, submission, onClose }: EditTopcitForm
         {examScore !== null && score !== null && <ScoreSummary label={`${examScore}점 획득`} score={score} />}
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <CurrentFile fileName={submission.fileName} replaced={file !== null} />
+          <CurrentFile fileNames={submission.fileNames} replaced={files.length > 0} />
           <FileField
             categoryCode={category.code}
             placeholder="새 파일로 교체 (선택)"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -90,7 +90,7 @@ export function EditTopcitForm({ category, submission, onClose }: EditTopcitForm
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={file?.documentType === "" || invalid || !changed || isPending} onClick={handleSave}>
+        <Button disabled={hasBlankDocumentType(files) || invalid || !changed || isPending} onClick={handleSave}>
           {isPending ? "저장 중…" : "저장하기"}
         </Button>
       </ModalFooter>

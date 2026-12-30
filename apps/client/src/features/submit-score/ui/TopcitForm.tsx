@@ -5,7 +5,7 @@ import type { CertificationCategory } from "@/entities/certification";
 import { parseExamScore } from "../lib/examScore";
 import { toTopcitScore } from "../lib/format";
 import { SUBMIT_ERROR_MESSAGE, TOPCIT_MAX_EXAM_SCORE, TOPCIT_SCORE_STEP } from "../model/constants";
-import { useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
+import { isEvidenceReady, useSubmitScoreMutation, type EvidenceFile } from "../model/submitScore";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
 import { ScoreSummary } from "./ScoreSummary";
@@ -17,7 +17,7 @@ type TopcitFormProps = {
 
 export function TopcitForm({ category, onClose }: TopcitFormProps) {
   const [scoreInput, setScoreInput] = useState("");
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useSubmitScoreMutation();
   const errorId = useId();
 
@@ -26,11 +26,11 @@ export function TopcitForm({ category, onClose }: TopcitFormProps) {
   const invalid = scoreInput !== "" && examScore === null;
 
   const handleSubmit = () => {
-    if (examScore === null || !file?.documentType) return;
+    if (examScore === null || !isEvidenceReady(files)) return;
     mutate(
       {
         categoryType: "TOPCIT",
-        entries: [{ id: crypto.randomUUID(), value: String(examScore), file }],
+        entries: [{ id: crypto.randomUUID(), value: String(examScore), files }],
       },
       {
         onSuccess: () => {
@@ -74,9 +74,9 @@ export function TopcitForm({ category, onClose }: TopcitFormProps) {
           <FileField
             categoryCode={category.code}
             placeholder="성적 확인서 첨부"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -84,7 +84,7 @@ export function TopcitForm({ category, onClose }: TopcitFormProps) {
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={score === null || !file?.documentType || isPending} onClick={handleSubmit}>
+        <Button disabled={score === null || !isEvidenceReady(files) || isPending} onClick={handleSubmit}>
           {isPending ? "제출 중…" : score !== null ? `제출하기 (${score}점)` : "제출하기"}
         </Button>
       </ModalFooter>

@@ -5,7 +5,7 @@ import type { CertificationCategory, CertificationSubmission } from "@/entities/
 import { parseAverageGrade, roundGrade, toNcsScore } from "../lib/format";
 import { EDIT_ERROR_MESSAGE } from "../model/constants";
 import { useEditScoreMutation } from "../model/editScore";
-import type { EvidenceFile } from "../model/submitScore";
+import { hasBlankDocumentType, type EvidenceFile } from "../model/submitScore";
 import { CurrentFile } from "./CurrentFile";
 import { FieldLabel } from "./FieldLabel";
 import { FileField } from "./FileField";
@@ -20,7 +20,7 @@ type EditNcsFormProps = {
 
 export function EditNcsForm({ category, submission, onClose }: EditNcsFormProps) {
   const [gradeInput, setGradeInput] = useState("");
-  const [file, setFile] = useState<EvidenceFile | null>(null);
+  const [files, setFiles] = useState<EvidenceFile[]>([]);
   const { mutate, isPending } = useEditScoreMutation();
   const errorId = useId();
 
@@ -28,14 +28,14 @@ export function EditNcsForm({ category, submission, onClose }: EditNcsFormProps)
   const rounded = grade === null ? null : roundGrade(grade);
   const score = grade === null ? null : toNcsScore(grade, category.maxScore);
   const invalid = gradeInput !== "" && grade === null;
-  const changed = grade !== null || file !== null;
+  const changed = grade !== null || files.length > 0;
 
   const handleSave = () => {
     mutate(
       {
         scoreId: submission.id,
         value: grade === null ? undefined : String(grade),
-        file,
+        files,
       },
       {
         onSuccess: () => {
@@ -91,13 +91,13 @@ export function EditNcsForm({ category, submission, onClose }: EditNcsFormProps)
         )}
         <div className="flex flex-col gap-2">
           <FieldLabel>증빙 파일</FieldLabel>
-          <CurrentFile fileName={submission.fileName} replaced={file !== null} />
+          <CurrentFile fileNames={submission.fileNames} replaced={files.length > 0} />
           <FileField
             categoryCode={category.code}
             placeholder="새 파일로 교체 (선택)"
-            file={file}
+            files={files}
             disabled={isPending}
-            onChange={setFile}
+            onChange={setFiles}
           />
         </div>
       </ModalBody>
@@ -105,7 +105,7 @@ export function EditNcsForm({ category, submission, onClose }: EditNcsFormProps)
         <Button variant="secondary" disabled={isPending} onClick={onClose}>
           취소
         </Button>
-        <Button disabled={file?.documentType === "" || invalid || !changed || isPending} onClick={handleSave}>
+        <Button disabled={hasBlankDocumentType(files) || invalid || !changed || isPending} onClick={handleSave}>
           {isPending ? "저장 중…" : "저장하기"}
         </Button>
       </ModalFooter>
