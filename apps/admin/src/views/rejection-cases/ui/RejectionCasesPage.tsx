@@ -28,7 +28,8 @@ export function RejectionCasesPage() {
         )}
       </div>
       <p className="pt-2 text-[13px] leading-[19.5px] break-keep text-soft">
-        반려된 제출물의 영역, 활동명, 반려 사유를 모아 봅니다. 학생 정보는 표시하지 않습니다.
+        반려된 제출물의 영역, 활동명, 반려 사유를 모아 봅니다. 학생 정보는 표시하지 않습니다. 반려 당시 기록이라 이후
+        재제출되거나 승인된 건도 포함되며, 현재 심사 상태와 다를 수 있습니다.
       </p>
 
       <div className="flex flex-col items-start gap-3 pt-6">
