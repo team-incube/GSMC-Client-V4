@@ -1,7 +1,7 @@
 import { formatStudentNumber } from "@repo/lib";
 import { buttonClassName, FileTextIcon } from "@repo/ui";
 import type { ReactNode } from "react";
-import type { EvidenceDocument } from "@/entities/document";
+import { DOCUMENT_STATUS_LABEL, type DocumentScoreStatus, type EvidenceDocument } from "@/entities/document";
 
 type DocumentTableProps = {
   documents: EvidenceDocument[] | undefined;
@@ -12,7 +12,14 @@ type DocumentTableProps = {
 };
 
 // 모바일에서 숨는 열과 상관없이 colSpan은 넉넉히 잡는다.
-const COLUMN_COUNT = 5;
+const COLUMN_COUNT = 6;
+
+const STATUS_CLASS: Record<DocumentScoreStatus, string> = {
+  INCOMPLETE: "text-soft",
+  PENDING: "text-caution",
+  APPROVED: "text-brand",
+  REJECTED: "text-danger",
+};
 
 export function DocumentTable({ documents, isUpdating, isError, onRetry }: DocumentTableProps) {
   return (
@@ -32,6 +39,9 @@ export function DocumentTable({ documents, isUpdating, isError, onRetry }: Docum
             </th>
             <th scope="col" className="hidden px-5 py-4 font-medium md:table-cell md:w-[14%]">
               서류 종류
+            </th>
+            <th scope="col" className="hidden w-[92px] px-5 py-4 font-medium sm:table-cell">
+              상태
             </th>
             <th scope="col" className="w-[96px] px-4 py-4 text-right font-medium sm:px-5">
               <span className="sr-only">내려받기</span>
@@ -63,7 +73,10 @@ export function DocumentTable({ documents, isUpdating, isError, onRetry }: Docum
                         <span className="min-w-0 truncate font-medium text-strong">{document.displayName}</span>
                       </span>
                       <span className="block truncate pl-[23px] text-[11px] leading-[16.5px] text-soft sm:hidden">
-                        {student}
+                        <span className={`font-medium ${STATUS_CLASS[document.scoreStatus]}`}>
+                          {DOCUMENT_STATUS_LABEL[document.scoreStatus]}
+                        </span>{" "}
+                        · {student}
                       </span>
                     </td>
                     <td className="hidden truncate px-5 text-body sm:table-cell">{student}</td>
@@ -71,6 +84,11 @@ export function DocumentTable({ documents, isUpdating, isError, onRetry }: Docum
                       {document.categoryName}
                     </td>
                     <td className="hidden truncate px-5 text-body md:table-cell">{document.documentType}</td>
+                    <td
+                      className={`hidden px-5 font-medium whitespace-nowrap sm:table-cell ${STATUS_CLASS[document.scoreStatus]}`}
+                    >
+                      {DOCUMENT_STATUS_LABEL[document.scoreStatus]}
+                    </td>
                     <td className="px-4 text-right sm:px-5">
                       <a
                         href={document.downloadUri}
@@ -114,6 +132,7 @@ const SKELETON_CELLS = [
   { width: 90, className: "hidden sm:table-cell" },
   { width: 48, className: "hidden md:table-cell" },
   { width: 48, className: "hidden md:table-cell" },
+  { width: 36, className: "hidden sm:table-cell" },
   { width: 56, className: "text-right" },
 ];
 

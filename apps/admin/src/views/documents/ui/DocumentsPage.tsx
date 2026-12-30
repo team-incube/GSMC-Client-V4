@@ -10,7 +10,12 @@ import {
 import { Button, FilterResetButton, FilterSelect } from "@repo/ui";
 import { useState } from "react";
 import { useHomeroomDefault } from "@/entities/member";
-import { type EvidenceDocumentFilter, useEvidenceDocumentsQuery } from "@/entities/document";
+import {
+  DOCUMENT_STATUS_LABEL,
+  type DocumentScoreStatus,
+  type EvidenceDocumentFilter,
+  useEvidenceDocumentsQuery,
+} from "@/entities/document";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
 import { DocumentTable } from "./DocumentTable";
 
@@ -19,11 +24,14 @@ const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.filter((category) => EVIDENCE_
   (category) => category.code,
 );
 
+const STATUS_OPTIONS: DocumentScoreStatus[] = ["PENDING", "APPROVED", "REJECTED"];
+
 const INITIAL_FILTER: EvidenceDocumentFilter = {
   grade: null,
   classNumber: null,
   categoryCode: null,
   documentType: null,
+  scoreStatus: null,
   page: 1,
 };
 
@@ -87,13 +95,21 @@ export function DocumentsPage() {
               onChange={(documentType) => updateFilter({ documentType })}
             />
           )}
+          <FilterSelect<DocumentScoreStatus>
+            label="심사 상태"
+            options={STATUS_OPTIONS}
+            getLabel={(status) => DOCUMENT_STATUS_LABEL[status]}
+            value={filter.scoreStatus}
+            onChange={(scoreStatus) => updateFilter({ scoreStatus })}
+          />
         </div>
         <FilterResetButton
           disabled={
             filter.grade === resetFilter.grade &&
             filter.classNumber === resetFilter.classNumber &&
             !filter.categoryCode &&
-            !filter.documentType
+            !filter.documentType &&
+            !filter.scoreStatus
           }
           onClick={() => setFilter(resetFilter)}
         />
