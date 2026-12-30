@@ -46,6 +46,9 @@ export function DocumentsPage() {
     enabled: !isHomeroomPending,
   });
 
+  // 목록이 줄어 보던 페이지가 없어지면 마지막 페이지로 옮긴다.
+  if (data && !isPlaceholderData && filter.page > data.totalPages) setFilter({ ...filter, page: data.totalPages });
+
   // 조건이 바뀌면 첫 페이지부터 본다.
   const updateFilter = (patch: Partial<EvidenceDocumentFilter>) => setFilter({ ...filter, ...patch, page: 1 });
   const { data: documentTypes = [] } = useDocumentTypeOptionsQuery(filter.categoryCode);

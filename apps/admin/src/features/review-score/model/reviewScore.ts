@@ -18,7 +18,7 @@ export const reviewScoreMutationOptions = (queryClient: QueryClient) =>
       queryClient.setQueriesData<PendingScoreItemDto[]>({ queryKey: [...scoreKeys.all, "pending"] }, (prev) =>
         removeReviewedScore(prev, scoreId),
       ),
-    // 심사 결과는 학생 총점·항목별 점수에도 반영되므로 학생 쿼리도 함께 무효화한다.
+    // 심사 결과는 학생 점수, 서류의 심사 상태, 반려 사례에도 반영되므로 함께 무효화한다.
     onSettled: () =>
       Promise.all([
         // 처리한 건은 위에서 뺐으니 목록은 즉시 재조회하지 않고 다음 마운트 때 받는다.
