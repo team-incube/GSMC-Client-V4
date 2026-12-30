@@ -16,6 +16,7 @@ export function CurrentFile({ fileNames, replaced }: CurrentFileProps) {
           </li>
         ))}
       </ul>
+      {replaced && <p className="text-soft">새로 올린 파일로 기존 파일이 모두 교체됩니다.</p>}
     </div>
   );
 }

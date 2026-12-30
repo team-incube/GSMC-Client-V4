@@ -6,6 +6,7 @@ import {
   type AwardCompetitionType,
   type ScoreCategoryType,
 } from "@/entities/certification";
+import { GraphqlRequestError } from "@repo/lib";
 import { deleteFile, uploadFile } from "@/entities/file";
 import {
   academicGradeKeys,
@@ -25,16 +26,19 @@ export const hasBlankDocumentType = (files: EvidenceFile[]) => files.some(({ doc
 export const isEvidenceReady = (files: EvidenceFile[]) => files.length > 0 && !hasBlankDocumentType(files);
 
 // 서버는 files를 파일 ID 순서로 내려주므로 고른 순서가 유지되게 하나씩 올린다.
-// 점수에 연결되지 못한 파일은 서버가 정리하지 않으므로, 올리다 실패하거나 신청이 실패하면 올린 파일을 지운다.
+// 점수에 연결되지 못한 파일은 서버가 정리하지 않으므로, 올리다 실패하거나 서버가 신청을 거절하면 올린 파일을 지운다.
+// 타임아웃처럼 서버 처리 여부를 모르는 실패에서는 이미 저장된 점수의 파일을 지울 수 있어 두고 간다.
 export async function withUploadedEvidence<T>(files: EvidenceFile[], submit: (fileIds: string[]) => Promise<T>) {
   const fileIds: string[] = [];
+  let submitting = false;
   try {
     for (const { file, documentType } of files) {
       fileIds.push(await uploadFile(file, documentType.trim()));
     }
+    submitting = true;
     return await submit(fileIds);
   } catch (error) {
-    await Promise.allSettled(fileIds.map(deleteFile));
+    if (!submitting || error instanceof GraphqlRequestError) await Promise.allSettled(fileIds.map(deleteFile));
     throw error;
   }
 }
