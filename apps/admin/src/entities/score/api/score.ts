@@ -12,6 +12,7 @@ import type {
 import type {
   PendingScoreFilter,
   PendingScoresResponse,
+  ReviewDecision,
   ReviewedScoresResponse,
   SubmissionMatchesResponse,
 } from "./types";
@@ -30,6 +31,7 @@ const SCORE_FIELDS = `
   competitionType
   submittedCategoryType
   dgProjectId
+  version
   files { displayName uri }
   evidence { title content files { displayName uri } }
 `;
@@ -73,14 +75,20 @@ const SUBMISSION_MATCHES = `
 `;
 
 const APPROVE_SCORE = `
-  mutation($scoreId: ID!) {
-    approveScore(scoreId: $scoreId)
+  mutation($scoreId: ID!, $input: ApproveScoreInput) {
+    approveScore(scoreId: $scoreId, input: $input)
   }
 `;
 
 const REJECT_SCORE = `
   mutation($scoreId: ID!, $input: RejectScoreInput!) {
     rejectScore(scoreId: $scoreId, input: $input)
+  }
+`;
+
+const CANCEL_SCORE_REVIEW = `
+  mutation($scoreId: ID!, $input: CancelScoreReviewInput!) {
+    cancelScoreReview(scoreId: $scoreId, input: $input)
   }
 `;
 
@@ -164,10 +172,27 @@ export async function fetchSubmissionMatches(
   return items.map(({ score, member }) => ({ scoreId: score.scoreId, memberId: member.id }));
 }
 
-export async function approveScore(scoreId: string) {
-  await graphqlRequest(APPROVE_SCORE, { scoreId });
+type ReviewTarget = { scoreId: string; version: number };
+
+export async function approveScore({ scoreId, version }: ReviewTarget) {
+  await graphqlRequest(APPROVE_SCORE, { scoreId, input: { expectedStatus: "PENDING", expectedVersion: version } });
 }
 
-export async function rejectScore(scoreId: string, rejectionReason: string) {
-  await graphqlRequest(REJECT_SCORE, { scoreId, input: { rejectionReason } });
+export async function rejectScore({ scoreId, version, reason }: ReviewTarget & { reason: string }) {
+  await graphqlRequest(REJECT_SCORE, {
+    scoreId,
+    input: { rejectionReason: reason, expectedStatus: "PENDING", expectedVersion: version },
+  });
+}
+
+export async function cancelScoreReview({
+  scoreId,
+  status,
+  version,
+  reason,
+}: ReviewTarget & { status: ReviewDecision; reason: string }) {
+  await graphqlRequest(CANCEL_SCORE_REVIEW, {
+    scoreId,
+    input: { expectedStatus: status, expectedVersion: version, reason },
+  });
 }
