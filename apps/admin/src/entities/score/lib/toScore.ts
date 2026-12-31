@@ -14,7 +14,7 @@ function toScore({ score, member, categoryType, categoryKoreanName }: PendingSco
     scoreValue: score.scoreValue,
     activityDate: score.activityDate,
     competitionType: score.competitionType,
-    submittedAt: score.updatedAt.slice(0, 10),
+    updatedDate: score.updatedAt.slice(0, 10),
     files: [...score.files, ...(score.evidence?.files ?? [])],
     dgProjectId: score.dgProjectId,
     evidence: score.evidence && { title: score.evidence.title, content: score.evidence.content },

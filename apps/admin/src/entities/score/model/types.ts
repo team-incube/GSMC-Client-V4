@@ -21,8 +21,8 @@ export type PendingScore = {
   scoreValue: number | null;
   activityDate: string | null;
   competitionType: AwardCompetitionType | null;
-  // 서버가 생성 시각을 내려주지 않아 최근 수정 시각을 제출일로 쓴다.
-  submittedAt: string;
+  // 최근 수정일. 서버가 생성 시각을 내려주지 않아 대기 탭에서는 제출일로 보여 준다.
+  updatedDate: string;
   files: FileDto[];
   // 프로젝트 참여 점수와 연결된 DataGSM 프로젝트. 다른 항목은 null.
   dgProjectId: string | null;
