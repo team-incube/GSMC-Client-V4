@@ -1,24 +1,45 @@
+import { toKstDateTime } from "@repo/lib";
 import type { ReactNode } from "react";
-import type { PendingScore } from "@/entities/score";
+import type { PendingScore, ReviewedScore } from "@/entities/score";
 import { toSubmissionSummary } from "@/features/review-score";
+import { SCORE_STATUS_CLASS, SCORE_STATUS_LABEL } from "@/shared/config";
+import type { ReviewTab } from "./ReviewTabs";
+
+type Score = PendingScore | ReviewedScore;
 
 type ReviewTableProps = {
-  scores: PendingScore[] | undefined;
+  scores: Score[] | undefined;
+  tab: ReviewTab;
   // 이전 필터의 결과를 보여 주는 중이면 true. 새 결과로 오인하거나 조작하지 않게 막는다.
   isUpdating: boolean;
   isError: boolean;
-  // 검색어가 있으면 빈 결과를 "검색 결과 없음"으로 안내한다.
-  isSearching: boolean;
+  emptyMessage: string;
   onRetry: () => void;
-  onSelect: (score: PendingScore) => void;
+  onSelect: (score: Score) => void;
 };
 
-const COLUMN_COUNT = 5;
+const DATE_LABEL: Record<ReviewTab, string> = {
+  pending: "제출일",
+  reviewed: "최근 변경일",
+  recent: "심사 시각",
+};
 
 const formatClassInfo = ({ grade, classNumber, number }: PendingScore["student"]) =>
   grade == null || classNumber == null || number == null ? "-" : `${grade}학년 ${classNumber}반 ${number}번`;
 
-export function ReviewTable({ scores, isUpdating, isError, isSearching, onRetry, onSelect }: ReviewTableProps) {
+export function ReviewTable({
+  scores,
+  tab,
+  isUpdating,
+  isError,
+  emptyMessage,
+  onRetry,
+  onSelect,
+}: ReviewTableProps) {
+  const reviewed = tab !== "pending";
+  const skeletonWidths = reviewed ? REVIEWED_SKELETON_WIDTHS : SKELETON_WIDTHS;
+  const columnCount = skeletonWidths.length;
+
   return (
     <div className="overflow-x-auto rounded-[10px] border border-line bg-surface">
       <table aria-busy={isUpdating} className="w-full min-w-[720px] table-fixed border-collapse text-left">
@@ -30,14 +51,19 @@ export function ReviewTable({ scores, isUpdating, isError, isSearching, onRetry,
             <th scope="col" className="w-[13%] px-4 py-4 font-medium">
               카테고리
             </th>
-            <th scope="col" className="w-[32%] px-4 py-4 font-medium">
+            <th scope="col" className={`px-4 py-4 font-medium ${tab === "recent" ? "w-[25%]" : "w-[32%]"}`}>
               제출 내용
             </th>
-            <th scope="col" className="w-[25%] px-4 py-4 font-medium">
+            <th scope="col" className={`px-4 py-4 font-medium ${reviewed ? "w-[17%]" : "w-[25%]"}`}>
               파일
             </th>
+            {reviewed && (
+              <th scope="col" className="w-[10%] px-4 py-4 font-medium">
+                결과
+              </th>
+            )}
             <th scope="col" className="px-4 py-4 font-medium">
-              제출일
+              {DATE_LABEL[tab]}
             </th>
           </tr>
         </thead>
@@ -47,19 +73,21 @@ export function ReviewTable({ scores, isUpdating, isError, isSearching, onRetry,
         >
           {scores ? (
             scores.length > 0 ? (
-              scores.map((score) => <ReviewRow key={score.scoreId} score={score} onSelect={onSelect} />)
+              scores.map((score) => (
+                <ReviewRow key={score.scoreId} score={score} tab={tab} onSelect={onSelect} />
+              ))
             ) : (
-              <MessageRow>{isSearching ? "검색 결과가 없어요." : "심사를 기다리는 제출 건이 없어요."}</MessageRow>
+              <MessageRow columnCount={columnCount}>{emptyMessage}</MessageRow>
             )
           ) : isError ? (
-            <MessageRow>
-              심사 요청을 불러오지 못했어요.{" "}
+            <MessageRow columnCount={columnCount}>
+              {reviewed ? "심사 내역을" : "심사 요청을"} 불러오지 못했어요.{" "}
               <button type="button" onClick={onRetry} className="font-medium text-brand hover:underline">
                 다시 시도
               </button>
             </MessageRow>
           ) : (
-            Array.from({ length: 8 }, (_, i) => <SkeletonRow key={i} />)
+            Array.from({ length: 8 }, (_, i) => <SkeletonRow key={i} widths={skeletonWidths} />)
           )}
         </tbody>
       </table>
@@ -67,8 +95,12 @@ export function ReviewTable({ scores, isUpdating, isError, isSearching, onRetry,
   );
 }
 
-function ReviewRow({ score, onSelect }: { score: PendingScore; onSelect: (score: PendingScore) => void }) {
+type ReviewRowProps = { score: Score; tab: ReviewTab; onSelect: (score: Score) => void };
+
+function ReviewRow({ score, tab, onSelect }: ReviewRowProps) {
   const summary = toSubmissionSummary(score);
+  const status = "status" in score ? score.status : undefined;
+  const reviewedAt = tab === "recent" && "reviewedAt" in score ? score.reviewedAt : null;
 
   return (
     <tr
@@ -93,7 +125,7 @@ function ReviewRow({ score, onSelect }: { score: PendingScore; onSelect: (score:
             event.stopPropagation();
             onSelect(score);
           }}
-          aria-label={`${score.student.name} ${score.categoryName} ${summary} 심사하기`}
+          aria-label={`${score.student.name} ${score.categoryName} ${summary} ${status ? "심사 내역 보기" : "심사하기"}`}
           className="block max-w-full truncate rounded text-left text-[13px] leading-[19.5px] text-body focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
         >
           {summary}
@@ -106,15 +138,22 @@ function ReviewRow({ score, onSelect }: { score: PendingScore; onSelect: (score:
             ? score.files[0].displayName
             : `${score.files[0].displayName} 외 ${score.files.length - 1}개`}
       </td>
-      <td className="px-4 text-[12px] leading-[18px] whitespace-nowrap text-soft">{score.submittedAt}</td>
+      {status && (
+        <td className={`px-4 text-[13px] leading-[19.5px] font-medium whitespace-nowrap ${SCORE_STATUS_CLASS[status]}`}>
+          {SCORE_STATUS_LABEL[status]}
+        </td>
+      )}
+      <td className="px-4 text-[12px] leading-[18px] whitespace-nowrap text-soft">
+        {reviewedAt ? toKstDateTime(reviewedAt) : score.updatedDate}
+      </td>
     </tr>
   );
 }
 
-function MessageRow({ children }: { children: ReactNode }) {
+function MessageRow({ columnCount, children }: { columnCount: number; children: ReactNode }) {
   return (
     <tr>
-      <td colSpan={COLUMN_COUNT} className="px-5 py-16 text-center text-[13px] break-keep text-soft">
+      <td colSpan={columnCount} className="px-5 py-16 text-center text-[13px] break-keep text-soft">
         {children}
       </td>
     </tr>
@@ -122,11 +161,12 @@ function MessageRow({ children }: { children: ReactNode }) {
 }
 
 const SKELETON_WIDTHS = [48, 56, 160, 120, 72];
+const REVIEWED_SKELETON_WIDTHS = [48, 56, 160, 120, 40, 72];
 
-function SkeletonRow() {
+function SkeletonRow({ widths }: { widths: number[] }) {
   return (
     <tr aria-hidden className="border-b border-line last:border-b-0">
-      {SKELETON_WIDTHS.map((width, i) => (
+      {widths.map((width, i) => (
         <td key={i} className="h-[63px] px-4 first:px-5">
           <span className="inline-block h-3 max-w-full animate-pulse rounded bg-wash" style={{ width }} />
         </td>

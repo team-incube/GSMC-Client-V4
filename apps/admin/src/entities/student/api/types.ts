@@ -1,4 +1,5 @@
 import type { AwardCompetitionType } from "@repo/lib";
+import type { ScoreStatus } from "@/shared/config";
 
 export type MemberDto = {
   id: string;
@@ -23,7 +24,7 @@ type FileDto = { displayName: string; uri: string };
 
 export type CategoryScoreDto = {
   scoreId: string;
-  scoreStatus: "INCOMPLETE" | "PENDING" | "APPROVED" | "REJECTED";
+  scoreStatus: ScoreStatus;
   activityName: string | null;
   scoreValue: number | null;
   activityDate: string | null;

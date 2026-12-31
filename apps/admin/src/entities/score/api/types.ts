@@ -22,6 +22,20 @@ export type PendingScoreItemDto = {
   score: PendingScoreDto;
 };
 
+export type ReviewDecision = "APPROVED" | "REJECTED";
+
+export type ReviewedScoreItemDto = PendingScoreItemDto & {
+  score: { scoreStatus: ReviewDecision; rejectionReason: string | null; reviewedAt: string | null };
+};
+
+export type ReviewedScoresResponse = {
+  reviewScores: { items: ReviewedScoreItemDto[]; totalPages: number; totalElements: number };
+};
+
+export type SubmissionMatchesResponse = {
+  reviewScores: { items: { score: { scoreId: string }; member: { id: string } }[]; totalPages: number };
+};
+
 export type PendingScoreFilter = { grade: number | null; classNumber: number | null };
 
 export type PendingScoresResponse = {
