@@ -19,14 +19,20 @@ export const reviewScoreMutationOptions = (queryClient: QueryClient) =>
         removeReviewedScore(prev, scoreId),
       ),
     // 심사 결과는 학생 점수, 서류의 심사 상태, 반려 사례에도 반영되므로 함께 무효화한다.
-    onSettled: () =>
-      Promise.all([
+    onSettled: async () => {
+      // 심사 전에 시작한 조회가 늦게 끝나면 무효화 표시를 지워 옛 목록이 남는다.
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: [...scoreKeys.all, "reviewed"] }),
+        queryClient.cancelQueries({ queryKey: [...scoreKeys.all, "recent"] }),
+      ]);
+      await Promise.all([
         // 처리한 건은 위에서 뺐으니 목록은 즉시 재조회하지 않고 다음 마운트 때 받는다.
         queryClient.invalidateQueries({ queryKey: scoreKeys.all, refetchType: "none" }),
         queryClient.invalidateQueries({ queryKey: studentKeys.all }),
         queryClient.invalidateQueries({ queryKey: documentKeys.all }),
         queryClient.invalidateQueries({ queryKey: rejectionCaseKeys.all }),
-      ]),
+      ]);
+    },
   });
 
 export function useReviewScoreMutation() {

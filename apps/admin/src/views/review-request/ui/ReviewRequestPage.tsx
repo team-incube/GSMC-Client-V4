@@ -124,7 +124,7 @@ export function ReviewRequestPage() {
                   <Input
                     type="search"
                     aria-label="제출 내용 검색"
-                    placeholder="제출 내용 검색"
+                    placeholder={isPendingTab ? "활동명, 증빙 내용, 카테고리 검색" : "활동명, 증빙 내용 검색"}
                     maxLength={MAX_SEARCH_LENGTH}
                     value={submissionQuery}
                     onChange={(event) => setSubmissionQuery(event.target.value)}

@@ -12,7 +12,7 @@ const item = (memberId, score = {}) => ({
     scoreId: "1",
     activityName: null,
     scoreValue: 2,
-    updatedAt: "2026-12-01T10:00:00",
+    updatedAt: "2027-12-01T10:00:00",
     activityDate: null,
     competitionType: null,
     submittedCategoryType: null,
@@ -107,8 +107,8 @@ test("결과가 없어도 전체 페이지는 1이다", async () => {
 
 test("최근 심사는 순서가 확정되면 남은 페이지를 받지 않는다", async () => {
   const at = (day) => ({ reviewedAt: day, updatedAt: day });
-  const recent = Array.from({ length: 50 }, (_, i) => item("1", { scoreId: `r${i}`, ...at("2026-12-30T09:00:00") }));
-  pages = [[...recent, item("1", { scoreId: "old", ...at("2026-12-01T09:00:00") })], [item("1", { scoreId: "older" })]];
+  const recent = Array.from({ length: 50 }, (_, i) => item("1", { scoreId: `r${i}`, ...at("2027-12-30T09:00:00") }));
+  pages = [[...recent, item("1", { scoreId: "old", ...at("2027-12-01T09:00:00") })], [item("1", { scoreId: "older" })]];
 
   const scores = await fetchRecentReviews(filter);
 
@@ -120,8 +120,8 @@ test("최근 심사는 순서가 확정되면 남은 페이지를 받지 않는�
 
 test("최근 심사가 부족하면 끝 페이지까지 받아 심사 시각순으로 돌려준다", async () => {
   pages = [
-    [item("1", { scoreId: "a", reviewedAt: "2026-12-01T09:00:00", updatedAt: "2026-12-31T09:00:00" })],
-    [item("1", { scoreId: "b", reviewedAt: "2026-12-30T09:00:00", updatedAt: "2026-12-30T09:00:00" })],
+    [item("1", { scoreId: "a", reviewedAt: "2027-12-01T09:00:00", updatedAt: "2027-12-31T09:00:00" })],
+    [item("1", { scoreId: "b", reviewedAt: "2027-12-30T09:00:00", updatedAt: "2027-12-30T09:00:00" })],
     [item("1", { scoreId: "c", reviewedAt: null })],
   ];
 
