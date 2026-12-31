@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { FilterResetButton, FilterSelect, Input } from "@repo/ui";
-import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
+import { CLASS_OPTIONS, GRADE_OPTIONS, MAX_SEARCH_LENGTH } from "@/shared/config";
 import { INITIAL_FILTER, SORT_OPTIONS, type StudentListFilter } from "../model/filter";
 
 type StudentFilterBarProps = {
@@ -63,6 +63,7 @@ export function StudentFilterBar({
             type="search"
             aria-label="이름 검색"
             placeholder="이름 검색"
+            maxLength={MAX_SEARCH_LENGTH}
             value={filter.name}
             onChange={(event) => onFilterChange({ ...filter, name: event.target.value })}
           />

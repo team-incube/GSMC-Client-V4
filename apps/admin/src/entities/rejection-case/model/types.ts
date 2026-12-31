@@ -1,4 +1,5 @@
-import type { CertificationCategoryCode } from "@repo/lib";
+import type { AwardCompetitionType, CertificationCategoryCode } from "@repo/lib";
+import type { ScoreStatus } from "@/shared/config";
 
 export type RejectionCaseParams = {
   year: number;
@@ -17,4 +18,23 @@ export type RejectionCase = {
   activityName: string | null;
   reason: string;
   rejectedAt: string;
+};
+
+export type RejectionCaseDetail = {
+  reason: string;
+  rejectedAt: string;
+  // 원본 신청의 지금 상태. 신청이 삭제됐으면 null.
+  currentStatus: ScoreStatus | null;
+  // 반려 당시 제출 내용. 서버가 보존하기 전의 사례는 null.
+  submission: {
+    categoryCode: CertificationCategoryCode | null;
+    examType: string;
+    activityName: string | null;
+    scoreValue: number | null;
+    activityDate: string | null;
+    competitionType: AwardCompetitionType | null;
+    evidence: { title: string; content: string } | null;
+    // 삭제된 파일은 uri가 null
+    files: { id: string; documentType: string; uri: string | null }[];
+  } | null;
 };

@@ -7,11 +7,12 @@ import {
   getCategoryName,
   useDocumentTypeOptionsQuery,
 } from "@repo/lib";
-import { Button, FilterResetButton, FilterSelect, Input } from "@repo/ui";
+import { FilterResetButton, FilterSelect, Input } from "@repo/ui";
 import { useState } from "react";
 import { useHomeroomDefault } from "@/entities/member";
-import { DOCUMENT_STATUS_LABEL, type DocumentScoreStatus, type EvidenceDocumentFilter } from "@/entities/document";
-import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
+import type { EvidenceDocumentFilter } from "@/entities/document";
+import { CLASS_OPTIONS, GRADE_OPTIONS, MAX_SEARCH_LENGTH, SCORE_STATUS_LABEL, type ScoreStatus } from "@/shared/config";
+import { Pagination } from "@/shared/ui";
 import { useDocumentList } from "../model/useDocumentList";
 import { DocumentTable } from "./DocumentTable";
 
@@ -20,7 +21,7 @@ const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.filter((category) => EVIDENCE_
   (category) => category.code,
 );
 
-const STATUS_OPTIONS: DocumentScoreStatus[] = ["PENDING", "APPROVED", "REJECTED"];
+const STATUS_OPTIONS: ScoreStatus[] = ["PENDING", "APPROVED", "REJECTED"];
 
 const INITIAL_FILTER: EvidenceDocumentFilter = {
   grade: null,
@@ -39,7 +40,11 @@ export function DocumentsPage() {
   );
   const resetFilter: EvidenceDocumentFilter = { ...INITIAL_FILTER, ...homeroomClass };
 
-  const { data, isError, isPlaceholderData, refetch } = useDocumentList(filter, query, { enabled: !isHomeroomPending });
+  const { data, isError, isPlaceholderData, refetch, isSubmissionSearchError, refetchSubmissionSearch } = useDocumentList(
+    filter,
+    query,
+    { enabled: !isHomeroomPending },
+  );
 
   // 목록이 줄어 보던 페이지가 없어지면 마지막 페이지로 옮긴다.
   if (data && !isPlaceholderData && filter.page > data.totalPages) setFilter({ ...filter, page: data.totalPages });
@@ -93,10 +98,10 @@ export function DocumentsPage() {
               onChange={(documentType) => updateFilter({ documentType })}
             />
           )}
-          <FilterSelect<DocumentScoreStatus>
+          <FilterSelect<ScoreStatus>
             label="심사 상태"
             options={STATUS_OPTIONS}
-            getLabel={(status) => DOCUMENT_STATUS_LABEL[status]}
+            getLabel={(status) => SCORE_STATUS_LABEL[status]}
             value={filter.scoreStatus}
             onChange={(scoreStatus) => updateFilter({ scoreStatus })}
           />
@@ -104,7 +109,8 @@ export function DocumentsPage() {
             <Input
               type="search"
               aria-label="증빙 서류 검색"
-              placeholder="파일 이름, 학생, 서류 종류 검색"
+              placeholder="파일 이름, 학생, 활동명, 증빙 내용 검색"
+              maxLength={MAX_SEARCH_LENGTH}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -129,6 +135,19 @@ export function DocumentsPage() {
         />
       </div>
 
+      {isSubmissionSearchError && !isError && (
+        <p role="status" className="pt-5 text-[13px] leading-[19.5px] break-keep text-caution">
+          활동명·증빙 내용은 검색하지 못해 파일 이름과 학생으로 찾은 결과만 보여 드려요.{" "}
+          <button
+            type="button"
+            onClick={() => refetchSubmissionSearch()}
+            className="font-medium text-brand hover:underline"
+          >
+            다시 시도
+          </button>
+        </p>
+      )}
+
       <div className="pt-6">
         <DocumentTable
           documents={data?.documents}
@@ -138,28 +157,12 @@ export function DocumentsPage() {
         />
       </div>
 
-      {data && data.totalPages > 1 && (
-        <nav aria-label="페이지" className="flex items-center justify-center gap-3 pt-6">
-          <Button
-            variant="secondary"
-            size="md"
-            disabled={filter.page <= 1}
-            onClick={() => setFilter({ ...filter, page: filter.page - 1 })}
-          >
-            이전
-          </Button>
-          <span className="text-[13px] leading-[19.5px] text-soft">
-            {filter.page} / {data.totalPages}
-          </span>
-          <Button
-            variant="secondary"
-            size="md"
-            disabled={filter.page >= data.totalPages}
-            onClick={() => setFilter({ ...filter, page: filter.page + 1 })}
-          >
-            다음
-          </Button>
-        </nav>
+      {data && (
+        <Pagination
+          page={filter.page}
+          totalPages={data.totalPages}
+          onPageChange={(page) => setFilter({ ...filter, page })}
+        />
       )}
     </main>
   );

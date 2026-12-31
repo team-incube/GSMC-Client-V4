@@ -8,11 +8,12 @@ type RejectionCaseListProps = {
   isUpdating: boolean;
   isError: boolean;
   onRetry: () => void;
+  onSelect: (item: RejectionCase) => void;
 };
 
 const CARD = "rounded-[10px] border border-line bg-surface";
 
-export function RejectionCaseList({ cases, isUpdating, isError, onRetry }: RejectionCaseListProps) {
+export function RejectionCaseList({ cases, isUpdating, isError, onRetry, onSelect }: RejectionCaseListProps) {
   if (isError) {
     return (
       <Message>
@@ -46,7 +47,10 @@ export function RejectionCaseList({ cases, isUpdating, isError, onRetry }: Rejec
       className={`flex flex-col gap-3 transition-opacity duration-200 motion-reduce:transition-none ${isUpdating ? "opacity-40" : ""}`}
     >
       {cases.map((item) => (
-        <li key={item.id} className={`${CARD} px-5 py-4`}>
+        <li
+          key={item.id}
+          className={`${CARD} relative px-5 py-4 transition-colors focus-within:border-brand hover:border-brand`}
+        >
           <article className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[18px]">
               <span className="rounded-md bg-brandwash px-2 py-0.5 font-medium text-branddark">
@@ -55,6 +59,14 @@ export function RejectionCaseList({ cases, isUpdating, isError, onRetry }: Rejec
               <time dateTime={item.rejectedAt} className="tracking-[0.04em] text-soft">
                 {toKstDate(item.rejectedAt)}
               </time>
+              <button
+                type="button"
+                aria-label={`${item.activityName ?? item.categoryName} 반려 사례 상세 보기`}
+                onClick={() => onSelect(item)}
+                className="ml-auto rounded font-medium text-soft after:absolute after:inset-0 after:rounded-[10px] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand"
+              >
+                상세 보기
+              </button>
             </div>
             {item.activityName && (
               <h2 className="text-[15px] leading-[22.5px] font-semibold break-keep text-strong">{item.activityName}</h2>

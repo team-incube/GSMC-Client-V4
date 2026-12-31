@@ -1,7 +1,8 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import { fetchPendingScoreItems } from "../api/score";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
+import { fetchPendingScoreItems, fetchRecentReviews, fetchReviewedScores, fetchSubmissionMatches } from "../api/score";
 import { scoreKeys } from "./keys";
 import type { PendingScoreFilter, PendingScoreItemDto } from "../api/types";
+import type { ReviewedScoreConditions, ReviewedScoreFilter, SubmissionMatch, SubmissionSearch } from "./types";
 
 // 심사 대기 목록 원본. 화면마다 select로 필요한 모양만 꺼내 써서 요청과 캐시를 공유한다.
 export function pendingScoreItemsQueryOptions(filter: PendingScoreFilter) {
@@ -32,5 +33,54 @@ export function usePendingRequestTimesQuery(filter: PendingScoreFilter, enabled:
     ...pendingScoreItemsQueryOptions(filter),
     select: toRequestTimes,
     enabled,
+  });
+}
+
+export function useReviewedScoresQuery(filter: ReviewedScoreFilter, { enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({
+    enabled,
+    queryKey: scoreKeys.reviewed(filter),
+    queryFn: () => fetchReviewedScores(filter),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useRecentReviewsQuery(
+  conditions: ReviewedScoreConditions,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    enabled,
+    queryKey: scoreKeys.recent(conditions),
+    queryFn: ({ signal }) => fetchRecentReviews(conditions, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+function submissionMatchesQueryOptions(search: SubmissionSearch) {
+  return queryOptions({
+    queryKey: scoreKeys.submissionMatches(search),
+    queryFn: ({ signal }) => fetchSubmissionMatches(search, signal),
+  });
+}
+
+const toMemberIds = (matches: SubmissionMatch[]): ReadonlySet<string> => new Set(matches.map(({ memberId }) => memberId));
+const toScoreIds = (matches: SubmissionMatch[]): ReadonlySet<string> => new Set(matches.map(({ scoreId }) => scoreId));
+
+export function useSubmissionMemberIdsQuery(search: SubmissionSearch, { enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({
+    ...submissionMatchesQueryOptions(search),
+    enabled,
+    select: toMemberIds,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useSubmissionScoreIdsQuery(search: SubmissionSearch, { enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({
+    ...submissionMatchesQueryOptions(search),
+    enabled,
+    select: toScoreIds,
+    placeholderData: keepPreviousData,
   });
 }
