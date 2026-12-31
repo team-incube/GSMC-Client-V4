@@ -1,4 +1,4 @@
-export { approveScore, fetchPendingScoreItems, RECENT_REVIEW_LIMIT, rejectScore } from "./api/score";
+export { approveScore, cancelScoreReview, fetchPendingScoreItems, RECENT_REVIEW_LIMIT, rejectScore } from "./api/score";
 export type { PendingScoreItemDto, ReviewDecision } from "./api/types";
 export { toPendingScores } from "./lib/toScore";
 export { scoreKeys } from "./model/keys";

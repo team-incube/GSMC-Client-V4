@@ -27,6 +27,8 @@ export type PendingScore = {
   // 프로젝트 참여 점수와 연결된 DataGSM 프로젝트. 다른 항목은 null.
   dgProjectId: string | null;
   evidence: { title: string; content: string } | null;
+  // 제출·심사 때마다 오르는 값. 심사 요청에 함께 보내 그사이 바뀐 건을 덮어쓰지 않게 한다.
+  version: number;
 };
 
 export type ReviewedScore = PendingScore & {

@@ -179,7 +179,12 @@ export function ReviewRequestPage() {
 
       {selected &&
         ("status" in selected ? (
-          <ReviewedScoreModal score={selected} open onOpenChange={(open) => !open && setSelected(null)} />
+          <ReviewedScoreModal
+            key={selected.scoreId}
+            score={selected}
+            open
+            onOpenChange={(open) => !open && setSelected(null)}
+          />
         ) : (
           <ReviewScoreModal
             key={selected.scoreId}

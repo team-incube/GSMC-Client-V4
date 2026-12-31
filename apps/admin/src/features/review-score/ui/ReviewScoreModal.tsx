@@ -4,10 +4,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import type { PendingScore } from "@/entities/score";
+import { getConflictMessage } from "../lib/getConflictMessage";
 import { useReviewScoreMutation } from "../model/reviewScore";
+import { ReasonField } from "./ReasonField";
 import { SubmissionDetail } from "./SubmissionDetail";
-
-const MAX_REASON_LENGTH = 500;
 
 type ReviewScoreModalProps = {
   score: PendingScore;
@@ -23,27 +23,33 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
 
   const close = () => onOpenChange(false);
 
+  const handleError = (error: unknown, fallback: string) => {
+    const conflictMessage = getConflictMessage(error);
+    toast.error(conflictMessage ?? fallback);
+    if (conflictMessage) close();
+  };
+
   const approve = () =>
     review.mutate(
-      { scoreId: score.scoreId, decision: "approve" },
+      { scoreId: score.scoreId, version: score.version, decision: "approve" },
       {
         onSuccess: () => {
           toast.success("승인했어요.");
           close();
         },
-        onError: () => toast.error("승인하지 못했어요. 다시 시도해 주세요."),
+        onError: (error) => handleError(error, "승인하지 못했어요. 다시 시도해 주세요."),
       },
     );
 
   const reject = () =>
     review.mutate(
-      { scoreId: score.scoreId, decision: "reject", reason: trimmedReason },
+      { scoreId: score.scoreId, version: score.version, decision: "reject", reason: trimmedReason },
       {
         onSuccess: () => {
           toast.success("반려했어요.");
           close();
         },
-        onError: () => toast.error("반려하지 못했어요. 다시 시도해 주세요."),
+        onError: (error) => handleError(error, "반려하지 못했어요. 다시 시도해 주세요."),
       },
     );
 
@@ -54,23 +60,12 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
         <SubmissionDetail score={score} />
 
         {rejecting && (
-          <div className="pt-5">
-            <label
-              htmlFor="rejection-reason"
-              className="block pb-2 text-[11px] leading-[16.5px] font-semibold tracking-[0.08em] text-danger"
-            >
-              반려 사유 (필수)
-            </label>
-            <textarea
-              id="rejection-reason"
-              autoFocus
-              maxLength={MAX_REASON_LENGTH}
-              placeholder="반려 사유와 보완 방법을 함께 적어 주세요."
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              className="block h-[76.5px] w-full resize-none rounded-md border border-line bg-surface px-[13px] py-[9px] text-base text-body outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint focus:border-brand focus:shadow-[inset_0_0_0_1px_var(--brand)] md:text-[13px] md:leading-[19.5px]"
-            />
-          </div>
+          <ReasonField
+            label="반려 사유"
+            placeholder="반려 사유와 보완 방법을 함께 적어 주세요."
+            value={reason}
+            onChange={setReason}
+          />
         )}
       </ModalBody>
       <ModalFooter>
