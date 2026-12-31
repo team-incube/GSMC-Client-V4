@@ -19,6 +19,7 @@ const STATUS_CLASS: Record<DocumentScoreStatus, string> = {
   PENDING: "text-caution",
   APPROVED: "text-brand",
   REJECTED: "text-danger",
+  SUPERSEDED: "text-soft",
 };
 
 export function DocumentTable({ documents, isUpdating, isError, onRetry }: DocumentTableProps) {

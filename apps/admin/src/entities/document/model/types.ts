@@ -1,6 +1,6 @@
 import type { CertificationCategoryCode } from "@repo/lib";
 
-export type DocumentScoreStatus = "INCOMPLETE" | "PENDING" | "APPROVED" | "REJECTED";
+export type DocumentScoreStatus = "INCOMPLETE" | "PENDING" | "APPROVED" | "REJECTED" | "SUPERSEDED";
 
 export type EvidenceDocumentFilter = {
   // null이면 전체
