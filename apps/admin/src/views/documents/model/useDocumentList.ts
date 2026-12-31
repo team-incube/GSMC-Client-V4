@@ -31,27 +31,38 @@ export function useDocumentList(filter: EvidenceDocumentFilter, query: string, {
   const submissionScoreIds = submissionQuery.data;
   const matched = useMemo(
     () =>
-      submissionScoreIds &&
       allDocuments?.filter(
-        (document) => matchesDocument(document, keyword) || submissionScoreIds.has(document.scoreId),
+        (document) => matchesDocument(document, keyword) || submissionScoreIds?.has(document.scoreId),
       ),
     [allDocuments, submissionScoreIds, keyword],
   );
 
-  if (!isSearching) return pageQuery;
+  if (!isSearching) {
+    return {
+      data: pageQuery.data,
+      isError: pageQuery.isError,
+      isPlaceholderData: pageQuery.isPlaceholderData,
+      refetch: pageQuery.refetch,
+      isSubmissionSearchError: false,
+      refetchSubmissionSearch: submissionQuery.refetch,
+    };
+  }
+
+  const isSubmissionSearching =
+    submissionKeyword !== trimmedQuery || submissionQuery.isLoading || submissionQuery.isPlaceholderData;
+  // 제출 내용 검색이 끝나기 전에는 결과가 없다고 단정하지 않는다.
+  const documents = matched?.length || !isSubmissionSearching ? matched : undefined;
 
   return {
-    data: matched && {
-      documents: matched.slice((page - 1) * DOCUMENT_PAGE_SIZE, page * DOCUMENT_PAGE_SIZE),
-      totalCount: matched.length,
-      totalPages: Math.max(1, Math.ceil(matched.length / DOCUMENT_PAGE_SIZE)),
+    data: documents && {
+      documents: documents.slice((page - 1) * DOCUMENT_PAGE_SIZE, page * DOCUMENT_PAGE_SIZE),
+      totalCount: documents.length,
+      totalPages: Math.max(1, Math.ceil(documents.length / DOCUMENT_PAGE_SIZE)),
     },
-    isError: allQuery.isError || submissionQuery.isError,
-    isPlaceholderData:
-      allQuery.isPlaceholderData || submissionQuery.isPlaceholderData || submissionKeyword !== trimmedQuery,
-    refetch: () => {
-      if (allQuery.isError) void allQuery.refetch();
-      if (submissionQuery.isError) void submissionQuery.refetch();
-    },
+    isError: allQuery.isError,
+    isPlaceholderData: allQuery.isPlaceholderData || isSubmissionSearching,
+    refetch: allQuery.refetch,
+    isSubmissionSearchError: submissionQuery.isError,
+    refetchSubmissionSearch: submissionQuery.refetch,
   };
 }

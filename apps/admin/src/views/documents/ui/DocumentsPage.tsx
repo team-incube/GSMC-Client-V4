@@ -40,7 +40,11 @@ export function DocumentsPage() {
   );
   const resetFilter: EvidenceDocumentFilter = { ...INITIAL_FILTER, ...homeroomClass };
 
-  const { data, isError, isPlaceholderData, refetch } = useDocumentList(filter, query, { enabled: !isHomeroomPending });
+  const { data, isError, isPlaceholderData, refetch, isSubmissionSearchError, refetchSubmissionSearch } = useDocumentList(
+    filter,
+    query,
+    { enabled: !isHomeroomPending },
+  );
 
   // 목록이 줄어 보던 페이지가 없어지면 마지막 페이지로 옮긴다.
   if (data && !isPlaceholderData && filter.page > data.totalPages) setFilter({ ...filter, page: data.totalPages });
@@ -105,7 +109,7 @@ export function DocumentsPage() {
             <Input
               type="search"
               aria-label="증빙 서류 검색"
-              placeholder="파일 이름, 학생, 제출 내용 검색"
+              placeholder="파일 이름, 학생, 활동명, 증빙 내용 검색"
               maxLength={MAX_SEARCH_LENGTH}
               value={query}
               onChange={(event) => {
@@ -130,6 +134,19 @@ export function DocumentsPage() {
           }}
         />
       </div>
+
+      {isSubmissionSearchError && !isError && (
+        <p role="status" className="pt-5 text-[13px] leading-[19.5px] break-keep text-caution">
+          활동명·증빙 내용은 검색하지 못해 파일 이름과 학생으로 찾은 결과만 보여 드려요.{" "}
+          <button
+            type="button"
+            onClick={() => refetchSubmissionSearch()}
+            className="font-medium text-brand hover:underline"
+          >
+            다시 시도
+          </button>
+        </p>
+      )}
 
       <div className="pt-6">
         <DocumentTable

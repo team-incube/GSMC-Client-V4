@@ -103,6 +103,21 @@ test("심사하면 완료 목록과 제출 내용 검색 결과도 다시 받게
   assert.equal(queryClient.getQueryState(submissionMatchesKey).isInvalidated, true);
 });
 
+test("심사 전에 시작한 완료·최근 심사 조회가 늦게 끝나도 다시 받게 한다", async () => {
+  for (const queryKey of [reviewedKey, recentKey]) {
+    let finish;
+    const queryFn = () => new Promise((resolve) => (finish = resolve));
+    const stale = queryClient.fetchQuery({ queryKey, queryFn, staleTime: 0 }).catch(() => {});
+
+    await review({ scoreId: "1", version: 3, decision: "approve" });
+    finish("심사 전 목록");
+    await stale;
+
+    assert.notEqual(queryClient.getQueryData(queryKey), "심사 전 목록");
+    assert.equal(queryClient.getQueryState(queryKey).isInvalidated, true);
+  }
+});
+
 // #184: 성공 응답인데도 캐시 갱신에서 예외가 나 실패 토스트가 떴다.
 test("연속으로 승인해도 매번 성공으로 끝난다", async () => {
   for (const scoreId of ["1", "2", "3"]) {

@@ -87,7 +87,7 @@ export function StudentsPage() {
                 <Input
                   type="search"
                   aria-label="제출 내용 검색"
-                  placeholder="제출 내용 검색"
+                  placeholder="활동명, 증빙 내용 검색"
                   maxLength={MAX_SEARCH_LENGTH}
                   value={submissionQuery}
                   onChange={(event) => setSubmissionQuery(event.target.value)}
