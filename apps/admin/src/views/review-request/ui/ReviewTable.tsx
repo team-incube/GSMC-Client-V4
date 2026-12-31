@@ -144,7 +144,7 @@ function ReviewRow({ score, tab, onSelect }: ReviewRowProps) {
         </td>
       )}
       <td className="px-4 text-[12px] leading-[18px] whitespace-nowrap text-soft">
-        {reviewedAt ? toKstDateTime(reviewedAt) : score.submittedAt}
+        {reviewedAt ? toKstDateTime(reviewedAt) : score.updatedDate}
       </td>
     </tr>
   );

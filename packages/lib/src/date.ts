@@ -10,8 +10,11 @@ const KST_DATE_FORMAT = new Intl.DateTimeFormat("en-CA", {
 
 const KST_DATE_TIME_FORMAT = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Seoul",
-  dateStyle: "short",
-  timeStyle: "short",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
 });
 
 export function toKstDate(dateTime: string): string {
