@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import type { HTMLAttributes, ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode, useRef } from "react";
 import { CloseIcon } from "../icons/CloseIcon";
 
 type ModalSize = "sm" | "md";
@@ -10,7 +10,7 @@ type ModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   size?: ModalSize;
-  // Trigger 없이 상태로 여닫는 모달은 닫힐 때 포커스가 body로 빠진다. 되돌릴 곳이 있으면 여기서 직접 옮긴다.
+  // 닫히면 모달을 연 요소로 포커스가 돌아간다. 다른 곳으로 보내려면 event.preventDefault()를 부르고 직접 옮긴다.
   onCloseAutoFocus?: (event: Event) => void;
   // 바깥을 눌러 닫히지 않게 하려면 event.preventDefault()를 부른다.
   onInteractOutside?: (event: Event) => void;
@@ -22,14 +22,34 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   md: "w-[448px]",
 };
 
+// 모달에서 다음 모달로 바로 넘어가면 누른 버튼이 사라지므로, 처음 연 요소를 이어받도록 컴포넌트 밖에 둔다.
+let lastOpener: HTMLElement | null = null;
+
 export function Modal({ open, onOpenChange, size = "md", onCloseAutoFocus, onInteractOutside, children }: ModalProps) {
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  const rememberOpener = () => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body) lastOpener = active;
+    openerRef.current = lastOpener;
+  };
+
+  const returnFocus = (event: Event) => {
+    lastOpener = null;
+    onCloseAutoFocus?.(event);
+    // 다음 모달이 이미 포커스를 가져갔으면 그대로 둔다.
+    if (event.defaultPrevented || document.activeElement !== document.body) return;
+    openerRef.current?.focus();
+  };
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-modal bg-scrim" />
         <Dialog.Content
           aria-describedby={undefined}
-          onCloseAutoFocus={onCloseAutoFocus}
+          onOpenAutoFocus={rememberOpener}
+          onCloseAutoFocus={returnFocus}
           onInteractOutside={onInteractOutside}
           className={`fixed top-1/2 left-1/2 z-modal flex max-h-[calc(100dvh-4rem)] ${SIZE_CLASSES[size]} max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xl`}
         >

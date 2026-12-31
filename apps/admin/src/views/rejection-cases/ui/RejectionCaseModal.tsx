@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { toKstDateTime } from "@repo/lib";
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import { type RejectionCase, type RejectionCaseDetail, useRejectionCaseDetailQuery } from "@/entities/rejection-case";
@@ -14,19 +13,9 @@ type RejectionCaseModalProps = {
 
 export function RejectionCaseModal({ item, onClose }: RejectionCaseModalProps) {
   const { data: detail, isError, refetch } = useRejectionCaseDetailQuery(item.id);
-  // 모달을 연 버튼. 닫을 때 포커스를 되돌린다.
-  const [opener] = useState(() => document.activeElement);
 
   return (
-    <Modal
-      open
-      onOpenChange={(open) => !open && onClose()}
-      onCloseAutoFocus={(event) => {
-        if (!(opener instanceof HTMLElement) || !opener.isConnected) return;
-        event.preventDefault();
-        opener.focus();
-      }}
-    >
+    <Modal open onOpenChange={(open) => !open && onClose()}>
       <ModalHeader eyebrow="반려 사례" title={item.categoryName} subtitle={item.activityName} />
       <ModalBody>
         {detail ? (
