@@ -31,7 +31,8 @@ export function RejectionCasesPage() {
       </div>
       <p className="pt-2 text-[13px] leading-[19.5px] break-keep text-soft">
         반려된 제출물의 영역, 활동명, 반려 사유를 모아 봅니다. 학생 이름과 학번은 표시하지 않습니다. 반려 당시 기록이라
-        이후 재제출되거나 승인된 건도 포함되며, 현재 심사 상태는 상세에서 볼 수 있습니다.
+        이후 재제출되거나 승인된 건도 포함되며, 그 신청 건의 현재 상태는 상세에서 볼 수 있습니다.
+        자격증·봉사·수상·외부활동은 다시 제출하면 새 신청으로 등록되어 현재 상태에 반영되지 않습니다.
       </p>
 
       <div className="flex flex-col items-start gap-3 pt-6">

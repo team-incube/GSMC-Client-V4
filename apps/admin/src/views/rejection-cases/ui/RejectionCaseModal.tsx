@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { toKstDateTime } from "@repo/lib";
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "@repo/ui";
 import { type RejectionCase, type RejectionCaseDetail, useRejectionCaseDetailQuery } from "@/entities/rejection-case";
@@ -13,15 +14,25 @@ type RejectionCaseModalProps = {
 
 export function RejectionCaseModal({ item, onClose }: RejectionCaseModalProps) {
   const { data: detail, isError, refetch } = useRejectionCaseDetailQuery(item.id);
+  // 모달을 연 버튼. 닫을 때 포커스를 되돌린다.
+  const [opener] = useState(() => document.activeElement);
 
   return (
-    <Modal open onOpenChange={(open) => !open && onClose()}>
-      <ModalHeader eyebrow="반려 사례" title={item.categoryName} />
+    <Modal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      onCloseAutoFocus={(event) => {
+        if (!(opener instanceof HTMLElement) || !opener.isConnected) return;
+        event.preventDefault();
+        opener.focus();
+      }}
+    >
+      <ModalHeader eyebrow="반려 사례" title={item.categoryName} subtitle={item.activityName} />
       <ModalBody>
         {detail ? (
           <DetailContent detail={detail} />
         ) : isError ? (
-          <p className="py-10 text-center text-[13px] text-soft">
+          <p role="alert" className="py-10 text-center text-[13px] text-soft">
             반려 사례를 불러오지 못했어요.{" "}
             <button type="button" onClick={() => refetch()} className="font-medium text-brand hover:underline">
               다시 시도
@@ -72,7 +83,7 @@ function DetailContent({ detail }: { detail: RejectionCaseDetail }) {
                       {file.uri ? (
                         <FileLink name={name} uri={file.uri} />
                       ) : (
-                        <p className="rounded-lg border border-line bg-wash px-[17px] py-[13px] text-[13px] leading-[19.5px] text-faint">
+                        <p className="rounded-lg border border-line bg-wash px-[17px] py-[13px] text-[13px] leading-[19.5px] text-body">
                           {name} · 삭제된 파일이에요
                         </p>
                       )}
@@ -99,7 +110,8 @@ function DetailContent({ detail }: { detail: RejectionCaseDetail }) {
             <>
               <p className={`font-semibold ${SCORE_STATUS_CLASS[currentStatus]}`}>{SCORE_STATUS_LABEL[currentStatus]}</p>
               <p className="pt-1 text-[12px] leading-[18px] break-keep text-soft">
-                지금 신청의 상태예요. 반려 뒤에 다시 제출하거나 심사했다면 위 기록과 다를 수 있어요.
+                이 신청 건의 현재 상태예요. 자격증·봉사·수상·외부활동은 다시 제출하면 새 신청으로 등록되어 여기에 반영되지
+                않아요.
               </p>
             </>
           ) : (

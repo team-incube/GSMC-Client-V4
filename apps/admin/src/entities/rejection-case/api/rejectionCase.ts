@@ -14,7 +14,7 @@ const SCORE_REJECTIONS = `
   }
 `;
 
-// 학생을 알 수 있는 이름과 학번이 든 파일 이름은 받지 않는다.
+// 학생 이름과 파일 이름은 받지 않는다. 다만 uri 주소에는 학생이 올린 원본 파일 이름이 들어 있다.
 const SCORE_REJECTION = `
   query($rejectionId: ID!) {
     scoreRejection(rejectionId: $rejectionId) {
