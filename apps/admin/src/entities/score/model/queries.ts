@@ -1,7 +1,8 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { fetchPendingScoreItems } from "../api/score";
+import { fetchPendingScoreItems, fetchReviewedScores, fetchSubmissionMemberIds } from "../api/score";
 import { scoreKeys } from "./keys";
 import type { PendingScoreFilter, PendingScoreItemDto } from "../api/types";
+import type { ReviewedScoreFilter, SubmissionSearch } from "./types";
 
 // 심사 대기 목록 원본. 화면마다 select로 필요한 모양만 꺼내 써서 요청과 캐시를 공유한다.
 export function pendingScoreItemsQueryOptions(filter: PendingScoreFilter) {
@@ -32,5 +33,26 @@ export function usePendingRequestTimesQuery(filter: PendingScoreFilter, enabled:
     ...pendingScoreItemsQueryOptions(filter),
     select: toRequestTimes,
     enabled,
+  });
+}
+
+export function useReviewedScoresQuery(filter: ReviewedScoreFilter, { enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({
+    enabled,
+    queryKey: scoreKeys.reviewed(filter),
+    queryFn: () => fetchReviewedScores(filter),
+    placeholderData: (previous) => previous,
+  });
+}
+
+const toIdSet = (ids: string[]): ReadonlySet<string> => new Set(ids);
+
+export function useSubmissionMemberIdsQuery(search: SubmissionSearch, { enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({
+    enabled,
+    queryKey: scoreKeys.submissionMembers(search),
+    queryFn: ({ signal }) => fetchSubmissionMemberIds(search, signal),
+    select: toIdSet,
+    placeholderData: (previous) => previous,
   });
 }

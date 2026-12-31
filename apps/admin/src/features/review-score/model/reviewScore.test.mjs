@@ -10,6 +10,8 @@ const item = (scoreId) => ({ categoryType: "AWARD", categoryKoreanName: "수상"
 const pendingKey = (grade) => ["scores", "pending", { grade, classNumber: null }];
 const studentsKey = ["students", "list", { grade: null }];
 const documentsKey = ["evidence-document", "list", { scoreStatus: "PENDING" }];
+const reviewedKey = ["scores", "reviewed", { status: null, page: 1 }];
+const submissionMembersKey = ["scores", "submission-members", { keyword: "해커톤" }];
 const rejectionCasesKey = ["rejection-case", "list", 2026];
 
 let queryClient;
@@ -24,6 +26,8 @@ beforeEach(() => {
   queryClient.setQueryData(studentsKey, []);
   queryClient.setQueryData(documentsKey, { documents: [], totalCount: 0, totalPages: 1 });
   queryClient.setQueryData(rejectionCasesKey, []);
+  queryClient.setQueryData(reviewedKey, { scores: [], totalCount: 0, totalPages: 1 });
+  queryClient.setQueryData(submissionMembersKey, ["1"]);
   requests = [];
   respond = (body) => ({ status: 200, data: { data: { [body.query.includes("approveScore") ? "approveScore" : "rejectScore"]: true } } });
   apiClient.defaults.adapter = async (config) => {
@@ -83,6 +87,13 @@ test("심사하면 상태가 바뀌는 서류·반려 사례 목록도 다시 �
 
   assert.equal(queryClient.getQueryState(documentsKey).isInvalidated, true);
   assert.equal(queryClient.getQueryState(rejectionCasesKey).isInvalidated, true);
+});
+
+test("심사하면 완료 목록과 제출 내용 검색 결과도 다시 받게 한다", async () => {
+  await review({ scoreId: "1", decision: "approve" });
+
+  assert.equal(queryClient.getQueryState(reviewedKey).isInvalidated, true);
+  assert.equal(queryClient.getQueryState(submissionMembersKey).isInvalidated, true);
 });
 
 // #184: 성공 응답인데도 캐시 갱신에서 예외가 나 실패 토스트가 떴다.

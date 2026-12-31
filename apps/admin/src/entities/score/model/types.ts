@@ -1,5 +1,5 @@
 import type { AwardCompetitionType, CertificationCategoryCode } from "@repo/lib";
-import type { FileDto } from "../api/types";
+import type { FileDto, ReviewDecision } from "../api/types";
 
 export type ScoreStudent = {
   id: string;
@@ -28,3 +28,23 @@ export type PendingScore = {
   dgProjectId: string | null;
   evidence: { title: string; content: string } | null;
 };
+
+export type ReviewedScore = PendingScore & { status: ReviewDecision; rejectionReason: string | null };
+
+export type ReviewedScoreFilter = {
+  // null이면 전체
+  status: ReviewDecision | null;
+  grade: number | null;
+  classNumber: number | null;
+  // 서버 CategoryType
+  categoryType: string | null;
+  name: string;
+  // 활동명, 증빙 제목·내용에서 찾는다.
+  keyword: string;
+  // 1부터 시작
+  page: number;
+};
+
+export type ReviewedScorePage = { scores: ReviewedScore[]; totalCount: number; totalPages: number };
+
+export type SubmissionSearch = { grade: number | null; classNumber: number | null; keyword: string };
