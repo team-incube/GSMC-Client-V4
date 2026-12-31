@@ -7,11 +7,12 @@ import {
   getCategoryName,
   useDocumentTypeOptionsQuery,
 } from "@repo/lib";
-import { Button, FilterResetButton, FilterSelect, Input } from "@repo/ui";
+import { FilterResetButton, FilterSelect, Input } from "@repo/ui";
 import { useState } from "react";
 import { useHomeroomDefault } from "@/entities/member";
-import { DOCUMENT_STATUS_LABEL, type DocumentScoreStatus, type EvidenceDocumentFilter } from "@/entities/document";
-import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
+import type { EvidenceDocumentFilter } from "@/entities/document";
+import { CLASS_OPTIONS, GRADE_OPTIONS, SCORE_STATUS_LABEL, type ScoreStatus } from "@/shared/config";
+import { Pagination } from "@/shared/ui";
 import { useDocumentList } from "../model/useDocumentList";
 import { DocumentTable } from "./DocumentTable";
 
@@ -20,7 +21,7 @@ const CATEGORY_OPTIONS = CERTIFICATION_CATEGORIES.filter((category) => EVIDENCE_
   (category) => category.code,
 );
 
-const STATUS_OPTIONS: DocumentScoreStatus[] = ["PENDING", "APPROVED", "REJECTED"];
+const STATUS_OPTIONS: ScoreStatus[] = ["PENDING", "APPROVED", "REJECTED"];
 
 const INITIAL_FILTER: EvidenceDocumentFilter = {
   grade: null,
@@ -93,10 +94,10 @@ export function DocumentsPage() {
               onChange={(documentType) => updateFilter({ documentType })}
             />
           )}
-          <FilterSelect<DocumentScoreStatus>
+          <FilterSelect<ScoreStatus>
             label="심사 상태"
             options={STATUS_OPTIONS}
-            getLabel={(status) => DOCUMENT_STATUS_LABEL[status]}
+            getLabel={(status) => SCORE_STATUS_LABEL[status]}
             value={filter.scoreStatus}
             onChange={(scoreStatus) => updateFilter({ scoreStatus })}
           />
@@ -138,28 +139,12 @@ export function DocumentsPage() {
         />
       </div>
 
-      {data && data.totalPages > 1 && (
-        <nav aria-label="페이지" className="flex items-center justify-center gap-3 pt-6">
-          <Button
-            variant="secondary"
-            size="md"
-            disabled={filter.page <= 1}
-            onClick={() => setFilter({ ...filter, page: filter.page - 1 })}
-          >
-            이전
-          </Button>
-          <span className="text-[13px] leading-[19.5px] text-soft">
-            {filter.page} / {data.totalPages}
-          </span>
-          <Button
-            variant="secondary"
-            size="md"
-            disabled={filter.page >= data.totalPages}
-            onClick={() => setFilter({ ...filter, page: filter.page + 1 })}
-          >
-            다음
-          </Button>
-        </nav>
+      {data && (
+        <Pagination
+          page={filter.page}
+          totalPages={data.totalPages}
+          onPageChange={(page) => setFilter({ ...filter, page })}
+        />
       )}
     </main>
   );

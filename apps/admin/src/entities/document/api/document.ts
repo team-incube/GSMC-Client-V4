@@ -1,6 +1,7 @@
 import { CERTIFICATION_CATEGORIES, graphqlRequest } from "@repo/lib";
+import type { ScoreStatus } from "@/shared/config";
+import { fetchAllPages } from "@/shared/lib";
 import type {
-  DocumentScoreStatus,
   EvidenceDocument,
   EvidenceDocumentConditions,
   EvidenceDocumentFilter,
@@ -10,7 +11,6 @@ import type {
 export const DOCUMENT_PAGE_SIZE = 20;
 // 서버가 허용하는 페이지당 최대 결과 수
 const MAX_PAGE_SIZE = 100;
-const MAX_CONCURRENT_REQUESTS = 4;
 
 const EVIDENCE_DOCUMENTS = `
   query($input: SearchEvidenceDocumentInput!) {
@@ -34,7 +34,7 @@ type EvidenceDocumentsResponse = {
   evidenceDocuments: {
     items: {
       file: { id: string; displayName: string; documentType: string | null; downloadUri: string };
-      scoreStatus: DocumentScoreStatus;
+      scoreStatus: ScoreStatus;
       categoryKoreanName: string;
       name: string;
       grade: number | null;
@@ -91,15 +91,10 @@ export async function fetchAllEvidenceDocuments(
   conditions: EvidenceDocumentConditions,
   signal?: AbortSignal,
 ): Promise<EvidenceDocument[]> {
-  const first = await fetchPage(conditions, 1, MAX_PAGE_SIZE);
-  const restPages = Array.from({ length: first.totalPages - 1 }, (_, i) => i + 2);
-  const documents = [...first.documents];
-  for (let i = 0; i < restPages.length; i += MAX_CONCURRENT_REQUESTS) {
-    signal?.throwIfAborted();
-    const chunk = restPages.slice(i, i + MAX_CONCURRENT_REQUESTS);
-    const results = await Promise.all(chunk.map((page) => fetchPage(conditions, page, MAX_PAGE_SIZE)));
-    documents.push(...results.flatMap((result) => result.documents));
-  }
+  const documents = await fetchAllPages(async (page) => {
+    const result = await fetchPage(conditions, page + 1, MAX_PAGE_SIZE);
+    return { items: result.documents, totalPages: result.totalPages };
+  }, signal);
   // 받는 사이 목록이 바뀌면 경계의 파일이 겹치거나 빠질 수 있다. 겹친 파일만 거르고, 빠진 파일은 다음 조회에서 채워진다.
   return [...new Map(documents.map((document) => [document.fileId, document])).values()];
 }

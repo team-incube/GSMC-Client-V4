@@ -1,7 +1,8 @@
 import { formatStudentNumber } from "@repo/lib";
 import { buttonClassName, FileTextIcon } from "@repo/ui";
 import type { ReactNode } from "react";
-import { DOCUMENT_STATUS_LABEL, type DocumentScoreStatus, type EvidenceDocument } from "@/entities/document";
+import type { EvidenceDocument } from "@/entities/document";
+import { SCORE_STATUS_CLASS, SCORE_STATUS_LABEL } from "@/shared/config";
 
 type DocumentTableProps = {
   documents: EvidenceDocument[] | undefined;
@@ -13,13 +14,6 @@ type DocumentTableProps = {
 
 // 모바일에서 숨는 열과 상관없이 colSpan은 넉넉히 잡는다.
 const COLUMN_COUNT = 6;
-
-const STATUS_CLASS: Record<DocumentScoreStatus, string> = {
-  INCOMPLETE: "text-soft",
-  PENDING: "text-caution",
-  APPROVED: "text-brand",
-  REJECTED: "text-danger",
-};
 
 export function DocumentTable({ documents, isUpdating, isError, onRetry }: DocumentTableProps) {
   return (
@@ -73,8 +67,8 @@ export function DocumentTable({ documents, isUpdating, isError, onRetry }: Docum
                         <span className="min-w-0 truncate font-medium text-strong">{document.displayName}</span>
                       </span>
                       <span className="block truncate pl-[23px] text-[11px] leading-[16.5px] text-soft sm:hidden">
-                        <span className={`font-medium ${STATUS_CLASS[document.scoreStatus]}`}>
-                          {DOCUMENT_STATUS_LABEL[document.scoreStatus]}
+                        <span className={`font-medium ${SCORE_STATUS_CLASS[document.scoreStatus]}`}>
+                          {SCORE_STATUS_LABEL[document.scoreStatus]}
                         </span>{" "}
                         · {student}
                       </span>
@@ -85,9 +79,9 @@ export function DocumentTable({ documents, isUpdating, isError, onRetry }: Docum
                     </td>
                     <td className="hidden truncate px-5 text-body md:table-cell">{document.documentType}</td>
                     <td
-                      className={`hidden px-5 font-medium whitespace-nowrap sm:table-cell ${STATUS_CLASS[document.scoreStatus]}`}
+                      className={`hidden px-5 font-medium whitespace-nowrap sm:table-cell ${SCORE_STATUS_CLASS[document.scoreStatus]}`}
                     >
-                      {DOCUMENT_STATUS_LABEL[document.scoreStatus]}
+                      {SCORE_STATUS_LABEL[document.scoreStatus]}
                     </td>
                     <td className="px-4 text-right sm:px-5">
                       <a
