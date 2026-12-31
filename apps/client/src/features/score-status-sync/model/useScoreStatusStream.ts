@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { getAccessToken, type Alert, type AlertType } from "@repo/lib";
+import { alertKeys, getAccessToken, type Alert, type AlertType } from "@repo/lib";
 import { certificationKeys } from "@/entities/certification";
 import { projectKeys } from "@/entities/project";
 
@@ -35,6 +35,7 @@ export function useScoreStatusStream() {
       if (!REVIEW_ALERT_TYPES.includes(alertType)) return;
       void queryClient.invalidateQueries({ queryKey: projectKeys.all });
       void queryClient.invalidateQueries({ queryKey: certificationKeys.all });
+      void queryClient.invalidateQueries({ queryKey: alertKeys.all });
     };
 
     async function connect() {

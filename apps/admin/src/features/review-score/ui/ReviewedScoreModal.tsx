@@ -41,6 +41,12 @@ export function ReviewedScoreModal({ score, open, onOpenChange }: ReviewedScoreM
 
   const close = () => onOpenChange(false);
 
+  // 사유가 남아 있으면 취소 버튼을 두 번 눌렀을 때 확인 버튼까지 눌린다.
+  const goBack = () => {
+    setCancelling(false);
+    setReason("");
+  };
+
   const cancelReview = () =>
     mutate(
       { scoreId: score.scoreId, status: score.status, version: score.version, reason: trimmedReason },
@@ -80,21 +86,19 @@ export function ReviewedScoreModal({ score, open, onOpenChange }: ReviewedScoreM
         </Section>
 
         {cancelling && (
-          <>
-            <ReasonField
-              label="취소 사유"
-              placeholder="학생이 알 수 있게 취소한 이유를 적어 주세요."
-              value={reason}
-              onChange={setReason}
-            />
-            <p className="pt-2 text-[12px] leading-[18px] break-keep text-soft">{copy.notice}</p>
-          </>
+          <ReasonField
+            label="취소 사유"
+            placeholder="학생이 알 수 있게 취소한 이유를 적어 주세요."
+            value={reason}
+            onChange={setReason}
+            description={copy.notice}
+          />
         )}
       </ModalBody>
       <ModalFooter>
         {cancelling ? (
           <>
-            <Button variant="secondary" disabled={isPending} onClick={() => setCancelling(false)}>
+            <Button variant="secondary" disabled={isPending} onClick={goBack}>
               돌아가기
             </Button>
             <Button variant="danger" disabled={!trimmedReason || isPending} onClick={cancelReview}>
