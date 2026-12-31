@@ -3,7 +3,7 @@ import { toKstDate } from "./date";
 import { graphqlRequest } from "./graphql";
 import { getAccessToken } from "./session/tokenStorage";
 
-export type AlertType = "ADD_SCORE" | "APPROVED" | "REJECTED";
+export type AlertType = "ADD_SCORE" | "APPROVED" | "REJECTED" | "REVIEW_CANCELLED";
 
 export type Alert = {
   alertId: string;
@@ -58,12 +58,14 @@ export const ALERT_TYPE_LABEL: Record<AlertType, string> = {
   ADD_SCORE: "점수 추가",
   APPROVED: "승인",
   REJECTED: "반려",
+  REVIEW_CANCELLED: "심사 취소",
 };
 
 const ALERT_TYPE_TONE: Record<AlertType, "default" | "brand" | "danger"> = {
   ADD_SCORE: "default",
   APPROVED: "brand",
   REJECTED: "danger",
+  REVIEW_CANCELLED: "default",
 };
 
 export async function fetchMyAlertPage(after: string | null): Promise<AlertPage> {
