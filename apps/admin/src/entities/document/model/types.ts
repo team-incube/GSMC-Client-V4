@@ -16,6 +16,7 @@ export type EvidenceDocumentConditions = Omit<EvidenceDocumentFilter, "page">;
 
 export type EvidenceDocument = {
   fileId: string;
+  scoreId: string;
   // 카테고리_서류종류_학번.확장자
   displayName: string;
   // 표시용 파일 이름으로 내려받는 presigned URL

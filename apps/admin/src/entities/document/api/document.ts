@@ -17,6 +17,7 @@ const EVIDENCE_DOCUMENTS = `
     evidenceDocuments(input: $input) {
       items {
         file { id displayName documentType downloadUri }
+        scoreId
         scoreStatus
         categoryKoreanName
         name
@@ -34,6 +35,7 @@ type EvidenceDocumentsResponse = {
   evidenceDocuments: {
     items: {
       file: { id: string; displayName: string; documentType: string | null; downloadUri: string };
+      scoreId: string;
       scoreStatus: ScoreStatus;
       categoryKoreanName: string;
       name: string;
@@ -66,6 +68,7 @@ async function fetchPage(
   return {
     documents: evidenceDocuments.items.map((item) => ({
       fileId: item.file.id,
+      scoreId: item.scoreId,
       displayName: item.file.displayName,
       downloadUri: item.file.downloadUri,
       categoryName: item.categoryKoreanName,

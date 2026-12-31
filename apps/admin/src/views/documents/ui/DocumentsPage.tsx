@@ -11,7 +11,7 @@ import { FilterResetButton, FilterSelect, Input } from "@repo/ui";
 import { useState } from "react";
 import { useHomeroomDefault } from "@/entities/member";
 import type { EvidenceDocumentFilter } from "@/entities/document";
-import { CLASS_OPTIONS, GRADE_OPTIONS, SCORE_STATUS_LABEL, type ScoreStatus } from "@/shared/config";
+import { CLASS_OPTIONS, GRADE_OPTIONS, MAX_SEARCH_LENGTH, SCORE_STATUS_LABEL, type ScoreStatus } from "@/shared/config";
 import { Pagination } from "@/shared/ui";
 import { useDocumentList } from "../model/useDocumentList";
 import { DocumentTable } from "./DocumentTable";
@@ -105,7 +105,8 @@ export function DocumentsPage() {
             <Input
               type="search"
               aria-label="증빙 서류 검색"
-              placeholder="파일 이름, 학생, 서류 종류 검색"
+              placeholder="파일 이름, 학생, 제출 내용 검색"
+              maxLength={MAX_SEARCH_LENGTH}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
