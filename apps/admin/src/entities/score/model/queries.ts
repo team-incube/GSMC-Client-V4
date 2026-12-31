@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { fetchPendingScoreItems, fetchRecentReviews, fetchReviewedScores, fetchSubmissionMatches } from "../api/score";
 import { scoreKeys } from "./keys";
 import type { PendingScoreFilter, PendingScoreItemDto } from "../api/types";
@@ -41,7 +41,7 @@ export function useReviewedScoresQuery(filter: ReviewedScoreFilter, { enabled = 
     enabled,
     queryKey: scoreKeys.reviewed(filter),
     queryFn: () => fetchReviewedScores(filter),
-    placeholderData: (previous) => previous,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -53,7 +53,7 @@ export function useRecentReviewsQuery(
     enabled,
     queryKey: scoreKeys.recent(conditions),
     queryFn: ({ signal }) => fetchRecentReviews(conditions, signal),
-    placeholderData: (previous) => previous,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -72,7 +72,7 @@ export function useSubmissionMemberIdsQuery(search: SubmissionSearch, { enabled 
     ...submissionMatchesQueryOptions(search),
     enabled,
     select: toMemberIds,
-    placeholderData: (previous) => previous,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -81,6 +81,6 @@ export function useSubmissionScoreIdsQuery(search: SubmissionSearch, { enabled =
     ...submissionMatchesQueryOptions(search),
     enabled,
     select: toScoreIds,
-    placeholderData: (previous) => previous,
+    placeholderData: keepPreviousData,
   });
 }
