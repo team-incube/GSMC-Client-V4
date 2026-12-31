@@ -33,7 +33,8 @@ export function DateField({ label, value, onChange, invalid, disabled }: DateFie
         }}
         // 비어 있을 때는 파일 첨부 문구처럼 soft, 고른 뒤에는 드롭다운 값처럼 strong으로 보인다.
         // 브라우저 기본 달력 아이콘은 색을 바꿀 수 없어 숨기고, 같은 자리에 CalendarIcon을 겹친다.
-        className={`h-10 w-full cursor-pointer rounded-md border bg-surface pr-9 pl-3.25 text-base outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:shadow-[inset_0_0_0_1px_var(--brand)] disabled:cursor-default md:text-[13px] dark:[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-9 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 ${
+        // iOS는 기본 모양일 때 box-sizing을 content-box로 바꿔 칸이 밖으로 삐져나온다. appearance-none으로 막는다.
+        className={`h-10 w-full cursor-pointer appearance-none rounded-md border bg-surface pr-9 pl-3.25 text-base outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:shadow-[inset_0_0_0_1px_var(--brand)] disabled:cursor-default md:text-[13px] dark:[color-scheme:dark] [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-9 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 ${
           isoDate ? "text-strong" : "text-soft"
         } ${invalid ? "border-danger" : "border-line"}`}
       />
