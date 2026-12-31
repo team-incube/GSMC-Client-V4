@@ -2,7 +2,8 @@ import type { AwardCompetitionType, CertificationCategoryCode } from "@repo/lib"
 
 export type { AwardCompetitionType, CertificationCategoryCode };
 
-export type SubmissionStatus = "INCOMPLETE" | "PENDING" | "APPROVED" | "REJECTED";
+// SUPERSEDED: 같은 항목의 새 신청이 승인되어 점수에서 빠진 이전 승인
+export type SubmissionStatus = "INCOMPLETE" | "PENDING" | "APPROVED" | "REJECTED" | "SUPERSEDED";
 
 export type CertificationSubmission = {
   id: string;
