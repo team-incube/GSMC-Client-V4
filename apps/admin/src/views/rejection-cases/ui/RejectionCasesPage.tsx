@@ -3,8 +3,9 @@
 import { CERTIFICATION_CATEGORIES, getCategoryName, toKstDate } from "@repo/lib";
 import { Button, FilterResetButton, FilterSelect, Input } from "@repo/ui";
 import { useState } from "react";
-import { type RejectionCaseParams, useRejectionCasesQuery } from "@/entities/rejection-case";
+import { type RejectionCase, type RejectionCaseParams, useRejectionCasesQuery } from "@/entities/rejection-case";
 import { RejectionCaseList } from "./RejectionCaseList";
+import { RejectionCaseModal } from "./RejectionCaseModal";
 
 // 한 번에 그리는 카드 수. 연도 전체를 그리면 수천 건에서 화면이 무거워진다.
 const PAGE_SIZE = 20;
@@ -17,6 +18,7 @@ export function RejectionCasesPage() {
   const yearOptions = [thisYear, thisYear - 1];
   const [params, setParams] = useState<RejectionCaseParams>({ year: thisYear, category: null, keyword: "" });
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [selected, setSelected] = useState<RejectionCase | null>(null);
   const { data: cases, isError, isPlaceholderData, refetch } = useRejectionCasesQuery(params);
 
   return (
@@ -28,8 +30,9 @@ export function RejectionCasesPage() {
         )}
       </div>
       <p className="pt-2 text-[13px] leading-[19.5px] break-keep text-soft">
-        반려된 제출물의 영역, 활동명, 반려 사유를 모아 봅니다. 학생 정보는 표시하지 않습니다. 반려 당시 기록이라 이후
-        재제출되거나 승인된 건도 포함되며, 현재 심사 상태와 다를 수 있습니다.
+        반려된 제출물의 영역, 활동명, 반려 사유를 모아 봅니다. 학생 이름과 학번은 표시하지 않습니다. 반려 당시 기록이라
+        이후 재제출되거나 승인된 건도 포함되며, 그 신청 건의 현재 상태는 상세에서 볼 수 있습니다.
+        자격증·봉사·수상·외부활동은 다시 제출하면 새 신청으로 등록되어 현재 상태에 반영되지 않습니다.
       </p>
 
       <div className="flex flex-col items-start gap-3 pt-6">
@@ -84,6 +87,7 @@ export function RejectionCasesPage() {
           isUpdating={isPlaceholderData}
           isError={isError}
           onRetry={() => refetch()}
+          onSelect={setSelected}
         />
       </div>
 
@@ -94,6 +98,8 @@ export function RejectionCasesPage() {
           </Button>
         </div>
       )}
+
+      {selected && <RejectionCaseModal item={selected} onClose={() => setSelected(null)} />}
     </main>
   );
 }

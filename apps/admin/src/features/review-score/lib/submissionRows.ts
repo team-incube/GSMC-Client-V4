@@ -3,6 +3,11 @@ import type { PendingScore } from "@/entities/score";
 
 type Row = { label: string; value: string };
 
+export type SubmissionFields = Pick<
+  PendingScore,
+  "categoryCode" | "examType" | "competitionType" | "activityName" | "activityDate" | "scoreValue"
+>;
+
 const ACTIVITY_LABEL: Partial<Record<CertificationCategoryCode, string>> = {
   LICENSE: "자격증명",
   AWARD: "대회명 및 수상내역",
@@ -18,7 +23,7 @@ const DATE_LABEL: Partial<Record<CertificationCategoryCode, string>> = {
 // 서버는 점수형 항목의 원점수(예: TOPCIT 698점)를 저장하지 않고 환산 점수만 준다. 그래서 인정 점수로 보여 준다.
 // 봉사활동은 1시간당 1점이라 점수가 곧 봉사 시간이다.
 // 자격증은 자격증명·취득일만 보여 준다.
-export function toSubmissionRows(score: PendingScore): Row[] {
+export function toSubmissionRows(score: SubmissionFields): Row[] {
   const code = score.categoryCode;
   const rows: (Row | false)[] = [
     code === "LANGUAGE_SCORE" && { label: "시험 종류", value: score.examType },
