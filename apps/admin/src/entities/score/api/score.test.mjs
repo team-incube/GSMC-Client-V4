@@ -1,4 +1,3 @@
-// 실행: npm test -w admin
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { apiClient } from "@repo/lib";

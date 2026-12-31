@@ -45,7 +45,7 @@ export function ReviewRequestPage() {
     { enabled: !isHomeroomPending && isPendingTab },
   );
 
-  // 이름과 제출 내용은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
+  // 대기 탭은 이름과 제출 내용을 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
   // shortcut: 제출 내용도 화면에서 거름, 서버 GSMC-Server-V4#382가 반영되면 SearchPendingScoreInput.keyword로 옮길지 검토
   const nameKeyword = useDeferredValue(filter.name.trim());
   const submissionKeyword = useDeferredValue(submissionQuery.trim().toLowerCase());

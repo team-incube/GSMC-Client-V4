@@ -1,4 +1,3 @@
-// 실행: npm test -w admin
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasAllRecentReviews, pickRecentReviews } from "./recentReviews.ts";
