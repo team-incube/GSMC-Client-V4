@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { type ReviewedScoreFilter, useReviewedScoresQuery } from "@/entities/score";
+import { type ReviewedScoreConditions, useReviewedScoresQuery } from "@/entities/score";
 
-type Conditions = Omit<ReviewedScoreFilter, "page">;
-
-export function useReviewedScores(conditions: Conditions, { enabled }: { enabled: boolean }) {
+export function useReviewedScores(conditions: ReviewedScoreConditions, { enabled }: { enabled: boolean }) {
   const [page, setPage] = useState(1);
 
   // 조건이 바뀌면 첫 페이지부터 본다. 검색어는 입력이 멈춘 뒤에 바뀌어 입력 이벤트가 아니라 여기서 맞춘다.

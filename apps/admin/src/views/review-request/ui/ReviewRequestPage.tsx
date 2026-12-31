@@ -3,7 +3,14 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { FilterSelect, Input } from "@repo/ui";
 import { useHomeroomDefault } from "@/entities/member";
-import type { PendingScore, ReviewDecision, ReviewedScore } from "@/entities/score";
+import {
+  type PendingScore,
+  RECENT_REVIEW_LIMIT,
+  type ReviewDecision,
+  type ReviewedScore,
+  type ReviewedScoreConditions,
+  useRecentReviewsQuery,
+} from "@/entities/score";
 import { matchesSubmission, ReviewedScoreModal, ReviewScoreModal } from "@/features/review-score";
 import { INITIAL_FILTER, StudentFilterBar, type StudentListFilter } from "@/features/student-filter";
 import { MAX_SEARCH_LENGTH, SCORE_STATUS_LABEL } from "@/shared/config";
@@ -17,6 +24,8 @@ import { type ReviewTab, ReviewTabs } from "./ReviewTabs";
 
 const DECISION_OPTIONS: ReviewDecision[] = ["APPROVED", "REJECTED"];
 
+const COUNT_LABEL: Record<ReviewTab, string> = { pending: "대기", reviewed: "완료", recent: "최근 심사" };
+
 export function ReviewRequestPage() {
   const [tab, setTab] = useState<ReviewTab>("pending");
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
@@ -24,7 +33,7 @@ export function ReviewRequestPage() {
   const [status, setStatus] = useState<ReviewDecision | null>(null);
   const [categoryType, setCategoryType] = useState<string | null>(null);
   const [selected, setSelected] = useState<PendingScore | ReviewedScore | null>(null);
-  const isReviewedTab = tab === "reviewed";
+  const isPendingTab = tab === "pending";
 
   const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
     setFilter((current) => ({ ...current, ...next })),
@@ -33,7 +42,7 @@ export function ReviewRequestPage() {
   const pendingQuery = usePendingScoresQuery(
     { grade: filter.grade, classNumber: filter.classNumber },
     // 담임이면 전체 목록이 잠깐 보였다 바뀌지 않도록 담임 학급을 알고 나서 조회한다.
-    { enabled: !isHomeroomPending && !isReviewedTab },
+    { enabled: !isHomeroomPending && isPendingTab },
   );
 
   // 이름과 제출 내용은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
@@ -54,21 +63,27 @@ export function ReviewRequestPage() {
   );
 
   // 심사가 끝난 건은 계속 쌓여 전체를 받지 않고 서버에서 거른다.
-  const reviewed = useReviewedScores(
-    {
-      status,
-      grade: filter.grade,
-      classNumber: filter.classNumber,
-      categoryType,
-      name: useDebouncedValue(filter.name.trim()),
-      keyword: useDebouncedValue(submissionQuery.trim()),
-    },
-    { enabled: !isHomeroomPending && isReviewedTab },
-  );
+  const reviewedConditions: ReviewedScoreConditions = {
+    status,
+    grade: filter.grade,
+    classNumber: filter.classNumber,
+    categoryType,
+    name: useDebouncedValue(filter.name.trim()),
+    keyword: useDebouncedValue(submissionQuery.trim()),
+  };
+  const reviewed = useReviewedScores(reviewedConditions, { enabled: !isHomeroomPending && tab === "reviewed" });
+  const recentQuery = useRecentReviewsQuery(reviewedConditions, { enabled: !isHomeroomPending && tab === "recent" });
 
-  const { isError, isPlaceholderData, refetch } = isReviewedTab ? reviewed.query : pendingQuery;
-  const scores = isReviewedTab ? reviewed.query.data?.scores : visiblePendingScores;
-  const count = isReviewedTab ? reviewed.query.data?.totalCount : visiblePendingScores?.length;
+  const list = {
+    pending: { query: pendingQuery, scores: visiblePendingScores, count: visiblePendingScores?.length },
+    reviewed: {
+      query: reviewed.query,
+      scores: reviewed.query.data?.scores,
+      count: reviewed.query.data?.totalCount,
+    },
+    recent: { query: recentQuery, scores: recentQuery.data, count: recentQuery.data?.length },
+  }[tab];
+  const { isError, isPlaceholderData, refetch } = list.query;
   const isSearching = !!(nameKeyword || submissionKeyword);
   const pendingEmptyMessage = isSearching ? "검색 결과가 없어요." : "심사를 기다리는 제출 건이 없어요.";
 
@@ -76,11 +91,11 @@ export function ReviewRequestPage() {
     <main className="mx-auto w-full max-w-[1425px] px-4 py-8 sm:px-8">
       <div className="flex items-center gap-3 whitespace-nowrap">
         <h1 className="text-[20px] leading-[30px] font-semibold text-strong">심사 요청</h1>
-        {count != null && !isPlaceholderData && (
+        {list.count != null && !isPlaceholderData && (
           <span
-            className={`rounded-full px-2 py-0.5 text-[11px] leading-[16.5px] font-semibold ${isReviewedTab ? "bg-wash text-body" : "bg-brand text-white"}`}
+            className={`rounded-full px-2 py-0.5 text-[11px] leading-[16.5px] font-semibold ${isPendingTab ? "bg-brand text-white" : "bg-wash text-body"}`}
           >
-            {count}건 {isReviewedTab ? "완료" : "대기"}
+            {list.count}건 {COUNT_LABEL[tab]}
           </span>
         )}
       </div>
@@ -88,6 +103,13 @@ export function ReviewRequestPage() {
       <div className="pt-5">
         <ReviewTabs value={tab} onChange={setTab} />
       </div>
+
+      {tab === "recent" && (
+        <p className="pt-4 text-[13px] leading-[19.5px] break-keep text-soft">
+          승인하거나 반려한 순서대로 최근 {RECENT_REVIEW_LIMIT}건까지 보여 줍니다. 심사 시각이 기록되기 전에 심사한 건은
+          완료 탭에서 볼 수 있습니다.
+        </p>
+      )}
 
       <div className="pt-5">
         <StudentFilterBar
@@ -108,7 +130,7 @@ export function ReviewRequestPage() {
                     onChange={(event) => setSubmissionQuery(event.target.value)}
                   />
                 </div>
-                {isReviewedTab && (
+                {!isPendingTab && (
                   <>
                     <FilterSelect
                       label="카테고리"
@@ -129,7 +151,7 @@ export function ReviewRequestPage() {
                 )}
               </>
             ),
-            isDirty: submissionQuery !== "" || (isReviewedTab && (status != null || categoryType != null)),
+            isDirty: submissionQuery !== "" || (!isPendingTab && (status != null || categoryType != null)),
             onReset: () => {
               setSubmissionQuery("");
               setStatus(null);
@@ -141,17 +163,17 @@ export function ReviewRequestPage() {
 
       <div className="pt-5">
         <ReviewTable
-          scores={scores}
-          reviewed={isReviewedTab}
+          scores={list.scores}
+          tab={tab}
           isUpdating={isPlaceholderData}
           isError={isError}
-          emptyMessage={isReviewedTab ? "조건에 맞는 심사 내역이 없어요." : pendingEmptyMessage}
+          emptyMessage={isPendingTab ? pendingEmptyMessage : "조건에 맞는 심사 내역이 없어요."}
           onRetry={() => refetch()}
           onSelect={setSelected}
         />
       </div>
 
-      {isReviewedTab && reviewed.query.data && (
+      {tab === "reviewed" && reviewed.query.data && (
         <Pagination page={reviewed.page} totalPages={reviewed.query.data.totalPages} onPageChange={reviewed.setPage} />
       )}
 

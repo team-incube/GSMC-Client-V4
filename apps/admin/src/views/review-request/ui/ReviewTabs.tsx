@@ -1,8 +1,9 @@
-export type ReviewTab = "pending" | "reviewed";
+export type ReviewTab = "pending" | "reviewed" | "recent";
 
 const TABS: { value: ReviewTab; label: string }[] = [
   { value: "pending", label: "대기" },
   { value: "reviewed", label: "완료" },
+  { value: "recent", label: "최근 심사" },
 ];
 
 type ReviewTabsProps = {

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { apiClient } from "@repo/lib";
-import { fetchReviewedScores, fetchSubmissionMemberIds } from "./score.ts";
+import { fetchRecentReviews, fetchReviewedScores, fetchSubmissionMatches } from "./score.ts";
 
 const filter = { status: null, grade: null, classNumber: null, categoryType: null, name: "", keyword: "", page: 1 };
 const item = (memberId, score = {}) => ({
@@ -22,6 +22,7 @@ const item = (memberId, score = {}) => ({
     evidence: null,
     scoreStatus: "APPROVED",
     rejectionReason: null,
+    reviewedAt: null,
     ...score,
   },
 });
@@ -105,12 +106,40 @@ test("결과가 없어도 전체 페이지는 1이다", async () => {
   assert.deepEqual(await fetchReviewedScores(filter), { scores: [], totalCount: 0, totalPages: 1 });
 });
 
-test("제출 내용 검색은 모든 페이지에서 학생을 겹치지 않게 모은다", async () => {
-  pages = [[item("1"), item("2")], [item("2")], [item("3")]];
+test("최근 심사는 순서가 확정되면 남은 페이지를 받지 않는다", async () => {
+  const at = (day) => ({ reviewedAt: day, updatedAt: day });
+  const recent = Array.from({ length: 50 }, (_, i) => item("1", { scoreId: `r${i}`, ...at("2026-12-30T09:00:00") }));
+  pages = [[...recent, item("1", { scoreId: "old", ...at("2026-12-01T09:00:00") })], [item("1", { scoreId: "older" })]];
 
-  const ids = await fetchSubmissionMemberIds({ grade: 2, classNumber: null, keyword: "해커톤" });
+  const scores = await fetchRecentReviews(filter);
 
-  assert.deepEqual(ids, ["1", "2", "3"]);
+  assert.equal(scores.length, 50);
+  assert.equal(scores.some(({ scoreId }) => scoreId === "old"), false);
+  assert.equal(inputs.length, 1);
+  assert.equal(inputs[0].limit, 100);
+});
+
+test("최근 심사가 부족하면 끝 페이지까지 받아 심사 시각순으로 돌려준다", async () => {
+  pages = [
+    [item("1", { scoreId: "a", reviewedAt: "2026-12-01T09:00:00", updatedAt: "2026-12-31T09:00:00" })],
+    [item("1", { scoreId: "b", reviewedAt: "2026-12-30T09:00:00", updatedAt: "2026-12-30T09:00:00" })],
+    [item("1", { scoreId: "c", reviewedAt: null })],
+  ];
+
+  assert.deepEqual((await fetchRecentReviews(filter)).map(({ scoreId }) => scoreId), ["b", "a"]);
+  assert.equal(inputs.length, 3);
+});
+
+test("제출 내용 검색은 모든 페이지에서 점수와 학생을 모은다", async () => {
+  pages = [[item("1", { scoreId: "11" }), item("2", { scoreId: "21" })], [item("2", { scoreId: "22" })], []];
+
+  const matches = await fetchSubmissionMatches({ grade: 2, classNumber: null, keyword: "해커톤" });
+
+  assert.deepEqual(matches, [
+    { scoreId: "11", memberId: "1" },
+    { scoreId: "21", memberId: "2" },
+    { scoreId: "22", memberId: "2" },
+  ]);
   assert.deepEqual(inputs[0], { grade: 2, keyword: "해커톤", limit: 100, page: 0 });
   assert.equal(inputs.length, 3);
 });

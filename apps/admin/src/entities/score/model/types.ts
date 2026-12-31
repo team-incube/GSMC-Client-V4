@@ -29,7 +29,12 @@ export type PendingScore = {
   evidence: { title: string; content: string } | null;
 };
 
-export type ReviewedScore = PendingScore & { status: ReviewDecision; rejectionReason: string | null };
+export type ReviewedScore = PendingScore & {
+  status: ReviewDecision;
+  rejectionReason: string | null;
+  // 마지막으로 승인·반려한 시각. 서버가 기록하기 전에 심사한 건은 null.
+  reviewedAt: string | null;
+};
 
 export type ReviewedScoreFilter = {
   // null이면 전체
@@ -45,6 +50,10 @@ export type ReviewedScoreFilter = {
   page: number;
 };
 
+export type ReviewedScoreConditions = Omit<ReviewedScoreFilter, "page">;
+
 export type ReviewedScorePage = { scores: ReviewedScore[]; totalCount: number; totalPages: number };
 
 export type SubmissionSearch = { grade: number | null; classNumber: number | null; keyword: string };
+
+export type SubmissionMatch = { scoreId: string; memberId: string };

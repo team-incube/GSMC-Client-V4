@@ -1,14 +1,15 @@
+import { toKstDateTime } from "@repo/lib";
 import type { ReactNode } from "react";
 import type { PendingScore, ReviewedScore } from "@/entities/score";
 import { toSubmissionSummary } from "@/features/review-score";
 import { SCORE_STATUS_CLASS, SCORE_STATUS_LABEL } from "@/shared/config";
+import type { ReviewTab } from "./ReviewTabs";
 
 type Score = PendingScore | ReviewedScore;
 
 type ReviewTableProps = {
   scores: Score[] | undefined;
-  // 심사가 끝난 목록이면 true. 심사 결과 열을 함께 보여 준다.
-  reviewed: boolean;
+  tab: ReviewTab;
   // 이전 필터의 결과를 보여 주는 중이면 true. 새 결과로 오인하거나 조작하지 않게 막는다.
   isUpdating: boolean;
   isError: boolean;
@@ -17,18 +18,25 @@ type ReviewTableProps = {
   onSelect: (score: Score) => void;
 };
 
+const DATE_LABEL: Record<ReviewTab, string> = {
+  pending: "제출일",
+  reviewed: "최근 변경일",
+  recent: "심사 시각",
+};
+
 const formatClassInfo = ({ grade, classNumber, number }: PendingScore["student"]) =>
   grade == null || classNumber == null || number == null ? "-" : `${grade}학년 ${classNumber}반 ${number}번`;
 
 export function ReviewTable({
   scores,
-  reviewed,
+  tab,
   isUpdating,
   isError,
   emptyMessage,
   onRetry,
   onSelect,
 }: ReviewTableProps) {
+  const reviewed = tab !== "pending";
   const skeletonWidths = reviewed ? REVIEWED_SKELETON_WIDTHS : SKELETON_WIDTHS;
   const columnCount = skeletonWidths.length;
 
@@ -43,7 +51,7 @@ export function ReviewTable({
             <th scope="col" className="w-[13%] px-4 py-4 font-medium">
               카테고리
             </th>
-            <th scope="col" className="w-[32%] px-4 py-4 font-medium">
+            <th scope="col" className={`px-4 py-4 font-medium ${tab === "recent" ? "w-[25%]" : "w-[32%]"}`}>
               제출 내용
             </th>
             <th scope="col" className={`px-4 py-4 font-medium ${reviewed ? "w-[17%]" : "w-[25%]"}`}>
@@ -55,7 +63,7 @@ export function ReviewTable({
               </th>
             )}
             <th scope="col" className="px-4 py-4 font-medium">
-              {reviewed ? "최근 변경일" : "제출일"}
+              {DATE_LABEL[tab]}
             </th>
           </tr>
         </thead>
@@ -65,7 +73,9 @@ export function ReviewTable({
         >
           {scores ? (
             scores.length > 0 ? (
-              scores.map((score) => <ReviewRow key={score.scoreId} score={score} onSelect={onSelect} />)
+              scores.map((score) => (
+                <ReviewRow key={score.scoreId} score={score} tab={tab} onSelect={onSelect} />
+              ))
             ) : (
               <MessageRow columnCount={columnCount}>{emptyMessage}</MessageRow>
             )
@@ -85,9 +95,12 @@ export function ReviewTable({
   );
 }
 
-function ReviewRow({ score, onSelect }: { score: Score; onSelect: (score: Score) => void }) {
+type ReviewRowProps = { score: Score; tab: ReviewTab; onSelect: (score: Score) => void };
+
+function ReviewRow({ score, tab, onSelect }: ReviewRowProps) {
   const summary = toSubmissionSummary(score);
   const status = "status" in score ? score.status : undefined;
+  const reviewedAt = tab === "recent" && "reviewedAt" in score ? score.reviewedAt : null;
 
   return (
     <tr
@@ -130,7 +143,9 @@ function ReviewRow({ score, onSelect }: { score: Score; onSelect: (score: Score)
           {SCORE_STATUS_LABEL[status]}
         </td>
       )}
-      <td className="px-4 text-[12px] leading-[18px] whitespace-nowrap text-soft">{score.submittedAt}</td>
+      <td className="px-4 text-[12px] leading-[18px] whitespace-nowrap text-soft">
+        {reviewedAt ? toKstDateTime(reviewedAt) : score.submittedAt}
+      </td>
     </tr>
   );
 }

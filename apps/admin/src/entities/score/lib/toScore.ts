@@ -27,4 +27,5 @@ export const toReviewedScore = (item: ReviewedScoreItemDto): ReviewedScore => ({
   ...toScore(item),
   status: item.score.scoreStatus,
   rejectionReason: item.score.rejectionReason,
+  reviewedAt: item.score.reviewedAt,
 });
