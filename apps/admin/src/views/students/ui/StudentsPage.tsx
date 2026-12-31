@@ -1,17 +1,21 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import { Input } from "@repo/ui";
 import { useHomeroomDefault } from "@/entities/member";
-import { usePendingRequestTimesQuery } from "@/entities/score";
+import { usePendingRequestTimesQuery, useSubmissionMemberIdsQuery } from "@/entities/score";
 import { useStudentsQuery } from "@/entities/student";
 import { ExportScoreSheetButton } from "@/features/export-score-sheet";
 import { HomeroomSettingButton } from "@/features/homeroom-setup";
 import { INITIAL_FILTER, StudentFilterBar, type StudentListFilter } from "@/features/student-filter";
+import { MAX_SEARCH_LENGTH } from "@/shared/config";
+import { useDebouncedValue } from "@/shared/lib";
 import { sortStudents } from "../lib/sortStudents";
 import { StudentTable } from "./StudentTable";
 
 export function StudentsPage() {
   const [filter, setFilter] = useState<StudentListFilter>(INITIAL_FILTER);
+  const [submissionQuery, setSubmissionQuery] = useState("");
 
   const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
     // '해당 없음'으로 바뀌면 이전 반 선택을 풀어 직접 고르게 한다.
@@ -32,13 +36,27 @@ export function StudentsPage() {
     refetch: refetchRequestTimes,
   } = usePendingRequestTimesQuery({ grade: filter.grade, classNumber: filter.classNumber }, filter.sort === "request");
 
+  // 학생 목록에는 제출 내용이 없어 검색어에 맞는 학생을 서버에서 찾아 온다.
+  const submissionKeyword = useDebouncedValue(submissionQuery.trim());
+  const isSubmissionSearch = submissionKeyword !== "";
+  const submissionMembers = useSubmissionMemberIdsQuery(
+    { grade: filter.grade, classNumber: filter.classNumber, keyword: submissionKeyword },
+    { enabled: !isHomeroomPending && isSubmissionSearch },
+  );
+  const submissionMemberIds = submissionMembers.data;
+
   // 이름은 받아 둔 목록에서 바로 거른다. 입력이 잦아 서버 요청 대신 화면에서 처리한다.
   const keyword = useDeferredValue(filter.name.trim());
   const visibleStudents = useMemo(() => {
-    if (!students) return undefined;
-    const filtered = keyword ? students.filter((student) => student.name.includes(keyword)) : students;
+    if (!students || (isSubmissionSearch && !submissionMemberIds)) return undefined;
+    const filtered = students.filter(
+      (student) =>
+        student.name.includes(keyword) && (!isSubmissionSearch || submissionMemberIds?.has(student.id)),
+    );
     return sortStudents(filtered, filter.sort, requestTimes);
-  }, [students, keyword, filter.sort, requestTimes]);
+  }, [students, keyword, isSubmissionSearch, submissionMemberIds, filter.sort, requestTimes]);
+
+  const isPreviousResult = isPlaceholderData || (isSubmissionSearch && submissionMembers.isPlaceholderData);
 
   const hasMissingScore = !isPlaceholderData && (students?.some((student) => student.totalScore == null) ?? false);
 
@@ -47,7 +65,7 @@ export function StudentsPage() {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex items-center gap-3 whitespace-nowrap">
           <h1 className="text-[20px] leading-[30px] font-semibold text-strong">학생 전체 조회</h1>
-          {visibleStudents && !isPlaceholderData && (
+          {visibleStudents && !isPreviousResult && (
             <span className="text-[12px] leading-[18px] tracking-[0.08em] text-soft">{visibleStudents.length}명</span>
           )}
         </div>
@@ -63,6 +81,22 @@ export function StudentsPage() {
           onFilterChange={setFilter}
           // 담임이면 초기화해도 우리 반으로 돌아온다.
           resetFilter={{ ...INITIAL_FILTER, ...homeroomClass }}
+          extraSearch={{
+            input: (
+              <div className="w-full sm:w-60">
+                <Input
+                  type="search"
+                  aria-label="제출 내용 검색"
+                  placeholder="제출 내용 검색"
+                  maxLength={MAX_SEARCH_LENGTH}
+                  value={submissionQuery}
+                  onChange={(event) => setSubmissionQuery(event.target.value)}
+                />
+              </div>
+            ),
+            isDirty: submissionQuery !== "",
+            onReset: () => setSubmissionQuery(""),
+          }}
         />
       </div>
 
@@ -91,9 +125,12 @@ export function StudentsPage() {
       <div className="pt-5">
         <StudentTable
           students={visibleStudents}
-          isUpdating={isPlaceholderData || isFetchingRequestTimes}
-          isError={isError}
-          onRetry={() => refetch()}
+          isUpdating={isPreviousResult || isFetchingRequestTimes}
+          isError={isError || (isSubmissionSearch && submissionMembers.isError)}
+          onRetry={() => {
+            if (isError) refetch();
+            if (submissionMembers.isError) submissionMembers.refetch();
+          }}
         />
       </div>
     </main>
