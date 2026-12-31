@@ -1,7 +1,7 @@
 "use client";
 
 import { CERTIFICATION_CATEGORIES, getCategoryName, toKstDate } from "@repo/lib";
-import { Button, FilterResetButton, FilterSelect } from "@repo/ui";
+import { Button, FilterResetButton, FilterSelect, Input } from "@repo/ui";
 import { useState } from "react";
 import { type RejectionCaseParams, useRejectionCasesQuery } from "@/entities/rejection-case";
 import { RejectionCaseList } from "./RejectionCaseList";
@@ -15,7 +15,7 @@ export function RejectionCasesPage() {
   // 서버(UTC)와 브라우저가 같은 연도를 보도록 KST로 계산한다. 모듈 최상단에 두면 서버 시작 시점의 연도로 굳는다.
   const thisYear = Number(toKstDate(new Date().toISOString()).slice(0, 4));
   const yearOptions = [thisYear, thisYear - 1];
-  const [params, setParams] = useState<RejectionCaseParams>({ year: thisYear, category: null });
+  const [params, setParams] = useState<RejectionCaseParams>({ year: thisYear, category: null, keyword: "" });
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { data: cases, isError, isPlaceholderData, refetch } = useRejectionCasesQuery(params);
 
@@ -56,11 +56,23 @@ export function RejectionCasesPage() {
               setVisibleCount(PAGE_SIZE);
             }}
           />
+          <div className="w-full sm:w-60">
+            <Input
+              type="search"
+              aria-label="반려 사례 검색"
+              placeholder="활동명, 반려 사유, 영역 검색"
+              value={params.keyword}
+              onChange={(event) => {
+                setParams({ ...params, keyword: event.target.value });
+                setVisibleCount(PAGE_SIZE);
+              }}
+            />
+          </div>
         </div>
         <FilterResetButton
-          disabled={params.year === thisYear && !params.category}
+          disabled={params.year === thisYear && !params.category && !params.keyword}
           onClick={() => {
-            setParams({ year: thisYear, category: null });
+            setParams({ year: thisYear, category: null, keyword: "" });
             setVisibleCount(PAGE_SIZE);
           }}
         />

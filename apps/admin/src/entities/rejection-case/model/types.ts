@@ -4,6 +4,7 @@ export type RejectionCaseParams = {
   year: number;
   // null이면 전체 영역
   category: CertificationCategoryCode | null;
+  keyword: string;
 };
 
 // 학생 개인정보(이름, 학번 등)는 받지 않는다.

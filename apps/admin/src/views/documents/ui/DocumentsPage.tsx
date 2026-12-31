@@ -7,16 +7,12 @@ import {
   getCategoryName,
   useDocumentTypeOptionsQuery,
 } from "@repo/lib";
-import { Button, FilterResetButton, FilterSelect } from "@repo/ui";
+import { Button, FilterResetButton, FilterSelect, Input } from "@repo/ui";
 import { useState } from "react";
 import { useHomeroomDefault } from "@/entities/member";
-import {
-  DOCUMENT_STATUS_LABEL,
-  type DocumentScoreStatus,
-  type EvidenceDocumentFilter,
-  useEvidenceDocumentsQuery,
-} from "@/entities/document";
+import { DOCUMENT_STATUS_LABEL, type DocumentScoreStatus, type EvidenceDocumentFilter } from "@/entities/document";
 import { CLASS_OPTIONS, GRADE_OPTIONS } from "@/shared/config";
+import { useDocumentList } from "../model/useDocumentList";
 import { DocumentTable } from "./DocumentTable";
 
 // 증빙 파일을 내는 카테고리만 고를 수 있다.
@@ -37,14 +33,13 @@ const INITIAL_FILTER: EvidenceDocumentFilter = {
 
 export function DocumentsPage() {
   const [filter, setFilter] = useState<EvidenceDocumentFilter>(INITIAL_FILTER);
+  const [query, setQuery] = useState("");
   const { homeroomClass, isHomeroomPending } = useHomeroomDefault((next) =>
     setFilter((current) => ({ ...current, ...next, page: 1 })),
   );
   const resetFilter: EvidenceDocumentFilter = { ...INITIAL_FILTER, ...homeroomClass };
 
-  const { data, isError, isPlaceholderData, refetch } = useEvidenceDocumentsQuery(filter, {
-    enabled: !isHomeroomPending,
-  });
+  const { data, isError, isPlaceholderData, refetch } = useDocumentList(filter, query, { enabled: !isHomeroomPending });
 
   // 목록이 줄어 보던 페이지가 없어지면 마지막 페이지로 옮긴다.
   if (data && !isPlaceholderData && filter.page > data.totalPages) setFilter({ ...filter, page: data.totalPages });
@@ -105,6 +100,18 @@ export function DocumentsPage() {
             value={filter.scoreStatus}
             onChange={(scoreStatus) => updateFilter({ scoreStatus })}
           />
+          <div className="w-full sm:w-72">
+            <Input
+              type="search"
+              aria-label="증빙 서류 검색"
+              placeholder="파일 이름, 학생, 서류 종류 검색"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                updateFilter({});
+              }}
+            />
+          </div>
         </div>
         <FilterResetButton
           disabled={
@@ -112,9 +119,13 @@ export function DocumentsPage() {
             filter.classNumber === resetFilter.classNumber &&
             !filter.categoryCode &&
             !filter.documentType &&
-            !filter.scoreStatus
+            !filter.scoreStatus &&
+            !query
           }
-          onClick={() => setFilter(resetFilter)}
+          onClick={() => {
+            setFilter(resetFilter);
+            setQuery("");
+          }}
         />
       </div>
 
