@@ -9,6 +9,8 @@ import { reviewScoreMutationOptions } from "./reviewScore.ts";
 const item = (scoreId) => ({ categoryType: "AWARD", categoryKoreanName: "수상", member: { id: "1" }, score: { scoreId } });
 const pendingKey = (grade) => ["scores", "pending", { grade, classNumber: null }];
 const studentsKey = ["students", "list", { grade: null }];
+const documentsKey = ["evidence-document", "list", { scoreStatus: "PENDING" }];
+const rejectionCasesKey = ["rejection-case", "list", 2026];
 
 let queryClient;
 let requests;
@@ -20,6 +22,8 @@ beforeEach(() => {
   queryClient.setQueryData(pendingKey(null), [item("1"), item("2"), item("3")]);
   queryClient.setQueryData(pendingKey(2), [item("2"), item("3")]);
   queryClient.setQueryData(studentsKey, []);
+  queryClient.setQueryData(documentsKey, { documents: [], totalCount: 0, totalPages: 1 });
+  queryClient.setQueryData(rejectionCasesKey, []);
   requests = [];
   respond = (body) => ({ status: 200, data: { data: { [body.query.includes("approveScore") ? "approveScore" : "rejectScore"]: true } } });
   apiClient.defaults.adapter = async (config) => {
@@ -72,6 +76,13 @@ test("반려에 성공하면 사유를 함께 보내고 목록에서 빠진다",
   assert.match(requests[0].body.query, /rejectScore\(scoreId: \$scoreId, input: \$input\)/);
   assert.deepEqual(requests[0].body.variables, { scoreId: "1", input: { rejectionReason: "증빙 서류 누락" } });
   assert.deepEqual(pendingIds(null), ["2", "3"]);
+});
+
+test("심사하면 상태가 바뀌는 서류·반려 사례 목록도 다시 받게 한다", async () => {
+  await review({ scoreId: "1", decision: "reject", reason: "증빙 서류 누락" });
+
+  assert.equal(queryClient.getQueryState(documentsKey).isInvalidated, true);
+  assert.equal(queryClient.getQueryState(rejectionCasesKey).isInvalidated, true);
 });
 
 // #184: 성공 응답인데도 캐시 갱신에서 예외가 나 실패 토스트가 떴다.

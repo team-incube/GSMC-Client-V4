@@ -1,5 +1,5 @@
 import { getPrimaryCategoryType, graphqlRequest } from "@repo/lib";
-import type { EvidenceDocumentFilter, EvidenceDocumentPage } from "../model/types";
+import type { DocumentScoreStatus, EvidenceDocumentFilter, EvidenceDocumentPage } from "../model/types";
 
 export const DOCUMENT_PAGE_SIZE = 20;
 
@@ -8,6 +8,7 @@ const EVIDENCE_DOCUMENTS = `
     evidenceDocuments(input: $input) {
       items {
         file { id displayName documentType downloadUri }
+        scoreStatus
         categoryKoreanName
         name
         grade
@@ -24,6 +25,7 @@ type EvidenceDocumentsResponse = {
   evidenceDocuments: {
     items: {
       file: { id: string; displayName: string; documentType: string | null; downloadUri: string };
+      scoreStatus: DocumentScoreStatus;
       categoryKoreanName: string;
       name: string;
       grade: number | null;
@@ -44,6 +46,7 @@ export async function fetchEvidenceDocuments(filter: EvidenceDocumentFilter): Pr
       classNumber: filter.classNumber ?? undefined,
       categoryType,
       documentType: filter.documentType ?? undefined,
+      scoreStatus: filter.scoreStatus ?? undefined,
       limit: DOCUMENT_PAGE_SIZE,
       page: filter.page - 1,
     },
@@ -55,6 +58,7 @@ export async function fetchEvidenceDocuments(filter: EvidenceDocumentFilter): Pr
       downloadUri: item.file.downloadUri,
       categoryName: item.categoryKoreanName,
       documentType: item.file.documentType ?? "증빙",
+      scoreStatus: item.scoreStatus,
       studentName: item.name,
       // 학년·반·번호 중 하나라도 없으면 학번을 만들지 않는다.
       studentNumber:
