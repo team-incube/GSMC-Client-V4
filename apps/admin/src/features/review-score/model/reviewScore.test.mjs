@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { MutationObserver, QueryClient, QueryObserver } from "@tanstack/react-query";
 import { apiClient } from "@repo/lib";
+import { rankingKeys } from "@/entities/ranking";
 import { cancelReviewMutationOptions } from "./cancelReview.ts";
 import { reviewScoreMutationOptions } from "./reviewScore.ts";
 
@@ -15,6 +16,7 @@ const reviewedKey = ["scores", "reviewed", { status: null, page: 1 }];
 const submissionMatchesKey = ["scores", "submission-matches", { keyword: "해커톤" }];
 const recentKey = ["scores", "recent", { status: null }];
 const rejectionCasesKey = ["rejection-case", "list", 2026];
+const rankingKey = [...rankingKeys.all, "list"];
 
 let queryClient;
 let requests;
@@ -31,6 +33,7 @@ beforeEach(() => {
   queryClient.setQueryData(reviewedKey, { scores: [], totalCount: 0, totalPages: 1 });
   queryClient.setQueryData(submissionMatchesKey, []);
   queryClient.setQueryData(recentKey, []);
+  queryClient.setQueryData(rankingKey, []);
   requests = [];
   respond = () => ({ status: 200, data: { data: { result: true } } });
   apiClient.defaults.adapter = async (config) => {
@@ -60,7 +63,22 @@ function review(variables, options = reviewScoreMutationOptions(queryClient)) {
         onError: (error) => resolve(error),
       })
       .catch(() => {});
-  }).finally(unsubscribe);
+  }).finally(async () => {
+    unsubscribe();
+    // 결과 콜백은 무효화를 기다리지 않으므로 무효화가 끝나도록 한 박자 쉰다.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+}
+
+// 화면에 떠 있는 목록처럼 구독하고, 다시 받은 횟수를 센다.
+function watch(queryKey, fetchList) {
+  const watched = { fetchCount: 0 };
+  const queryFn = () => {
+    watched.fetchCount += 1;
+    return fetchList();
+  };
+  watched.stop = new QueryObserver(queryClient, { queryKey, queryFn, staleTime: Infinity }).subscribe(() => {});
+  return watched;
 }
 
 const pendingIds = (grade) => queryClient.getQueryData(pendingKey(grade)).map((it) => it.score.scoreId);
@@ -148,34 +166,53 @@ test("서버 오류로 요청이 실패하면 실패로 끝나고 목록은 그�
 
 test("심사에 실패하면 보고 있는 목록을 다시 받는다", async () => {
   respond = () => ({ status: 200, data: { data: null, errors: [{ message: "바뀐 점수", extensions: { code: "CONFLICT" } }] } });
-  let fetchCount = 0;
-  const unsubscribe = new QueryObserver(queryClient, {
-    queryKey: pendingKey(null),
-    queryFn: () => {
-      fetchCount += 1;
-      return [item("2")];
-    },
-    staleTime: Infinity,
-  }).subscribe(() => {});
+  const pending = watch(pendingKey(null), () => [item("2")]);
 
   await review({ scoreId: "1", version: 3, decision: "approve" });
-  unsubscribe();
+  pending.stop();
 
-  assert.equal(fetchCount, 1);
+  assert.equal(pending.fetchCount, 1);
   assert.deepEqual(pendingIds(null), ["2"]);
 });
 
-test("심사를 취소하면 확인한 상태·버전과 사유를 보내고 관련 목록을 모두 다시 받게 한다", async () => {
-  const variables = { scoreId: "1", status: "APPROVED", version: 5, reason: "잘못 승인함" };
+const cancelVariables = { scoreId: "1", status: "APPROVED", version: 5, reason: "잘못 승인함" };
 
-  assert.equal(await review(variables, cancelReviewMutationOptions(queryClient)), "success");
+test("심사를 취소하면 확인한 상태·버전과 사유를 보내고 관련 목록을 모두 다시 받게 한다", async () => {
+  const recent = watch(recentKey, () => []);
+
+  assert.equal(await review(cancelVariables, cancelReviewMutationOptions(queryClient)), "success");
+  recent.stop();
 
   assert.match(requests[0].body.query, /cancelScoreReview\(scoreId: \$scoreId, input: \$input\)/);
   assert.deepEqual(requests[0].body.variables, {
     scoreId: "1",
     input: { expectedStatus: "APPROVED", expectedVersion: 5, reason: "잘못 승인함" },
   });
-  for (const key of [pendingKey(null), reviewedKey, recentKey, studentsKey, documentsKey, rejectionCasesKey]) {
-    assert.equal(queryClient.getQueryState(key).isInvalidated, true);
+  assert.equal(recent.fetchCount, 1);
+  for (const key of [pendingKey(null), reviewedKey, studentsKey, rankingKey, documentsKey, rejectionCasesKey]) {
+    assert.equal(queryClient.getQueryState(key).isInvalidated, true, key.join());
   }
+});
+
+test("목록을 다시 받는 중이어도 취소 결과를 바로 알리고 취소한 건은 목록에서 뺀다", { timeout: 1000 }, async () => {
+  queryClient.setQueryData(reviewedKey, { scores: [{ scoreId: "1" }, { scoreId: "2" }], totalCount: 22, totalPages: 2 });
+  queryClient.setQueryData(recentKey, [{ scoreId: "2" }, { scoreId: "1" }]);
+  const recent = watch(recentKey, () => new Promise(() => {}));
+
+  assert.equal(await review(cancelVariables, cancelReviewMutationOptions(queryClient)), "success");
+  recent.stop();
+
+  assert.equal(recent.fetchCount, 1);
+  assert.deepEqual(queryClient.getQueryData(recentKey), [{ scoreId: "2" }]);
+  assert.deepEqual(queryClient.getQueryData(reviewedKey), { scores: [{ scoreId: "2" }], totalCount: 21, totalPages: 2 });
+});
+
+test("목록을 다시 받는 중이어도 심사 실패를 바로 알린다", { timeout: 1000 }, async () => {
+  respond = () => ({ status: 500, data: {} });
+  const pending = watch(pendingKey(null), () => new Promise(() => {}));
+
+  const result = await review({ scoreId: "1", version: 3, decision: "approve" });
+  pending.stop();
+
+  assert.equal(result.response.status, 500);
 });

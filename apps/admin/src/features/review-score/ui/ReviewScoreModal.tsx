@@ -23,6 +23,12 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
 
   const close = () => onOpenChange(false);
 
+  // 사유가 남아 있으면 반려 버튼을 두 번 눌렀을 때 확인 버튼까지 눌린다.
+  const goBack = () => {
+    setRejecting(false);
+    setReason("");
+  };
+
   const handleError = (error: unknown, fallback: string) => {
     const conflictMessage = getConflictMessage(error);
     toast.error(conflictMessage ?? fallback);
@@ -71,7 +77,7 @@ export function ReviewScoreModal({ score, open, onOpenChange }: ReviewScoreModal
       <ModalFooter>
         {rejecting ? (
           <>
-            <Button variant="secondary" disabled={review.isPending} onClick={() => setRejecting(false)}>
+            <Button variant="secondary" disabled={review.isPending} onClick={goBack}>
               취소
             </Button>
             <Button variant="danger" disabled={!trimmedReason || review.isPending} onClick={reject}>

@@ -20,7 +20,10 @@ export const reviewScoreMutationOptions = (queryClient: QueryClient) =>
         removeReviewedScore(prev, scoreId),
       ),
     // 처리한 건은 위에서 뺐으니 즉시 재조회하지 않는다. 실패했으면 다른 처리로 바뀐 건일 수 있어 목록을 다시 받는다.
-    onSettled: (_, error) => invalidateReviewQueries(queryClient, { refetchScores: error != null }),
+    // Promise를 돌려주면 재조회가 끝날 때까지 결과 안내가 늦어진다.
+    onSettled: (_, error) => {
+      void invalidateReviewQueries(queryClient, { refetchScores: error != null });
+    },
   });
 
 export function useReviewScoreMutation() {

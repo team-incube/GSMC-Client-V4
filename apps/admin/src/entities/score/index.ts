@@ -11,4 +11,11 @@ export {
   useSubmissionScoreIdsQuery,
 } from "./model/queries";
 export type { PendingRequestTimes } from "./model/queries";
-export type { PendingScore, ReviewedScore, ReviewedScoreConditions, ReviewedScoreFilter, ScoreStudent } from "./model/types";
+export type {
+  PendingScore,
+  ReviewedScore,
+  ReviewedScoreConditions,
+  ReviewedScoreFilter,
+  ReviewedScorePage,
+  ScoreStudent,
+} from "./model/types";
