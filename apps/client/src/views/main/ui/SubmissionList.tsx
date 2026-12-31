@@ -9,6 +9,7 @@ const STATUS_CLASS: Record<SubmissionStatus, string> = {
   APPROVED: "text-brand",
   PENDING: "text-caution",
   REJECTED: "text-danger",
+  SUPERSEDED: "text-soft",
 };
 
 type SubmissionListProps = {
